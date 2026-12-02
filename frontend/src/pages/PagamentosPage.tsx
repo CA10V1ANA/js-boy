@@ -1,3 +1,4 @@
+import { Pagination, usePageItems } from '../components/Pagination';
 import { getLocale } from '../preferences';
 import { message, useLocale } from '../i18n';
 import { Banknote, CircleCheckBig, Clock3, Plus, ReceiptText, Undo2, WalletCards } from 'lucide-react';
@@ -30,6 +31,7 @@ export function PagamentosPage() {
   useLocale();
   const { usuario } = useAuth();
   const [items, setItems] = useState<Pagamento[]>([]);
+  const history = usePageItems(items);
   const [deliveries, setDeliveries] = useState<Entrega[]>([]);
   const [report, setReport] = useState(emptyReport);
   const [form, setForm] = useState(emptyForm);
@@ -204,7 +206,8 @@ export function PagamentosPage() {
         </section>
       ) : null}
 
-      <section className="paymentsSection" aria-labelledby="payment-history-title">
+      <section className="paymentsSection" id="payment-history" aria-labelledby="payment-history-title">
+        <Pagination {...history} onChange={history.setPage} targetId="payment-history" />
         <div className="paymentsSectionHeader">
           <div>
             <span className="paymentsEyebrow">{message("pagamento.movimentacoes")}</span>
@@ -215,7 +218,7 @@ export function PagamentosPage() {
         </div>
         {items.length === 0 ? <EmptyState title={message("pagamento.nenhum.lancamento.financeiro")} description={message("pagamento.os.pagamentos.registrados.aparecerao.aqui")} /> : (
           <div className="paymentHistoryList">
-          {items.map((payment) => (
+          {history.items.map((payment) => (
             <article className={`paymentHistoryCard ${payment.tipo === 'ESTORNO' ? 'refund' : ''}`} key={payment.id}>
               <span className="paymentHistoryIcon" aria-hidden="true">
                 {payment.tipo === 'ESTORNO' ? <Undo2 size={18} /> : <Banknote size={18} />}
@@ -239,6 +242,7 @@ export function PagamentosPage() {
           </div>
         )}
       </section>
+      <Pagination {...history} onChange={history.setPage} targetId="payment-history" />
       <Modal open={modalOpen} onClose={() => !busy && setModalOpen(false)} title={message("pagamento.novo.pagamento")} maxWidth={520}>
         <form onSubmit={submit} className="settingsForm">
           <label>{message("pagamento.entrega")}<select value={form.entregaId} onChange={(e) => setForm({ ...form, entregaId: e.target.value })} required><option value="">{message("pagamentos.selecione")}</option>{deliveries.map((delivery) => <option key={delivery.id} value={delivery.id}>{delivery.codigo} - {delivery.clienteNome}</option>)}</select></label>

@@ -340,9 +340,11 @@
 :root[data-theme="dark"] .siteCta h2,
 :root[data-theme="dark"] .siteCta p,
 :root[data-theme="dark"] .siteCta .siteOutlineButton { color: #181a1e; }
-.languagePreference { display: flex; align-items: center; gap: 4px; color: var(--ink); }
-.languagePreference select, .themePreference { color: var(--ink); background: var(--surface); border: 1px solid var(--input-border); border-radius: 8px; min-height: 40px; }
-.languagePreference select { max-width: 126px; padding: 6px; cursor: pointer; }
+.languagePreference { position: relative; display: inline-flex; color: var(--ink); }
+.languagePreferenceValue, .themePreference { color: var(--ink); background: var(--surface); border: 1px solid var(--input-border); border-radius: 8px; min-height: 40px; }
+.languagePreferenceValue { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; padding: 6px 10px; font: 600 13px/1 var(--font-ui); }
+.languagePreference select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.languagePreference:focus-within .languagePreferenceValue { outline: 2px solid var(--yellow-strong); outline-offset: 2px; }
 .themePreference { width: 40px; display: grid; place-items: center; cursor: pointer; }
 .themePreference[aria-pressed="true"] { border-color: var(--yellow-strong); color: var(--yellow-strong); }
 .appPreferencesBar { display: flex; justify-content: flex-end; padding: 8px 28px 0; background: var(--panel-bg); }
@@ -354,8 +356,6 @@
 @media (max-width: 700px) {
   .siteHeaderInner { gap: 8px; }
   .siteActions { gap: 6px; }
-  .siteActions .languagePreference svg { display: none; }
-  .siteActions .languagePreference select { max-width: 96px; font-size: 12px; }
   .siteActions .themePreference { width: 36px; }
   .appPreferencesBar { padding: 8px 16px 0; }
 }

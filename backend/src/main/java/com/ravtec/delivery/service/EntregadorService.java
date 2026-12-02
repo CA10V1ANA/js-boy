@@ -38,9 +38,6 @@ public class EntregadorService {
     @Autowired(required = false)
     private AuditoriaService auditoriaService;
 
-    @Autowired(required = false)
-    private RecuperacaoSenhaService recuperacao;
-
     @Transactional(readOnly = true)
     public List<EntregadorResponse> listar(String busca) {
         var entregadores = busca == null || busca.isBlank()
@@ -180,16 +177,6 @@ public class EntregadorService {
         auditar("PROPRIETARIO_VINCULADO_ENTREGADOR", id, null, Map.of("usuarioId", usuario.getId()));
         entregadorRepository.flush();
         return entregadorMapper.toResponse(entregador);
-    }
-
-    @Transactional
-    public EntregadorResponse convidar(UUID id, String email) {
-        var resposta = criarAcesso(
-            id,
-            new CriarAcessoEntregadorRequest(email, new TokenSeguroService().gerar())
-        );
-        recuperacao.solicitar(email, "convite-interno");
-        return resposta;
     }
 
     private String validar(EntregadorRequest request) {

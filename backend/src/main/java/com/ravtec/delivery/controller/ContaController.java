@@ -34,7 +34,7 @@ public class ContaController {
     @PostMapping("/senha")
     @Transactional
     public void senha(@Valid @RequestBody Senha request) {
-        var u = usuarios.findById(identidade.principal().getId()).orElseThrow();
+        var u = usuarios.buscarParaAtualizacao(identidade.principal().getId()).orElseThrow();
         if (
             !u.isSenhaLocal() || !encoder.matches(request.senhaAtual(), u.getSenhaHash())
         ) throw new org.springframework.security.authentication.BadCredentialsException(
@@ -49,7 +49,7 @@ public class ContaController {
     @PostMapping("/google")
     @Transactional
     public void google(@Valid @RequestBody Google request) {
-        var u = usuarios.findById(identidade.principal().getId()).orElseThrow();
+        var u = usuarios.buscarParaAtualizacao(identidade.principal().getId()).orElseThrow();
         cadastro.vincularGoogle(u, request.credencial());
         auditoria.registrar("GOOGLE_VINCULADO", "USUARIO", u.getId(), null, null, null);
     }

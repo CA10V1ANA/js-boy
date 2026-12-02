@@ -79,6 +79,7 @@ npm run dev
 `VITE_API_URL` pode apontar para a API local. Dados comerciais
 `VITE_BUSINESS_*` vazios não devem gerar telefone, endereço ou links fictícios.
 
+Para testar a recuperação de senha, cadastre uma conta de cliente, use **Esqueci minha senha** com o e-mail dessa conta e entre no painel do proprietário em outra sessão. A solicitação aparece no painel. Depois de confirmar a identidade, o proprietário define uma senha temporária. Confira o login com a senha nova e a troca em **Minha conta**.
 
 
 ## Testes do backend

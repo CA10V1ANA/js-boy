@@ -23,5 +23,5 @@ COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER jsboy
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
-    CMD wget --quiet --tries=1 --header="X-Forwarded-Proto: https" --spider http://localhost:8080/api/health || exit 1
+    CMD wget --quiet --tries=1 --header="X-Forwarded-Proto: https" --spider "http://localhost:${PORT:-8080}${SERVER_SERVLET_CONTEXT_PATH:-}/api/health" || exit 1
 ENTRYPOINT ["docker-entrypoint.sh"]

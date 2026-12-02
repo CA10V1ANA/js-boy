@@ -123,6 +123,7 @@ public class PedidoClienteService {
     public Long versaoCancelamento(UUID id) {
         var e = exigir(id);
         new EntregaStatusPolicy().validarEdicaoAntesDaColeta(e.getStatus());
+        paradas.exigirColetaNaoIniciada(id);
         return e.getVersion();
     }
 
@@ -133,6 +134,7 @@ public class PedidoClienteService {
         exigir(id);
         if (e.getStatus() == StatusEntrega.CANCELADA) return;
         new EntregaStatusPolicy().validarEdicaoAntesDaColeta(e.getStatus());
+        paradas.exigirColetaNaoIniciada(id);
         recebimentos.exigirSemRecebimento(e);
         entregaService.alterarStatus(id, new EntregaStatusRequest(StatusEntrega.CANCELADA), versao);
         auditoria.registrar(

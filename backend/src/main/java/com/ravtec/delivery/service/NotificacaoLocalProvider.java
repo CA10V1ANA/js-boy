@@ -2,12 +2,12 @@ package com.ravtec.delivery.service;
 
 import com.ravtec.delivery.entity.NotificacaoOutbox;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "app.notifications.provider", havingValue = "local", matchIfMissing = true)
+@ConditionalOnExpression("'${app.notifications.provider:local}' matches 'local|disabled'")
 public class NotificacaoLocalProvider implements NotificacaoProvider {
     @Override
     public void enviar(NotificacaoOutbox notificacao) {

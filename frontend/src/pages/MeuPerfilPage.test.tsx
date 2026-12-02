@@ -91,6 +91,8 @@ describe("MeuPerfilPage", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><MeuPerfilPage /></MemoryRouter>);
 
+    await screen.findByRole("heading", { name: "Caio De Oliveira Viana" });
+    await user.click(screen.getByText("Segurança da conta", { selector: "summary" }));
     const novaSenha = await screen.findByLabelText("Nova senha");
     await user.type(novaSenha, "SenhaCompleta1");
     const requisitos = screen.getByText("Sua nova senha precisa ter:").parentElement!;

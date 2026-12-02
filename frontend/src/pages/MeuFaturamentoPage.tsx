@@ -64,13 +64,13 @@ export function MeuFaturamentoPage() {
           <div className="panelCardHeader"><div><span className="panelIcon"><WalletCards size={18} /></span>
             <div><h2>{message("entregador.faturamento.entregas.do.extrato")}</h2><p>{message("entregador.faturamento.valores.registrados.na.conclusao.de.cada.servico")}</p></div>
           </div></div>
-          {extrato.itens.length ? <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          {extrato.itens.length ? <div className="tableWrap"><table className="responsiveTable" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr><th style={{ textAlign: 'left', padding: 10 }}>{message("entregador.faturamento.entrega")}</th><th style={{ textAlign: 'left', padding: 10 }}>{message("entregador.faturamento.cliente")}</th><th style={{ textAlign: 'left', padding: 10 }}>{message("entregador.faturamento.concluida.em")}</th><th style={{ textAlign: 'right', padding: 10 }}>{message("entregador.faturamento.valor")}</th></tr></thead>
             <tbody>{extrato.itens.map((item) => <tr key={item.entregaId}>
-              <td style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.codigo}</td>
-              <td style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.clienteNome}</td>
-              <td style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{dateTime(item.concluidaEm)}</td>
-              <td style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>{money(item.valorFaturado)}</td>
+              <td data-label={message("entregador.faturamento.entrega")} style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.codigo}</td>
+              <td data-label={message("entregador.faturamento.cliente")} style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.clienteNome}</td>
+              <td data-label={message("entregador.faturamento.concluida.em")} style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{dateTime(item.concluidaEm)}</td>
+              <td data-label={message("entregador.faturamento.valor")} style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>{money(item.valorFaturado)}</td>
             </tr>)}</tbody>
           </table></div> : <p>{message("entregador.faturamento.nenhuma.entrega.concluida.neste.periodo")}</p>}
         </section>

@@ -14,6 +14,7 @@ O projeto reúne duas aplicações integradas:
 ### Proprietário
 
 - dashboard com resumo da operação e atividades recentes;
+- despacho na **Visão geral**, com busca e cadastro rápido de clientes, criação de entregas e designação de entregadores.
 - cadastro e gerenciamento de clientes e entregadores;
 - criação de acessos vinculados a clientes e entregadores;
 - criação, edição, designação e acompanhamento de entregas;
@@ -61,6 +62,8 @@ flowchart LR
 
 O backend é a fonte autoritativa das permissões. Ocultar uma ação no frontend melhora a experiência, mas toda autorização e todo vínculo de cliente ou entregador são novamente verificados pela API.
 
+Em produção, a Vercel serve o frontend e a API em `/backend`. A API acessa o PostgreSQL no Supabase. As migrations de negócio ficam em `backend/src/main/resources/db/migration` e são gerenciadas pelo Flyway.
+
 ## Estrutura do repositório
 
 ```text
@@ -75,25 +78,6 @@ js-boy/
 └── .env.example             # modelo de configuração local
 ```
 
-
-## Painel do proprietário na Vercel com Supabase
-
-O painel em `/dashboard` reúne busca e cadastro de cliente, abertura da entrega e designação do entregador. O cadastro rápido pede nome e telefone. O valor é informado no formulário, e a designação pode ser feita no cadastro ou na fila da mesma página.
-
-1. Em um projeto Supabase de teste, aplique a migração da pasta `supabase/migrations`. Para publicar, use o [fluxo de migrações do Supabase](https://supabase.com/docs/guides/deployment/database-migrations) com o projeto de destino.
-2. Crie uma conta para o proprietário no Supabase Auth. Pelo SQL Editor do projeto, vincule apenas a conta autorizada e cadastre os entregadores da operação. Troque os exemplos antes de executar.
-
-   ```sql
-   insert into jsboy.proprietarios (usuario_id)
-   select id from auth.users where email = 'proprietario@example.com'
-   on conflict (usuario_id) do nothing;
-
-   insert into jsboy.entregadores (nome) values ('Nome do entregador');
-   ```
-
-3. Na Vercel, use `frontend` como Root Directory, framework Vite e Node.js 22 ou 24. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com a URL do projeto e a chave publicável `sb_publishable_…`. Use as mesmas variáveis em `frontend/.env.local` para rodar o painel com `npm run dev`. A tela de acesso fica em `/login`.
-
-As variáveis do Supabase ativam o painel do proprietário. O ambiente sem essas variáveis segue usando as rotas do Spring Boot. Se há dados operacionais no sistema atual, prepare a importação para o Supabase antes de usar o painel novo na operação.
 
 ## Executando com Docker
 
@@ -216,7 +200,7 @@ Sem variáveis de PostgreSQL, o perfil local pode usar H2 em arquivo para desenv
 
 ### Frontend
 
-Requisitos: Node.js 22.12 ou superior.
+Requisitos: Node.js 22.12+ (recomendado), ou 20.19+ compatível com Vite 8.
 
 ```bash
 cd frontend

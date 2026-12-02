@@ -30,8 +30,8 @@ function BreakdownTable({ title, items }: { title: string; items: ResumoFaturame
         </div>
       </div>
       {items.length ? (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="tableWrap">
+          <table className="responsiveTable" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
                 <th style={{ textAlign: 'left', padding: 10 }}>{message("financeiro.razao.nome")}</th>
@@ -42,11 +42,11 @@ function BreakdownTable({ title, items }: { title: string; items: ResumoFaturame
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.nome}</td>
-                  <td style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>
+                  <td data-label={message("financeiro.razao.nome")} style={{ padding: 10, borderTop: '1px solid var(--card-border)' }}>{item.nome}</td>
+                  <td data-label={message("financeiro.razao.entregas")} style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>
                     {item.entregas}
                   </td>
-                  <td style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>
+                  <td data-label={message("financeiro.razao.faturado")} style={{ padding: 10, textAlign: 'right', borderTop: '1px solid var(--card-border)' }}>
                     {money(item.valorFaturado)}
                   </td>
                 </tr>

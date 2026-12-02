@@ -3,7 +3,6 @@ import { AppearancePreferences } from '../components/AppearancePreferences';
 import {
   Bike,
   Building2,
-  Check,
   Clock3,
   History,
   Instagram,
@@ -15,7 +14,6 @@ import {
   PackageCheck,
   Phone,
   Route,
-  UserRoundCheck,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -32,52 +30,39 @@ const getNavItems = () => ([
 ]);
 
 const getBenefits = () => ([
-  {
-    icon: Route,
-    title: message("site.operacao.organizada"),
-    text: message("site.entregas.designacoes.e.status.reunidos.no.sistema.operacional.da.js."),
-  },
-  {
-    icon: LockKeyhole,
-    title: message("site.acesso.por.perfil"),
-    text: message("site.proprietario.entregadores.e.clientes.acessam.apenas.as.informacoes.a"),
-  },
-  {
-    icon: History,
-    title: message("site.historico"),
-    text: message("site.as.mudancas.de.status.ficam.registradas.para.consulta.no.sistema"),
-  },
-  {
-    icon: UserRoundCheck,
-    title: message("site.contato.direto"),
-    text: message("site.a.contratacao.comeca.por.uma.solicitacao.de.contato.enviada.para.a.j"),
-  },
+  { icon: Route, title: message('site.publico.solicitar'), text: message('site.publico.solicitar.texto') },
+  { icon: PackageCheck, title: message('site.publico.acompanhar'), text: message('site.publico.acompanhar.texto') },
+  { icon: History, title: message('site.publico.pagamentos'), text: message('site.publico.pagamentos.texto') },
+  { icon: LockKeyhole, title: message('site.publico.conta'), text: message('site.publico.conta.texto') },
 ]);
 
 const getServices = () => ([
-  {
-    icon: Bike,
-    title: message("site.coleta.e.entrega"),
-    text: message("site.operacao.de.entregas.conforme.a.necessidade.analisada.e.confirmada.p"),
-  },
-  {
-    icon: Building2,
-    title: message("site.atendimento.a.clientes"),
-    text: message("site.pessoas.e.empresas.contratantes.podem.receber.acesso.protegido.aos.p"),
-  },
-  {
-    icon: PackageCheck,
-    title: message("site.acompanhamento.operacional"),
-    text: message("site.o.sistema.registra.responsavel.andamento.e.historico.das.entregas.ca"),
-  },
+  { icon: Bike, title: message('site.coleta.e.entrega'), text: message('site.publico.coleta.texto') },
+  { icon: Route, title: message('site.publico.paradas'), text: message('site.publico.paradas.texto') },
+  { icon: Building2, title: message('site.publico.pessoas.empresas'), text: message('site.publico.pessoas.empresas.texto') },
 ]);
 
 const getSteps = () => ([
-  [message("site.contato"), message("site.envie.a.necessidade.pelo.formulario.disponivel.neste.site")],
-  [message("site.analise"), message("site.a.js.boy.avalia.as.informacoes.e.combina.as.condicoes.diretamente.co")],
-  [message("landing.cadastro"), message("site.quando.aprovado.o.proprietario.cria.o.cliente.e.o.acesso.protegido")],
-  [message("site.operacao"), message("site.as.entregas.contratadas.passam.a.ser.acompanhadas.no.sistema")],
+  [message('site.publico.criar.conta'), message('site.publico.passo.cadastro')],
+  [message('site.publico.solicitar'), message('site.publico.passo.solicitar')],
+  [message('site.publico.combinar'), message('site.publico.passo.combinar')],
+  [message('site.publico.acompanhar'), message('site.publico.passo.acompanhar')],
 ]);
+
+function PublicNextStep() {
+  return (
+    <div className="publicNextStep">
+      <div>
+        <h2>{message('site.publico.comecar')}</h2>
+        <p>{message('site.publico.cadastro.contratacao')}</p>
+      </div>
+      <div className="siteHeroActions">
+        <Link to="/cadastro" className="siteYellowButton">{message('site.publico.criar.conta')}</Link>
+        <Link to="/contato" className="siteGhostButton">{message('site.publico.falar.equipe')}</Link>
+      </div>
+    </div>
+  );
+}
 
 function contactIcon(contact: BusinessContact) {
   if (contact.label === 'WhatsApp') return <MessageCircle size={18} aria-hidden="true" />;
@@ -100,7 +85,7 @@ export function Brand() {
   return (
     <Link className="siteBrand" to="/" aria-label={message("site.js.boy.inicio")}>
       <span className="siteBrandMark">
-        <img src="/assets/js-boy-logo-oficial.jpg" alt="" aria-hidden="true" />
+        <img src="/assets/js-boy-logo-oficial-2026.jpg" alt="" aria-hidden="true" />
       </span>
       <span>
         <strong>JS BOY</strong>
@@ -119,7 +104,6 @@ export function PublicHeader() {
       '/login': 'login.acesso.a.js.boy',
       '/cadastro': 'cliente.cadastro.criar.conta.como.cliente',
       '/esqueci-senha': 'senha.recuperar.recuperar.senha',
-      '/redefinir-senha': 'senha.redefinir.redefinir.senha',
     };
     if (titles[pathname]) document.title = `${message(titles[pathname])} | JS Boy`;
   }, [pathname, locale]);
@@ -195,7 +179,7 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <div className="siteCopyright">© {new Date().getFullYear()} JS Boy. <img src="/assets/js-boy-logo-oficial.jpg" alt="" aria-hidden="true" /></div>
+      <div className="siteCopyright">© {new Date().getFullYear()} JS Boy. <img src="/assets/js-boy-logo-oficial-2026.jpg" alt="" aria-hidden="true" /></div>
     </footer>
   );
 }
@@ -232,7 +216,7 @@ export function PublicLayout() {
       <PublicHeader />
       <main id="conteudo-principal"><Outlet /></main>
       <SiteFooter />
-      {whatsapp?.href ? <a className="floatingAction floatingWhatsapp" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.falar.com.a.js.boy.pelo.whatsapp")}><MessageCircle size={22} aria-hidden="true" /></a> : null}
+      {whatsapp?.href && pathname !== '/contato' ? <a className="floatingAction floatingWhatsapp" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.falar.com.a.js.boy.pelo.whatsapp")}><MessageCircle size={22} aria-hidden="true" /></a> : null}
       {showTop ? <button className="floatingAction floatingTop" type="button" aria-label={message("site.voltar.ao.topo")} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>↑</button> : null}
     </div>
   );
@@ -250,7 +234,7 @@ export function LandingPage() {
             <span className="sitePill"><Bike size={14} /> JS BOY</span>
             <h1>{message("landing.entregas")} <mark>{message("landing.organizadas")}</mark>{message("site.com.responsabilidade")}</h1>
             <p>
-              {message("site.a.js.boy.administra.clientes.entregadores.e.entregas.em.um.sistema.c")} </p>
+              {message('site.publico.inicio.descricao')} </p>
             <div className="siteHeroActions">
               <Link className="siteYellowButton" to="/contato">{message("site.solicitar.contato")} <span>→</span></Link>
               {whatsapp ? (
@@ -262,11 +246,11 @@ export function LandingPage() {
           <div className="siteHeroVisual">
             {whatsapp ? (
               <a className="siteBikeBadge officialLogoLink" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.conversar.com.a.js.boy.pelo.whatsapp")}>
-                <img src="/assets/js-boy-logo-oficial.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
+                <img src="/assets/js-boy-logo-oficial-2026.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
               </a>
             ) : (
               <div className="siteBikeBadge">
-                <img src="/assets/js-boy-logo-oficial.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
+                <img src="/assets/js-boy-logo-oficial-2026.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
               </div>
             )}
           </div>
@@ -276,8 +260,8 @@ export function LandingPage() {
       <section className="siteSection compact">
         <div className="siteContainer">
           <div className="siteSectionTitle centered">
-            <h2>{message("site.uma.operacao.clara.para.cada.perfil")}</h2>
-            <p>{message("site.o.sistema.apoia.o.trabalho.diario.sem.expor.dados.de.outros.usuarios")}</p>
+            <h2>{message('site.publico.beneficios')}</h2>
+            <p>{message('site.publico.beneficios.descricao')}</p>
           </div>
           <div className="benefitGrid">
             {getBenefits().map((benefit, index) => (
@@ -314,6 +298,7 @@ export function ServicesPage() {
             </article>
           ))}
         </div>
+        <PublicNextStep />
       </div>
     </section>
   );
@@ -326,7 +311,7 @@ export function HowItWorksPage() {
       <div className="siteContainer">
         <div className="siteSectionTitle">
           <h1>{message("site.como.funciona")}</h1>
-          <p>{message("site.o.cadastro.nao.e.publico.a.js.boy.confirma.cada.novo.acesso")}</p>
+          <p>{message('site.publico.como.descricao')}</p>
         </div>
         <div className="stepsGrid">
           {getSteps().map(([title, text], index) => (
@@ -337,6 +322,7 @@ export function HowItWorksPage() {
             </article>
           ))}
         </div>
+        <PublicNextStep />
       </div>
     </section>
   );
@@ -345,31 +331,37 @@ export function HowItWorksPage() {
 export function CompaniesPage() {
   useLocale();
   return (
-    <section className="siteSection publicStandalone">
+    <section className="siteSection publicStandalone customerPublicPage">
       <div className="siteContainer">
         <div className="siteSectionTitle">
-          <h1>{message("site.para.clientes")}</h1>
-          <p>{message("site.a.js.boy.atende.pessoas.e.empresas.conforme.avaliacao.da.necessidade")}</p>
+          <span className="publicEyebrow">{message('site.para.clientes')}</span>
+          <h1>{message('site.publico.cliente.titulo')}</h1>
+          <p>{message('site.publico.cliente.descricao')}</p>
         </div>
-        <div className="companiesGrid">
+        <div className="siteHeroActions customerPublicActions">
+          <Link to="/cadastro" className="siteYellowButton">{message('site.publico.criar.conta')}</Link>
+          <Link to="/login" className="siteGhostButton">{message('site.publico.ja.cliente')}</Link>
+        </div>
+        <div className="servicesGrid customerTaskGrid">
+          {getBenefits().slice(0, 3).map(item => (
+            <article className="serviceTile" key={item.title}>
+              <span><item.icon size={23} aria-hidden="true" /></span>
+              <h2>{item.title}</h2>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
+        <div className="customerPublicHelp">
           <div>
-            <h3>{message("site.antes.de.comecar")}</h3>
-            <p>
-              {message("site.envie.a.solicitacao.de.contato.o.proprietario.confirma.a.contratacao")} </p>
+            <h2>{message('site.publico.primeiro.acesso')}</h2>
+            <p>{message('site.publico.passo.cadastro')}</p>
+            <p>{message('site.publico.cadastro.contratacao')}</p>
           </div>
           <div>
-            <h3>{message("site.acesso.protegido")}</h3>
-            <ul className="advantageList">
-              <li><Check size={18} /> {message("site.cadastro.criado.pela.js.boy")}</li>
-              <li><Check size={18} /> {message("site.consulta.apenas.das.proprias.entregas")}</li>
-              <li><Check size={18} /> {message("site.consulta.dos.proprios.pagamentos")}</li>
-            </ul>
+            <h2>{message('site.publico.conta')}</h2>
+            <p>{message('site.publico.conta.texto')}</p>
+            <Link to="/contato">{message('site.publico.falar.equipe')}</Link>
           </div>
-        </div>
-        <div className="companyCta">
-          <h3>{message("site.quer.conversar.com.a.js.boy")}</h3>
-          <p>{message("site.use.o.formulario.para.informar.sua.necessidade")}</p>
-          <Link to="/contato" className="siteYellowButton">{message("site.solicitar.contato")}</Link>
         </div>
       </div>
     </section>
@@ -383,12 +375,14 @@ export function ContactPage() {
   return (
     <section className="siteSection contactSection publicStandalone">
       <div className="siteContainer contactGrid">
-        <div>
+        <div className="contactIntro">
           <div className="siteSectionTitle">
             <h1>{message("site.fale.com.a.js.boy")}</h1>
             <p>{message("site.envie.uma.solicitacao.para.a.equipe.avaliar.sua.necessidade")}</p>
           </div>
-          <div className="contactList">
+        </div>
+        <ContactForm />
+        <div className="contactList">
             {contacts.map((contact) => (
               <article key={contact.label}>
                 {contactIcon(contact)}
@@ -409,9 +403,7 @@ export function ContactPage() {
             {contacts.length === 0 && !businessConfig.city && !businessConfig.hours ? (
               <p className="contactFallback">{message("site.o.formulario.ao.lado.e.o.canal.de.contato.disponivel")}</p>
             ) : null}
-          </div>
         </div>
-        <ContactForm />
       </div>
     </section>
   );

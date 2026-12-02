@@ -73,19 +73,19 @@ public class PerfilContaService {
         versionamento.validar(versao, cliente.getVersion());
         var semNumero = dados.semNumero() == null ? cliente.isSemNumero() : dados.semNumero();
         var email = dados.email() == null ? usuario.getEmail() : alterarEmail(usuario, dados.email());
+        var logradouro = normalizacao.texto(valor(dados.logradouro(), cliente.getLogradouro()));
         var request = new ClienteRequest(
             cliente.getNome(), valor(dados.telefone(), cliente.getTelefone()), valor(dados.whatsapp(), cliente.getWhatsapp()),
-            email, valor(dados.documento(), cliente.getDocumento()), cliente.getEndereco(),
-            obrigatorio(valor(dados.bairro(), cliente.getBairro()), "Informe o bairro"),
+            email, valor(dados.documento(), cliente.getDocumento()), logradouro,
+            valor(dados.bairro(), cliente.getBairro()),
             obrigatorio(valor(dados.cidade(), cliente.getCidade()), "Informe a cidade"), cliente.getObservacoes(),
-            valor(dados.cep(), cliente.getCep()),
-            obrigatorio(valor(dados.logradouro(), cliente.getLogradouro()), "Informe o logradouro"),
+            valor(dados.cep(), cliente.getCep()), logradouro,
             valor(dados.numero(), cliente.getNumero()), valor(dados.complemento(), cliente.getComplemento()),
             valor(dados.estado(), cliente.getEstado()), semNumero
         );
         if (!semNumero && "S/N".equalsIgnoreCase(request.numero())) throw new IllegalArgumentException("Informe o número");
         usuarios.flush();
-        return clienteService.atualizar(cliente.getId(), request, versao);
+        return clienteService.atualizarPerfil(cliente.getId(), request, versao);
     }
 
     private Usuario usuarioParaAtualizacao() {
@@ -100,6 +100,7 @@ public class PerfilContaService {
             .ifPresent(outro -> { throw new ConflitoException("E-mail já cadastrado"); });
         if (!email.equals(usuario.getEmail())) {
             usuario.setEmail(email);
+            usuario.setEmailVerificado(false);
             // Previously issued links must not restore an old address or reset credentials through it.
             jdbc.update("update verificacoes_email set usado_em=now() where usuario_id=? and usado_em is null", usuario.getId());
             jdbc.update("update password_reset_tokens set usado_em=now() where usuario_id=? and usado_em is null", usuario.getId());

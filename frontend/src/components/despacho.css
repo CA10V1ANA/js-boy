@@ -1,0 +1,192 @@
+.despachoProprietario {
+  margin-bottom: 22px;
+}
+
+.despachoTitulo {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: 1.35rem;
+}
+
+.despachoGrade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.despachoNovaEntrega {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 2.2vw, 24px);
+}
+
+.despachoNovaEntrega h3,
+.despachoEntregasRecentes .panelCardHeader h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.despachoClientePicker,
+.despachoClienteCadastro,
+.despachoCampos {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.despachoClientePicker > button {
+  justify-self: start;
+}
+
+.despachoClienteCadastro,
+.despachoRota > fieldset {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.despachoEntregaForm {
+  border-top: 1px solid var(--card-border);
+  padding-top: 14px;
+}
+
+.despachoCampos {
+  padding: 0;
+  border: 0;
+}
+
+.despachoCampos legend {
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.despachoProprietario .despachoClienteCampos,
+.despachoRota,
+.despachoCamposDuplos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.despachoProprietario label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.despachoProprietario :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--theme-bg-ffffff, #fff);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.despachoProprietario :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--amber-text);
+  outline-offset: 1px;
+}
+
+.despachoProprietario :is(.despachoTarifa, .despachoSucesso, .errorMessage, .formHelp) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.despachoProprietario small,
+.despachoTarifa {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.despachoSalvar,
+.despachoClienteAcoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.despachoSalvar > .primaryButton,
+.despachoClienteAcoes > .primaryButton {
+  width: auto;
+}
+
+.despachoSucesso {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.despachoEntregas {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+
+.despachoEntrega {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.despachoEntregaResumo,
+.despachoEntregaEntregador {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.despachoEntregaResumo a {
+  color: var(--amber-text-2);
+  font-weight: 700;
+}
+
+.despachoEntregaEntregador {
+  grid-column: 1 / -1;
+}
+
+.despachoEntrega .statusBadge {
+  white-space: normal;
+}
+
+.despachoDesignacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.despachoDesignacao select {
+  flex: 1 1 145px;
+}
+
+@media (max-width: 1050px) {
+  .despachoGrade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .despachoProprietario .despachoClienteCampos,
+  .despachoRota,
+  .despachoCamposDuplos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

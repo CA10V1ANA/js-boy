@@ -28,11 +28,11 @@ export function PrivacidadePage() {
   }, []);
 
   async function exportar(event?: FormEvent) {
-    event?.preventDefault(); if (!clienteId) return; setBusy(true); setFeedback('');
+    event?.preventDefault(); if (!clienteId || busy) return; setBusy(true); setFeedback('');
     try {
       const response = await api.get(`/lgpd/clientes/${clienteId}/exportacao`);
-      const blob = new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'dados-do-cliente.json'; link.click(); URL.revokeObjectURL(url);
+      const { createPersonalDataPdf } = await import('../reports/personalDataPdf');
+      (await createPersonalDataPdf(response.data)).save('dados-do-cliente.pdf');
       setFeedbackTone('success'); setFeedback(message("privacidade.exportacao.gerada.e.registrada.para.entrega.segura.ao.titular"));
     } catch (reason) { setFeedbackTone('error'); setFeedback(apiErrorMessage(reason, message("privacidade.nao.foi.possivel.exportar"))); }
     finally { setBusy(false); }

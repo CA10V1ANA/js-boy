@@ -23,19 +23,19 @@ public class Cliente extends BaseEntity {
     private String email;
     @Column(length = 20)
     private String documento;
-    @Column(nullable = false, length = 180)
+    @Column(length = 180)
     private String endereco;
     @Column(length = 8)
     private String cep;
-    @Column(nullable = false, length = 180)
+    @Column(length = 180)
     private String logradouro;
-    @Column(nullable = false, length = 20)
+    @Column(length = 20)
     private String numero;
     @Column(nullable = false)
     private boolean semNumero;
     @Column(length = 120)
     private String complemento;
-    @Column(nullable = false, length = 80)
+    @Column(length = 80)
     private String bairro;
     @Column(nullable = false, length = 80)
     private String cidade;

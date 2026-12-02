@@ -25,38 +25,34 @@ public class LgpdService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Map<String, Object> exportar(UUID clienteId) {
         var cliente = buscar(clienteId);
-        var doCliente = entregas
-            .findAll()
-            .stream()
-            .filter(e -> e.getCliente().getId().equals(clienteId))
-            .toList();
-        var ids = doCliente.stream().map(Entrega::getId).collect(java.util.stream.Collectors.toSet());
-        var financeiros = pagamentos
-            .findAll()
-            .stream()
-            .filter(p -> ids.contains(p.getEntrega().getId()))
-            .toList();
+        var doCliente = entregas.findByClienteId(clienteId);
+        var financeiros = pagamentos.findByEntregaClienteId(clienteId);
+        registrar(clienteId, TipoSolicitacaoTitular.EXPORTACAO, null);
+        var cadastro = new LinkedHashMap<String, Object>();
+        cadastro.put("id", cliente.getId());
+        cadastro.put("nome", valor(cliente.getNome()));
+        cadastro.put("email", valor(cliente.getEmail()));
+        cadastro.put("telefone", valor(cliente.getTelefone()));
+        cadastro.put("whatsapp", valor(cliente.getWhatsapp()));
+        cadastro.put("documento", valor(cliente.getDocumento()));
+        cadastro.put("endereco", valor(cliente.getEndereco()));
+        cadastro.put("logradouro", valor(cliente.getLogradouro()));
+        cadastro.put("numero", valor(cliente.getNumero()));
+        cadastro.put("complemento", valor(cliente.getComplemento()));
+        cadastro.put("bairro", valor(cliente.getBairro()));
+        cadastro.put("cidade", valor(cliente.getCidade()));
+        cadastro.put("estado", valor(cliente.getEstado()));
+        cadastro.put("cep", valor(cliente.getCep()));
+        cadastro.put("observacoes", valor(cliente.getObservacoes()));
+        cadastro.put("semNumero", cliente.isSemNumero());
         return Map.of(
             "geradoEm",
             OffsetDateTime.now().toString(),
             "cliente",
-            Map.of(
-                "id",
-                cliente.getId(),
-                "nome",
-                valor(cliente.getNome()),
-                "email",
-                valor(cliente.getEmail()),
-                "telefone",
-                valor(cliente.getTelefone()),
-                "documento",
-                valor(cliente.getDocumento()),
-                "endereco",
-                valor(cliente.getEndereco())
-            ),
+            cadastro,
             "entregas",
             doCliente
                 .stream()

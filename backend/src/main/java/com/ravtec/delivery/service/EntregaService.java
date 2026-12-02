@@ -138,6 +138,7 @@ public class EntregaService {
         var entrega = buscarParaAtualizacao(id);
         versionamento.validar(versao, entrega.getVersion());
         entregaStatusPolicy.validarEdicaoAntesDaColeta(entrega.getStatus());
+        paradaService.exigirColetaNaoIniciada(id);
         var entregadorAtualId = entrega.getEntregador() == null ? null : entrega.getEntregador().getId();
         if (!Objects.equals(entregadorAtualId, request.entregadorId())) {
             throw new IllegalArgumentException("Use o endpoint de designacao para trocar o entregador");
@@ -205,6 +206,7 @@ public class EntregaService {
         var entrega = buscarParaAtualizacao(id);
         versionamento.validar(versao, entrega.getVersion());
         entregaStatusPolicy.validarEdicaoAntesDaColeta(entrega.getStatus());
+        paradaService.exigirColetaNaoIniciada(id);
         var entregador = entregadorRepository
             .findById(request.entregadorId())
             .orElseThrow(() -> new RecursoNaoEncontradoException("Entregador não encontrado"));
@@ -360,6 +362,9 @@ public class EntregaService {
             entregaStatusPolicy.validarTransicaoDoEntregador(anterior, destino);
         } else {
             entregaStatusPolicy.validarTransicao(anterior, destino);
+        }
+        if (destino == StatusEntrega.CANCELADA || destino == StatusEntrega.AGUARDANDO_ENTREGADOR) {
+            paradaService.exigirColetaNaoIniciada(entrega.getId());
         }
         if (destino == StatusEntrega.ENTREGUE) recebimentoService.validarFinalizacao(entrega);
         if (entregaStatusPolicy.exigeEntregador(destino) && entrega.getEntregador() == null) {

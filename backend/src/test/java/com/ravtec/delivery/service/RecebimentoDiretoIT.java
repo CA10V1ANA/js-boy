@@ -19,6 +19,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 class RecebimentoDiretoIT extends AbstractIntegrationTest {
+    @Autowired ResumoRelatorioService relatorios;
+    @Autowired PedidoClienteService pedidos;
     @Autowired PainelEntregadorService painel;
     @Autowired RecebimentoService recebimentos;
     @Autowired PagamentoService financeiro;
@@ -180,6 +182,31 @@ class RecebimentoDiretoIT extends AbstractIntegrationTest {
         assertThat(recebimentos.consultar(entrega.getId()).recebidoConfirmado()).isTrue();
         assertThat(recebimentos.consultar(entrega.getId()).podeFinalizar()).isFalse();
         concluirRota(); assertThat(recebimentos.consultar(entrega.getId()).podeFinalizar()).isTrue();
+    }
+
+    @Test void coletaFisicaBloqueiaCancelamentoMesmoAntesDoAvancoDoStatus() {
+        var cliente = clientes.findById(entrega.getCliente().getId()).orElseThrow();
+        var usuarioCliente = usuario(PerfilAcesso.CLIENTE);
+        cliente.setUsuario(usuarioCliente);
+        clientes.saveAndFlush(cliente);
+        entrega.setStatus(StatusEntrega.ENTREGADOR_DESIGNADO);
+        entrega = entregas.saveAndFlush(entrega);
+        autenticar(courier);
+        var parada = rota.listar(entrega.getId()).get(0);
+        rota.concluirMinhaParada(entrega.getId(), parada.id(), parada.versao());
+        autenticar(usuarioCliente);
+        assertThatThrownBy(() -> pedidos.cancelar(entrega.getId(), entrega.getVersion(), "Teste"))
+            .isInstanceOf(ConflitoException.class).hasMessageContaining("coleta");
+        assertThat(entregas.findById(entrega.getId()).orElseThrow().getStatus())
+            .isEqualTo(StatusEntrega.ENTREGADOR_DESIGNADO);
+    }
+
+    @Test void relatorioConsolidaOsRecebimentosNoBanco() {
+        var antes = relatorios.consultar();
+        confirmar("30.00", "relatorio-" + entrega.getId());
+        var depois = relatorios.consultar();
+        assertThat(depois.valorRecebido().subtract(antes.valorRecebido())).isEqualByComparingTo("30.00");
+        assertThat(depois.meses()).isNotEmpty();
     }
 
     @Test void clienteEOutroEntregadorNaoConfirmamRecebimento() {

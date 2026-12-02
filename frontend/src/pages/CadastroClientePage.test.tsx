@@ -1,82 +1,91 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useAuth } from "../contexts/AuthContext";
-import { CadastroClientePage } from "./CadastroClientePage";
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuth } from '../contexts/AuthContext';
+import { api } from '../services/api';
+import { CadastroClientePage } from './CadastroClientePage';
 
-vi.mock("../contexts/AuthContext", () => ({
+vi.mock('../contexts/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
-const mockedUseAuth = vi.mocked(useAuth);
+vi.mock('../services/api', () => ({
+  api: { post: vi.fn() },
+}));
 
-function renderCadastro() {
+const mockedUseAuth = vi.mocked(useAuth);
+const mockedPost = vi.mocked(api.post);
+const entrarGoogle = vi.fn();
+
+function renderCadastro(credencial?: string) {
   render(
-    <MemoryRouter>
-      <CadastroClientePage />
+    <MemoryRouter initialEntries={[{ pathname: '/cadastro', state: credencial ? { credencial } : null }]}>
+      <Routes>
+        <Route path="/cadastro" element={<CadastroClientePage />} />
+        <Route path="/portal" element={<h1>Portal do cliente</h1>} />
+      </Routes>
     </MemoryRouter>,
   );
 }
 
-describe("CadastroClientePage", () => {
+describe('CadastroClientePage', () => {
   beforeEach(() => {
-    mockedUseAuth.mockReset();
+    vi.resetAllMocks();
     mockedUseAuth.mockReturnValue({
       autenticado: false,
       carregando: false,
       login: vi.fn(),
       usuario: null,
       token: null,
-      entrarGoogle: vi.fn(),
-      atualizarPerfil: vi.fn(), logout: vi.fn(),
+      entrarGoogle,
+      atualizarPerfil: vi.fn(),
+      logout: vi.fn(),
     });
   });
 
-  it("limpa visualmente o número e restaura o valor ao desmarcar sem número", async () => {
+  it('envia nome, e-mail, telefone e senha e direciona ao login', async () => {
+    mockedPost.mockResolvedValueOnce({ status: 201 });
     const user = userEvent.setup();
     renderCadastro();
-    const numero = screen.getByRole("textbox", { name: /^Número/ });
-    const semNumero = screen.getByRole("checkbox", { name: /Sem número/ });
 
-    await user.type(numero, "361");
-    await user.click(semNumero);
+    expect(screen.getByText('Fortaleza, CE')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Nome' })).toBeRequired();
+    expect(screen.queryByRole('textbox', { name: /cpf|cnpj|logradouro|bairro|cidade|número/i })).not.toBeInTheDocument();
 
-    expect(numero).toBeDisabled();
-    expect(numero).toHaveValue("");
-    expect(numero).toHaveAttribute("placeholder", "Não se aplica");
-    expect(screen.getByText(/Desmarque “Sem número” para restaurar/)).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Cliente de teste');
+    await user.type(screen.getByRole('textbox', { name: 'E-mail' }), 'Cliente@Exemplo.com');
+    await user.type(screen.getByRole('textbox', { name: 'Telefone' }), '85999998888');
+    await user.tab();
+    expect(screen.getByRole('textbox', { name: 'Telefone' })).toHaveValue('(85) 99999-8888');
 
-    await user.click(semNumero);
+    const senha = screen.getByLabelText('Senha', { exact: true });
+    expect(senha).toHaveAccessibleDescription(/12 caracteres.*maiúscula.*minúscula.*número/);
+    await user.type(senha, 'SenhaDeTeste123');
+    await user.click(screen.getByRole('button', { name: 'Criar conta de cliente' }));
 
-    expect(numero).toBeEnabled();
-    expect(numero).toHaveValue("361");
+    expect(await screen.findByRole('status')).toHaveTextContent('Conta criada. Você já pode entrar.');
+    expect(screen.getByRole('link', { name: 'Entrar na conta' })).toHaveAttribute('href', '/login');
+    expect(mockedPost).toHaveBeenCalledExactlyOnceWith('/auth/cadastro-cliente', {
+      cliente: { nome: 'Cliente de teste', email: 'cliente@exemplo.com', telefone: '85999998888' },
+      senha: 'SenhaDeTeste123',
+    });
   });
 
-  it("atualiza cada requisito de senha enquanto a pessoa digita", async () => {
+  it('completa o cadastro pelo Google com nome e telefone', async () => {
     const user = userEvent.setup();
-    renderCadastro();
-    const senha = screen.getByLabelText("Senha");
-    const criarConta = screen.getByRole("button", { name: "Criar conta de cliente" });
-    const requisito = (texto: string) => screen.getByText(texto).closest("li");
+    renderCadastro('credencial-de-teste');
 
-    expect(criarConta).toBeDisabled();
-    expect(requisito("Uma letra minúscula")).not.toHaveClass("complete");
+    expect(screen.queryByRole('textbox', { name: 'E-mail' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Senha', { exact: true })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Cliente Google');
+    await user.type(screen.getByRole('textbox', { name: 'Telefone' }), '+55 (85) 3333-4444');
+    await user.click(screen.getByRole('button', { name: 'Criar conta de cliente' }));
 
-    await user.type(senha, "abc");
-    expect(requisito("Uma letra minúscula")).toHaveClass("complete");
-    expect(requisito("Uma letra maiúscula")).not.toHaveClass("complete");
-
-    await user.type(senha, "D");
-    expect(requisito("Uma letra maiúscula")).toHaveClass("complete");
-
-    await user.type(senha, "1");
-    expect(requisito("Um número")).toHaveClass("complete");
-    expect(requisito("Pelo menos 12 caracteres")).not.toHaveClass("complete");
-
-    await user.type(senha, "efghijk");
-    expect(requisito("Pelo menos 12 caracteres")).toHaveClass("complete");
-    expect(screen.getByText("4 de 4 requisitos")).toBeInTheDocument();
-    expect(criarConta).toBeEnabled();
+    expect(entrarGoogle).toHaveBeenCalledExactlyOnceWith('credencial-de-teste', {
+      nome: 'Cliente Google', telefone: '558533334444',
+    });
+    expect(mockedPost).not.toHaveBeenCalled();
+    expect(await screen.findByRole('heading', { name: 'Portal do cliente' })).toBeInTheDocument();
   });
 });

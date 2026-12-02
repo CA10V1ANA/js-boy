@@ -273,6 +273,12 @@ public class ParadaEntregaService {
         return novas.stream().map(this::toResponse).toList();
     }
 
+    public void exigirColetaNaoIniciada(UUID entregaId) {
+        if (repository.existsByEntregaIdAndTipoAndStatus(entregaId, TipoParada.COLETA, StatusParada.CONCLUIDA)) {
+            throw new com.ravtec.delivery.exception.ConflitoException("A coleta já foi iniciada");
+        }
+    }
+
     public boolean possuiMultiplosLocais(UUID id) {
         return repository.findByEntregaIdOrderByOrdem(id).size() > 2;
     }

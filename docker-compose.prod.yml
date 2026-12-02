@@ -37,18 +37,14 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?required}
       APP_STORAGE_PROVIDER: ${APP_STORAGE_PROVIDER:?required}
       APP_STORAGE_LOCAL_ROOT: /var/lib/jsboy/proofs
-      APP_NOTIFICATIONS_PROVIDER: ${APP_NOTIFICATIONS_PROVIDER:?required}
-      APP_PASSWORD_RESET_PROVIDER: ${APP_PASSWORD_RESET_PROVIDER:?required}
+      APP_NOTIFICATIONS_PROVIDER: disabled
       APP_PROOF_OTP_PROVIDER: disabled
       PUBLIC_FRONTEND_URL: ${PUBLIC_FRONTEND_URL:?required}
-      RESEND_FROM: ${RESEND_FROM:?required}
     secrets:
       - source: postgres_password
         target: SPRING_DATASOURCE_PASSWORD
       - source: jwt_secret
         target: JWT_SECRET
-      - source: resend_api_key
-        target: RESEND_API_KEY
     depends_on:
       postgres: { condition: service_healthy }
     read_only: true
@@ -93,8 +89,6 @@ secrets:
     file: ${POSTGRES_PASSWORD_FILE:?required}
   jwt_secret:
     file: ${JWT_SECRET_FILE:?required}
-  resend_api_key:
-    file: ${RESEND_API_KEY_FILE:?required}
 
 volumes:
   postgres_data:

@@ -5,6 +5,7 @@ import com.ravtec.delivery.dto.PagamentoRequest;
 import com.ravtec.delivery.dto.PagamentoResponse;
 import com.ravtec.delivery.dto.RelatorioFinanceiroResponse;
 import com.ravtec.delivery.service.PagamentoService;
+import com.ravtec.delivery.service.ResumoRelatorioService;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class PagamentoController {
 
     private final PagamentoService pagamentoService;
+
+    private final ResumoRelatorioService resumoService;
+
+    @GetMapping("/relatorio/resumo")
+    public ResumoRelatorioService.Resumo resumo() {
+        return resumoService.consultar();
+    }
 
     @GetMapping
     public List<PagamentoResponse> listar() {

@@ -68,7 +68,7 @@ export function EnderecosPage() {
     }
   }
   return (
-    <main className="page">
+    <main className="page addressPage">
       <section className="panelCard notificationPanel">
         <div className="panelCardHeader">
           <h1>{message("enderecos.enderecos.e.contatos")}</h1>

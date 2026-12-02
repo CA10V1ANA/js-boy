@@ -66,7 +66,7 @@ describe('LoginPage', () => {
   });
 
   it('mostra mensagem de erro quando o login falha', async () => {
-    const login = vi.fn().mockRejectedValue(new Error('unauthorized'));
+    const login = vi.fn().mockRejectedValue({ isAxiosError: true, response: { status: 401 } });
     mockedUseAuth.mockReturnValue({ autenticado: false, carregando: false, login, usuario: null, token: null, entrarGoogle: vi.fn(), atualizarPerfil: vi.fn(), logout: vi.fn() });
     const user = userEvent.setup();
     const form = renderLoginPage();

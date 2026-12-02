@@ -23,7 +23,7 @@ Para conexão persistente Spring/Flyway, copie do painel a conexão **direta** n
 
 Configure TLS com validação de host/certificado. O modelo [Railway/Supabase](../ops/railway-supabase.env.example) usa `sslmode=verify-full` e um CA público em `DB_SSL_ROOT_CERT_PEM`; o entrypoint Docker escreve `/tmp/jsboy-db-root.crt`. O PEM precisa conter quebras de linha reais. Teste a conexão com essa configuração, sem desabilitar a verificação TLS para contornar erro. Comece com pool máximo 8 e uma instância; confira o limite do plano.
 
-Flyway é a única fonte das migrations de negócio. Em banco novo ele aplica V1–V19. Em banco existente, registre histórico e faça backup verificável antes de subir. Não use `clean`, `repair` ou `baseline` para esconder inconsistências. Não edite migrations aplicadas.
+Flyway é a única fonte das migrations de negócio. Em banco novo ele aplica todas as migrations versionadas. Em banco existente, registre histórico e faça backup verificável antes de subir. Não use `clean`, `repair` ou `baseline` para esconder inconsistências. Não edite migrations aplicadas.
 
 V19 ativa RLS e revoga acesso de `PUBLIC`, `anon` e `authenticated` às tabelas de negócio. A API deve conectar com o papel proprietário das tabelas. Não há FORCE RLS; proprietário e papéis administrativos continuam com poderes previstos pelo PostgreSQL. Um papel JDBC diferente exige projeto explícito de grants/policies. Os default privileges da migration valem para o papel que a executa; revisar se o criador de tabelas mudar. Como a aplicação não precisa de REST/GraphQL do Supabase, **desabilite a Data API** no painel. Não habilite grants/policies públicas para resolver falhas da API Spring.
 
@@ -42,10 +42,10 @@ Use [ops/railway-supabase.env.example](../ops/railway-supabase.env.example) como
 | Sessão | `JWT_SECRET` aleatório de alta entropia, pelo menos 32 caracteres; segredo diferente por ambiente |
 | Navegador | `CORS_ALLOWED_ORIGINS` com origem HTTPS exata; `PUBLIC_FRONTEND_URL` com o frontend do ambiente |
 | Arquivos | `APP_STORAGE_PROVIDER=supabase-s3` e credenciais S3 privadas |
-| E-mail | `APP_NOTIFICATIONS_PROVIDER=resend`, `APP_PASSWORD_RESET_PROVIDER=resend`, `RESEND_API_KEY`, `RESEND_FROM` |
+| Notificações | `APP_NOTIFICATIONS_PROVIDER=disabled` mantém os avisos no portal |
 | Fluxo atual | `APP_PROOF_OTP_PROVIDER=disabled`; nenhuma credencial Twilio é obrigatória |
 
-Cadastre/valide o remetente no Resend e os registros DNS exigidos. A API recusa iniciar com provedor Resend escolhido e chave/remetente vazios. O provedor `local` não entrega recuperação de senha por e-mail; não serve para provar o fluxo público. Envie uma recuperação real para uma conta de homologação e confira URL, entrega e uso único. Não registrar tokens nos logs.
+O cadastro público libera o acesso com a senha escolhida. A opção **Esqueci minha senha** registra um pedido no painel do proprietário. Após confirmar a identidade da pessoa pelo contato que já conhece, o proprietário define uma senha temporária e repassa a nova senha fora do painel. Oriente a pessoa a trocá-la em **Minha conta** depois de entrar.
 
 Em um banco **novo e vazio**, ative `APP_BOOTSTRAP_OWNER_ENABLED=true` uma única vez, com `SEED_OWNER_EMAIL` e senha de pelo menos 12 caracteres e no máximo 72 bytes UTF-8. O bootstrap funciona em staging/prod com ativação explícita, recusa população conflitante e não substitui usuários existentes. Após validar o login inicial, desligue a flag e remova as variáveis de seed. Em banco já utilizado, preserve a conta e o procedimento de recuperação; não force reinicialização.
 
@@ -63,14 +63,14 @@ Use variáveis separadas para homologação e produção. Preview automático em
 
 Execute com dados fictícios e três contas vinculadas:
 
-1. Login/logout/reload; renovação depois de expirar o JWT; recuperação de senha real; conta desativada e UUID de recurso alheio negados.
+1. Cadastro e login imediato, renovação depois de expirar o JWT, pedido de recuperação pelo painel do proprietário, revogação dos tokens de renovação anteriores e acesso com a senha temporária. Confira também a negação para conta desativada e UUID de outro cliente.
 2. Cliente solicita entrega, vê apenas seus serviços e não consegue confirmar recebimento ou finalizar por chamada direta.
 3. Proprietário aprova preço, inclusive orçamento pendente, cria rota com vários locais e designa entregador.
 4. Entregador conclui paradas na ordem, registra ocorrência válida e só opera suas entregas.
 5. Pix mostra o recebedor correto; dinheiro não mostra chave. Conferência parcial mantém saldo e bloqueia ENTREGUE; quitação e todas as paradas liberam a finalização.
 6. Resposta perdida após o crédito e reload: **Conferir tentativa anterior** não duplica lançamento. Estorno altera saldo; zero explícito conserva exigências operacionais.
 7. Histórico/relatórios/competência, links de rastreamento e contatos corretos; telas em celular sem overflow.
-8. TLS, cookie/CORS, banco, bucket privado e leitura autorizada do acervo, e-mail, health e logs no provedor real.
+8. TLS, cookie/CORS, banco, bucket privado, leitura autorizada do acervo, health e logs no provedor real.
 9. Backup e restauração do banco em destino isolado; backup/restauração dos objetos quando há acervo; alertas e contato de plantão.
 
 Registre commit, ambiente, cenário, resultado e evidência sem dados sensíveis. Rodar só o build não cumpre essa homologação.
@@ -90,7 +90,7 @@ Rollback preferencial é voltar o artefato de aplicação, verificando compatibi
 | Quando | Entrega |
 | --- | --- |
 | Quinta 08/10 | Correções locais, revisão e documentação; escolher domínio e projetos dos ambientes |
-| Sexta 09/10 | Configurar HTTPS, Supabase e Resend; rodar gates no candidato e homologar integralmente; ensaiar recuperação |
+| Sexta 09/10 | Configurar HTTPS e Supabase; rodar gates no candidato e homologar integralmente; ensaiar recuperação |
 | Sábado 10/10 | Promover o candidato aprovado, conferir smoke tests e acompanhar operação; adiar produção se restar bloqueador de sessão, pagamento, autorização ou recuperação |
 
 A meta de sábado depende dos resultados reais de sexta. Consulte [a revisão](revisao-completa-2026-10-08.md) para separar evidências já obtidas das verificações externas pendentes.

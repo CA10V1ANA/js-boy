@@ -64,13 +64,11 @@ public class SecurityConfig {
                 auth
                     .requestMatchers(
                         "/auth/cadastro-cliente",
-                        "/auth/verificar-email",
-                        "/auth/reenviar-verificacao",
                         "/auth/google",
                         "/auth/login",
                         "/auth/refresh",
                         "/auth/logout",
-                        "/auth/password/**",
+                        "/auth/password/request",
                         "/api/health",
                         "/public/**"
                     )
@@ -88,6 +86,7 @@ public class SecurityConfig {
                         "/clientes/**",
                         "/entregadores/**",
                         "/funcionarios/**",
+                        "/solicitacoes-de-acesso/**",
                         "/configuracoes/**",
                         "/dashboard/**",
                         "/entregas/**",

@@ -1,0 +1,293 @@
+/* Shared reflow rules: keep primary actions and operational information visible. */
+.publicEyebrow { display: block; margin-bottom: 10px; color: var(--amber-text); font-size: 13px; font-weight: 700; }
+.customerPublicPage .siteSectionTitle { max-width: 850px; }
+.customerPublicActions { margin: 24px 0 32px; }
+.customerTaskGrid h2 { margin: 18px 0 10px; font-size: 20px; }
+.customerPublicHelp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+.customerPublicHelp h2, .publicNextStep h2 { margin: 0 0 10px; font-size: 22px; }
+.customerPublicHelp p, .publicNextStep p { color: var(--body-2); line-height: 1.6; }
+.customerPublicHelp a { color: var(--amber-text); font-weight: 700; text-underline-offset: 4px; }
+.publicNextStep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+.publicNextStep > div:first-child { flex: 1 1 300px; }
+.publicNextStep p { margin: 0; max-width: 580px; }
+.publicNextStep .siteHeroActions { margin: 0; }
+.contactGrid { grid-template-areas: 'intro form' 'channels form'; gap: 20px 36px; grid-template-rows: auto 1fr; }
+.contactIntro { grid-area: intro; }
+.contactIntro .siteSectionTitle { margin-bottom: 0; }
+.contactGrid > .quoteForm { grid-area: form; min-width: 0; scroll-margin-top: 90px; }
+.contactGrid > .contactList { grid-area: channels; }
+.quoteForm .contactPrivacy { margin: 0; font-size: 13px; line-height: 1.5; }
+.contactPrivacy a { color: var(--amber-text); text-underline-offset: 3px; }
+.siteNav a.active { color: var(--amber-text); }
+.ownerQuickActions { padding: 18px 20px; margin-bottom: 20px; }
+.ownerQuickActions .quickGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.appHeaderPreferences { margin-left: auto; flex-shrink: 0; }
+.appHeaderLeft { min-width: 0; }
+.contentArea, .page, .panelCard, .adminList, .settingsSection, .modalBody { min-width: 0; }
+.pageHeader > div, .pageHeaderActions { min-width: 0; }
+.page :is(p, dd, .cellSub, .cellPrimary) { overflow-wrap: anywhere; }
+.modalPanel { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+.modalHeader, .modalFooter { flex: 0 0 auto; }
+.modalBody { overflow-y: auto; overscroll-behavior: contain; }
+.modalFooter { gap: 10px; flex-wrap: wrap; background: var(--surface); }
+.modalBody :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.formGrid > *, .modalFormGrid > *, .adminFormRow > * { min-width: 0; }
+.tableWrap { max-width: 100%; overflow-x: auto; }
+.sidebar { max-height: 100dvh; }
+.sideNav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 980px) {
+  .siteHeroVisual { order: 0; min-height: 0; }
+  .siteHeroInner { gap: 24px; }
+  .contactGrid { grid-template-areas: 'intro' 'form' 'channels'; grid-template-rows: auto; gap: 24px; }
+  .contactList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contactList article { min-width: 0; }
+  .contactList strong { overflow-wrap: anywhere; }
+  .appHeader { gap: 10px; }
+}
+@media (max-width: 700px) {
+  .siteHeaderInner { min-height: 64px; }
+  .publicStandalone { padding-block: 32px; }
+  .siteSectionTitle { margin-bottom: 24px; }
+  .siteSectionTitle p { line-height: 1.6; }
+  .siteHeroInner { padding: 28px 0; }
+  .siteHero h1 { font-size: clamp(30px, 8.5vw, 42px); line-height: 1.14; }
+  .siteHero p { font-size: 15px; line-height: 1.6; margin-block: 16px 20px; }
+  .siteHeroVisual { display: none; } /* Brand remains visible in the header; prioritize the offer. */
+  .siteHeroActions { gap: 10px; }
+  .siteSection.compact { padding-block: 32px; }
+  .benefitCard, .serviceTile { padding: 20px; }
+  .stepCard { padding: 24px 18px 18px; }
+  .stepsGrid, .servicesGrid { gap: 18px; }
+  .siteCta { padding-block: 32px; }
+  .customerPublicActions { margin-block: 20px 28px; }
+  .customerPublicHelp { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .customerTaskGrid { gap: 14px; }
+  .customerTaskGrid .serviceTile { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; }
+  .customerTaskGrid .serviceTile > span { grid-row: 1 / 3; }
+  .customerTaskGrid h2 { margin: 0 0 8px; font-size: 18px; }
+  .customerTaskGrid p { margin: 0; }
+  .publicNextStep .siteHeroActions { width: 100%; }
+  .contactGrid > .quoteForm { padding: 20px 16px; }
+  .contactList { gap: 10px; }
+  .contactList article { padding: 12px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; }
+  .contactList svg { width: 32px; height: 32px; padding: 6px; }
+  .contactList strong { font-size: 13px; }
+  .footerGrid { gap: 24px; }
+  .siteFooter { padding-top: 28px; }
+  .appHeader, .roleShell .appHeader { min-height: 68px; padding: 12px 14px; gap: 8px; }
+  .appHeaderLeft { flex: 1; }
+  .appHeader strong, .roleShell .appHeader h1 { font-size: 17px; line-height: 1.25; white-space: normal; }
+  .appHeaderSun, .roleShell .appHeaderSun { display: none; }
+  .appHeaderLeft > div > span { display: none; }
+  .appHeaderPreferences { margin-left: 0; }
+  .appHeader .appearancePreferences { gap: 4px; }
+  .appHeader .languagePreferenceValue { min-width: 56px; padding-inline: 7px; }
+  .appHeader .themePreference { width: 36px; }
+  .headerAvatar, .roleShell .roleProfileMenu { display: none; }
+  .headerAvatarPill { display: flex; padding: 0; border: 0; background: none; }
+  .headerLogoutButton { min-width: 36px; padding-inline: 6px; }
+  .roleShell .appHeader > .roleHeaderActions { gap: 8px; }
+  .roleShell .appHeader:has(.portalPrimaryButton) > .roleHeaderActions { flex-basis: 100%; }
+  .page, .roleShell .page { padding: 16px 14px 24px; }
+  .pageHeader { gap: 12px; margin-bottom: 18px; }
+  .pageHeader h1 { font-size: 24px; }
+  .pageHeaderActions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pageHeaderActions > * { flex: 1 1 140px; width: auto; }
+  .statusRibbon { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 14px; margin-bottom: 16px; }
+  .statusRibbon .ribbonLive, .statusRibbon .ribbonClock { width: auto; }
+  .statusRibbon .ribbonClock { margin-left: auto; }
+  .statusRibbon .ribbonItem { display: none; } /* Values are repeated in the metric cards immediately below. */
+  .metricGrid, .metricGrid.cols-3, .statsGrid, .portalMetrics, .paymentsMetricGrid, .financeSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metricCard, .statCard, .portalMetric, .clientPortalV2 .portalMetric, .paymentMetricCard { padding: 14px; min-width: 0; }
+  .metricCard > strong, .metricCard > strong.smaller, .portalMetric strong, .paymentMetricCard > strong { font-size: clamp(19px, 5vw, 26px); overflow-wrap: anywhere; }
+  .metricCard .metricIcon { margin-bottom: 8px !important; width: 32px; height: 32px; }
+  .metricDelta, .portalMetric small { font-size: 11px; line-height: 1.4; }
+  .quickGrid, .ownerQuickActions .quickGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .quickTile { min-width: 0; padding: 12px; }
+  .quickTile strong { overflow-wrap: anywhere; }
+  .filterBar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .filterBar > *, .listToolbar > *, .searchField { min-width: 0; max-width: 100%; }
+  .filterBar .searchField { grid-column: 1 / -1; }
+  .searchField input { width: 100%; min-width: 0; }
+  .formGrid, .modalFormGrid, .adminFormRow { grid-template-columns: minmax(0, 1fr); }
+  .formGrid.singleField { grid-template-columns: minmax(0, 1fr); }
+  .settingsSubmit, .accountSaveBar { position: sticky; bottom: 0; z-index: 4; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--panel-bg); }
+  .accountSaveBar > span { display: none; }
+  .accountSaveBar > button, .settingsSubmit > button { width: 100%; }
+  .settingsForm { padding: 16px; gap: 14px; }
+  .modalOverlay { padding: 10px; align-items: center; }
+  .modalPanel { width: 100%; margin: 0; max-height: calc(100dvh - 20px); }
+  .modalHeader { padding: 14px 16px; gap: 12px; }
+  .modalHeader h3 { font-size: 18px; }
+  .modalClose { width: 40px; height: 40px; }
+  .modalBody { padding: 16px; }
+  .modalFooter { padding: 12px 16px; margin: 0; }
+  .modalFooter > button { flex: 1 1 120px; }
+  .modalPanel input, .modalPanel select, .modalPanel textarea, .page input, .page select, .page textarea, .quoteForm input, .quoteForm textarea { font-size: 16px; }
+  .tableWrap { overflow: visible; }
+  .tableWrap:has(table:not(.responsiveTable)) { overflow-x: auto; }
+  .responsiveTable .nameCell, .responsiveTable .nameCell > div { min-width: 0; }
+  .responsiveTable .cellSub { white-space: normal; }
+  .tableActions { flex-wrap: wrap; gap: 6px; }
+  .accountFields .accountCheckbox input { font-size: inherit; }
+  .operationToolbar, .infoBanner, .reportToolbar { flex-wrap: wrap; min-width: 0; }
+  .portalPanel { padding: 16px; }
+  .portalPanelHeading { margin-bottom: 14px; }
+  .portalMetric .portalIcon { width: 32px; height: 32px; }
+  .portalMetricLabel { font-size: 12px; }
+  .portalOverview { gap: 14px; }
+  .nextDeliveryMeta { gap: 4px 12px; padding-top: 12px; }
+  .notificationPanel { padding: 16px; }
+  .notificationHeader { gap: 12px; }
+  .notificationSummary { margin-block: 12px; }
+  .notificationRow { padding-block: 12px; }
+  .notificationActions { gap: 6px; }
+  .conversationThread { padding: 14px; }
+}
+@media (max-width: 400px) {
+  .siteBrand strong { font-size: 14px; }
+  .appHeader, .roleShell .appHeader { gap: 6px; padding-inline: 10px; }
+  .appHeader strong, .roleShell .appHeader h1 { font-size: 15px; }
+  .appHeader .iconButton { width: 34px; min-width: 34px; }
+  .contactList { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 550px) and (min-width: 701px) {
+  .modalPanel { max-height: calc(100dvh - 20px); }
+  .modalOverlay { padding: 10px; }
+  .modalHeader { padding-block: 10px; }
+  .modalFooter { padding-block: 10px; }
+}
+
+@media (max-width: 700px) {
+  .filterBar > span:empty { display: none; }
+  .filterBar .filterSearch, .filterBar .filterPills, .filterBar > .primaryButton { grid-column: 1 / -1; width: 100%; }
+  .filterSearch input { min-width: 0; width: 100%; }
+  .filterPills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filterPills .filterPill { flex: 1 1 auto; min-height: 40px; padding-inline: 10px; }
+  .modalBody { min-height: 0; }
+  .conversationHeader, .messageComposer { flex-wrap: wrap; min-width: 0; }
+  .messageComposer textarea { min-width: 0; }
+}
+@media (max-width: 360px) {
+  table.responsiveTable td { grid-template-columns: minmax(72px, .7fr) minmax(0, 1.3fr); gap: 8px; padding: 7px; }
+}
+
+.appHeader > .appHeaderPreferences, .appHeader > .headerAvatarPill { flex: 0 0 auto; }
+.appHeader .languagePreferenceValue { display: flex; margin: 0; color: var(--ink); font-size: 13px; }
+@media (max-width: 700px) {
+  .appHeader .appHeaderSun, .appHeader .headerAvatarPill .headerAvatar, .roleShell .appHeader .roleProfileMenu { display: none; }
+  .appHeader .appHeaderLeft strong { white-space: normal; }
+  .ownerQuickActions .quickTile { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; text-align: left; min-height: 58px; }
+  .ownerQuickActions .quickTile .metricIcon { width: 28px; height: 28px; margin: 0; }
+  .ownerQuickActions .quickTile small { display: none; }
+  .ownerQuickActions .quickTile strong { font-size: 12px; }
+  .ownerQuickActions { padding: 14px; }
+  .ownerQuickActions .quickGrid { gap: 8px; }
+}
+
+.paginationBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; scroll-margin-top: 90px; }
+.paginationBar > span { color: var(--muted); font-size: 13px; }
+.paginationBar > div { display: flex; gap: 8px; }
+.paginationBar button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+#audit-results, #payment-history { scroll-margin-top: 20px; }
+
+.priceNeighborhoods summary, .accountOptional > summary { cursor: pointer; color: var(--ink); font-weight: 700; padding: 12px 0; min-height: 44px; }
+.priceNeighborhoods summary { color: var(--amber-text); font-size: 13px; }
+.priceNeighborhoods .neighborhoodChips { padding-top: 8px; }
+.accountOptional { margin-top: 20px; border-top: 1px solid var(--card-border); }
+.accountOptional.panelCard { padding: 12px 20px; margin-top: 0; }
+.accountOptional[open] > summary { border-bottom: 1px solid var(--card-border); margin-bottom: 16px; }
+.accountOptional .settingsForm { padding-inline: 0; }
+.accountOptional > h2 { margin-top: 24px; font-size: 18px; }
+@media (max-width: 700px) {
+  .priceVehicleGrid, .priceFeeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .priceAreaCard { gap: 10px; }
+  .priceAreaHeader strong { font-size: 14px; }
+  .financeSummary article { padding: 14px; min-width: 0; }
+  .financeSummary strong { font-size: 22px; overflow-wrap: anywhere; }
+}
+
+body:has(.modalOverlay) { overflow: hidden; }
+@media (max-width: 700px) {
+  .paymentMetricCard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .paymentMetricCard .paymentMetricIcon { width: 30px; height: 30px; }
+  .paymentMetricCard strong { font-size: clamp(19px, 5vw, 26px); white-space: normal; overflow-wrap: anywhere; }
+  .paymentsCount { width: auto; flex: 0 0 auto; align-self: flex-start; }
+}
+
+@media (max-width: 700px) {
+  .deliveryFilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .deliveryFilters > label { min-width: 0; }
+  .deliveryFilters :is(input, select) { width: 100%; min-width: 0; }
+  .roleFilters { min-width: 0; }
+  .roleFilters .segmentedControl { display: flex; flex-wrap: wrap; }
+  .roleFilters .segmentedControl button { flex: 1 1 auto; padding-inline: 8px; }
+  .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footerGrid > div { min-width: 0; }
+  .siteFooter a, .siteFooter p { overflow-wrap: anywhere; }
+}
+@media (max-width: 560px) {
+  .siteHeaderInner { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+  .siteHeaderInner > .siteBrand { grid-column: 1; grid-row: 1; min-width: 0; gap: 6px; }
+  .siteHeaderInner > .siteMenuButton { grid-column: 3; grid-row: 1; width: 36px; min-width: 36px; }
+  .siteHeaderInner > .siteActions { grid-column: 2; grid-row: 1; width: auto; gap: 6px; }
+  .siteHeaderInner .siteBrand strong { font-size: 13px; }
+  .siteHeaderInner .siteBrand small { font-size: 8px; }
+  .siteHeaderInner .siteBrandMark { width: 38px; height: 38px; }
+  .siteActions .languagePreferenceValue { min-width: 52px; padding-inline: 6px; }
+  .siteActions .appearancePreferences { gap: 4px; }
+  .siteActions .siteYellowButton.small { padding-inline: 10px; min-width: 0; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .siteHeaderInner > .siteBrand > span:last-child { display: none; }
+}
+
+.quoteForm :is(input, textarea) { font-weight: 400; font-family: var(--font-ui); }
+.quoteForm :is(input, textarea)::placeholder { font-weight: 400; }
+@media (max-width: 700px) {
+  .benefitCard { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px 14px; }
+  .benefitCard > svg { grid-row: 1 / 3; width: 30px; height: 30px; }
+  .benefitCard h3 { margin: 0; }
+  .benefitCard p { margin: 0; }
+}
+
+@media (max-width: 700px) {
+  .addressPage .notificationRow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .addressPage .notificationRow > div { min-width: 0; }
+  .addressPage .notificationRow h2 { font-size: 18px; }
+  .addressPage .notificationRow .quickLinks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .addressPage .quickLinks > button { flex: 1 1 100px; }
+}
+
+@media (max-width: 700px) {
+  .trackingPanel .portalPanelHeading { flex-wrap: nowrap; align-items: center; gap: 12px; }
+  .trackingPanel .portalPanelHeading h2 { font-size: 18px; min-width: 0; }
+  .trackingPanel .portalPanelHeading > a { flex-shrink: 0; padding: 8px 10px; font-size: 12px; }
+  .trackingColumns { gap: 14px; }
+  .portalTrackingTimeline { margin-top: 14px; }
+  .portalTrackingTimeline li { min-height: 50px; gap: 10px; padding-bottom: 12px; }
+  .portalTrackingTimeline li > span { width: 28px; height: 28px; }
+  .portalTrackingTimeline li:not(:last-child)::after { left: 14px; top: 28px; }
+  .portalTrackingTimeline strong { font-size: 13px; padding-top: 3px; }
+  .portalTrackingTimeline p { margin-top: 3px; font-size: 12px; }
+  .trackingRoute { padding-top: 14px; }
+  .trackingRoute > h3 { font-size: 16px; gap: 10px; margin-bottom: 12px; }
+  .trackingRoute > h3 .portalIcon { width: 30px; height: 30px; }
+  .trackingRoute .portalRoute.compact li { min-height: 52px; padding-bottom: 10px; gap: 10px; }
+  .trackingRoute .portalRoute.compact p { font-size: 14px; margin-block: 3px; }
+  .trackingValue { padding-top: 12px; gap: 10px; }
+  .trackingValue .portalIcon { width: 30px; height: 30px; }
+  .trackingValue strong { font-size: 22px; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 700px) {
+  .dailyPriorityPanel .nextDeliveryColumns { display: flex; flex-direction: column; gap: 14px; }
+  .dailyPriorityPanel .nextDeliveryActions { order: -1; width: 100%; margin: 0; gap: 8px; }
+}
+
+@media (max-width: 700px) {
+  .profileIdentityCard { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .profileAvatar { width: 42px; height: 42px; font-size: 16px; border-radius: 12px; }
+  .profileIdentityText h2 { font-size: 17px; }
+  .profileIdentityText p { font-size: 13px; }
+}

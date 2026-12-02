@@ -59,15 +59,6 @@ public class EntregadorController {
         return entregadorService.alterarStatus(id, request, versao);
     }
 
-    public record Convite(
-        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email String email
-    ) {}
-
-    @PostMapping("/{id}/convite")
-    public EntregadorResponse convidar(@PathVariable UUID id, @Valid @RequestBody Convite request) {
-        return entregadorService.convidar(id, request.email());
-    }
-
     @PostMapping("/{id}/acesso")
     public EntregadorResponse criarAcesso(
         @PathVariable UUID id,

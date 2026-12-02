@@ -27,22 +27,34 @@ describe('EsqueciSenhaPage', () => {
   it('apresenta a ação de retorno como navegação secundária', () => {
     renderPage();
 
-    expect(screen.getByText('Digite o e-mail cadastrado para receber um link de redefinição de senha.')).toBeInTheDocument();
+    expect(screen.getByText('Informe o e-mail que você usa para entrar e peça ajuda à equipe da JS Boy.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveClass('authBackLink');
   });
 
-  it('exibe uma confirmação clara após solicitar a recuperação', async () => {
-    mockedPost.mockResolvedValue({} as never);
+  it('confirma o pedido sem informar se o e-mail está cadastrado', async () => {
+    mockedPost.mockResolvedValue({ status: 202 });
     const user = userEvent.setup();
     renderPage();
 
     await user.type(screen.getByLabelText('E-mail'), 'cliente@exemplo.com');
-    await user.click(screen.getByRole('button', { name: 'Enviar link de recuperação' }));
+    await user.click(screen.getByRole('button', { name: 'Pedir ajuda' }));
 
     await waitFor(() => expect(mockedPost).toHaveBeenCalledWith('/auth/password/request', { email: 'cliente@exemplo.com' }));
-    expect(await screen.findByRole('heading', { name: 'Confira seu e-mail' })).toBeInTheDocument();
-    expect(screen.getByText('Não encontrou a mensagem? Verifique a pasta de spam.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Pedido recebido' })).toBeInTheDocument();
+    expect(screen.getByText('Se esse e-mail estiver cadastrado, a equipe da JS Boy vai analisar seu pedido.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveClass('authBackLink');
+  });
+
+  it('mostra um erro genérico se o pedido não puder ser enviado', async () => {
+    mockedPost.mockRejectedValue(new Error('Falha de conexão'));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('E-mail'), 'cliente@exemplo.com');
+    await user.click(screen.getByRole('button', { name: 'Pedir ajuda' }));
+
+    expect(await screen.findByText('Não foi possível enviar o pedido. Tente novamente.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pedido recebido' })).not.toBeInTheDocument();
   });
 });

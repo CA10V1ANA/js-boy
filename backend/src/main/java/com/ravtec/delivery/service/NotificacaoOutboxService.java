@@ -4,6 +4,7 @@ import com.ravtec.delivery.entity.*;
 import com.ravtec.delivery.repository.NotificacaoOutboxRepository;
 import java.time.OffsetDateTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,9 @@ public class NotificacaoOutboxService {
 
     private final NotificacaoOutboxRepository repository;
     private final NotificacaoWorker worker;
+
+    @Value("${app.notifications.provider:local}")
+    private String provedor;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private NotificacaoInternaService internas;
@@ -30,6 +34,7 @@ public class NotificacaoOutboxService {
     @Transactional
     public void enfileirar(Entrega entrega, String evento, String chave) {
         eventoInterno(entrega, evento, chave);
+        if ("disabled".equals(provedor)) return;
         if (repository.existsByChaveIdempotencia(chave)) {
             return;
         }
@@ -48,6 +53,7 @@ public class NotificacaoOutboxService {
 
     @Scheduled(fixedDelayString = "${app.notifications.poll-ms:30000}")
     public void processarPendentes() {
+        if ("disabled".equals(provedor)) return;
         for (int i = 0; i < 50 && worker.processarUma(); i++) {
             /* bounded batch */
         }

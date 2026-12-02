@@ -775,7 +775,7 @@ export function ClientePortalPage() {
               cliente={data.cliente}
               onChange={cliente => setData(current => current ? { ...current, cliente } : current)}
             />
-            <SegurancaConta />
+            <details className="accountOptional"><summary>{message('conta.seguranca.seguranca.da.conta')}</summary><SegurancaConta /></details>
           </section>
           <section className="panelCard contactCard">
             <div className="panelCardHeader">

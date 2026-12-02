@@ -12,7 +12,11 @@ function apiBaseUrl() {
   const configured = import.meta.env.VITE_API_URL?.trim();
   const value = configured || (import.meta.env.DEV ? 'http://localhost:8080' : '');
   if (!value) throw new Error('VITE_API_URL deve ser configurada no build de produção.');
-  const url = new URL(value);
+  const sameOriginPath = value.startsWith('/') && !value.startsWith('//');
+  const url = sameOriginPath ? new URL(value, window.location.origin) : new URL(value);
+  if (sameOriginPath && url.origin !== window.location.origin) {
+    throw new Error('VITE_API_URL relativa deve usar a mesma origem da aplicação.');
+  }
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('VITE_API_URL deve usar HTTP ou HTTPS.');
   const insecureRemoteProduction = import.meta.env.PROD
     && url.protocol !== 'https:'

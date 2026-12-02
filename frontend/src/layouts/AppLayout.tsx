@@ -316,7 +316,7 @@ export function AppLayout() {
         <div className="brand">
           <span className="brandMark">
             <img
-              src="/assets/js-boy-logo-oficial.jpg"
+              src="/assets/js-boy-motoboy-dashboard.jpg"
               alt=""
               aria-hidden="true"
             />
@@ -408,7 +408,6 @@ export function AppLayout() {
         )}
       </aside>
       <div className="contentArea">
-        <div className="appPreferencesBar"><AppearancePreferences /></div>
         <header className="appHeader">
           <button
             className="iconButton"
@@ -429,6 +428,7 @@ export function AppLayout() {
               <span>{subtitle}</span>
             </div>
           </div>
+          <div className="appHeaderPreferences"><AppearancePreferences /></div>
           {roleShell ? (
             <div className="roleHeaderActions">
               {canRequest ? (

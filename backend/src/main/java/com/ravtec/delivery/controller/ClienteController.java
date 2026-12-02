@@ -1,5 +1,6 @@
 package com.ravtec.delivery.controller;
 
+import com.ravtec.delivery.dto.ClienteDespachoRequest;
 import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.ClienteResponse;
 import com.ravtec.delivery.dto.CriarAcessoClienteRequest;
@@ -29,6 +30,10 @@ public class ClienteController {
     @PostMapping
     public ClienteResponse criar(@Valid @RequestBody ClienteRequest request) {
         return clienteService.criar(request);
+    }
+    @PostMapping("/despacho")
+    public ClienteResponse criarParaDespacho(@Valid @RequestBody ClienteDespachoRequest request) {
+        return clienteService.criarParaDespacho(request);
     }
     @PutMapping("/{id}")
     public ClienteResponse atualizar(

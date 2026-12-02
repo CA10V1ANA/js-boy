@@ -38,6 +38,7 @@ export function EntregadoresPage() {
   const [carregando, setCarregando] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [accessForm, setAccessForm] = useState({ entregadorId: '', email: '', senha: '' });
+  const [accessBusy, setAccessBusy] = useState(false);
   const [accessModalOpen, setAccessModalOpen] = useState(false);
 
   useEffect(() => {
@@ -122,18 +123,21 @@ export function EntregadoresPage() {
 
   async function criarAcesso(event: FormEvent) {
     event.preventDefault();
-
+    if (accessBusy) return;
+    setAccessBusy(true);
     try {
-      await api.post(`/entregadores/${accessForm.entregadorId}/convite`, {
+      await api.post(`/entregadores/${accessForm.entregadorId}/acesso`, {
         email: formatEmailInput(accessForm.email),
-
+        senha: accessForm.senha,
       });
-      showToast(message("entregadores.convite.enviado.para.definicao.de.senha"), 'success');
+      showToast(message('entregadores.acesso.criado'), 'success');
       setAccessForm({ entregadorId: '', email: '', senha: '' });
       setAccessModalOpen(false);
       await carregarEntregadores();
     } catch {
       showToast(message("entregadores.nao.foi.possivel.criar.o.acesso.verifique.se.o.e.mail.ja.existe"), 'error');
+    } finally {
+      setAccessBusy(false);
     }
   }
 
@@ -234,8 +238,12 @@ export function EntregadoresPage() {
           <label>
             {message("entregadores.e.mail.de.login")} <input type="email" inputMode="email" autoComplete="email" placeholder={message("comum.email.exemplo")} value={accessForm.email} onChange={(event) => setAccessForm({ ...accessForm, email: formatEmailInput(event.target.value) })} required />
           </label>
-          <p className="formHelp">{message("entregadores.o.entregador.define.sua.senha.pelo.link.de.uso.unico.enviado.ao.e.ma")}</p>
-          <button className="primaryButton" type="submit"><KeyRound size={17} /> {message("entregadores.criar.acesso")}</button>
+          <label>
+            {message('entregadores.senha.inicial')} <input type="password" autoComplete="new-password" required minLength={12} maxLength={72}
+              aria-describedby="entregador-senha-ajuda" value={accessForm.senha} onChange={event => setAccessForm({ ...accessForm, senha: event.target.value })} />
+          </label>
+          <p id="entregador-senha-ajuda" className="formHelp">{message('entregadores.senha.inicial.ajuda')}</p>
+          <button className="primaryButton" type="submit" disabled={accessBusy}><KeyRound size={17} /> {message('entregadores.criar.acesso')}</button>
         </form>
       </Modal>
       <Modal

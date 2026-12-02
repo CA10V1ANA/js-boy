@@ -70,8 +70,7 @@ export function GoogleLoginButton({
       existing?.removeEventListener("load", render);
     };
   }, [clientId, locale]);
-  if (!clientId)
-    return <p className="formHelp">{message("autenticacao.google.login.google.ainda.nao.configurado")}</p>;
+  if (!clientId) return null;
   return (
     <>
       <div ref={container} aria-label={message("autenticacao.google.continuar.com.google")} />

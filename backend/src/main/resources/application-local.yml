@@ -39,4 +39,6 @@ app:
   proof:
     otp:
       provider: local
+  notifications:
+    provider: ${APP_NOTIFICATIONS_PROVIDER:disabled}
 

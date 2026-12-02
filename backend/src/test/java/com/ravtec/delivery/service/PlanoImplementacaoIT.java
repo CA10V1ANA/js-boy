@@ -51,6 +51,12 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     CadastroClienteService cadastro;
 
     @Autowired
+    RecuperacaoSenhaService recuperacao;
+
+    @Autowired
+    PerfilContaService perfis;
+
+    @Autowired
     EnderecoClienteService enderecos;
 
     @Autowired
@@ -309,44 +315,100 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void cadastroFixaClienteEVerificacaoExigeTokenDeUsoUnico() {
+    void clientePendentePodeEntrarSemUsarLinkAntigo() {
         var email = "cadastro-" + UUID.randomUUID() + "@example.invalid";
+        var senha = "SenhaNova12345!";
         var c = new ClienteRequest(
-            "Novo cliente",
-            "85999990001",
-            null,
-            email,
-            null,
-            "Rua teste",
-            "Centro",
-            "Fortaleza",
-            null
+            "Novo cliente", "85999990001", null, email, null, "Rua teste", "Centro", "Fortaleza", null
         );
-        cadastro.cadastrar(new CadastroClienteRequest(c, "SenhaNova12345!"), UUID.randomUUID().toString());
+        cadastro.cadastrar(new CadastroClienteRequest(c, senha), UUID.randomUUID().toString());
         var u = usuarios.findByEmail(email).orElseThrow();
         assertThat(u.getPerfil()).isEqualTo(PerfilAcesso.CLIENTE);
         assertThat(u.isEmailVerificado()).isFalse();
-        assertThat(u.isAcessoAtivo()).isFalse();
-        assertThatThrownBy(() -> cadastro.verificar("token-forjado")).isInstanceOf(
-            org.springframework.security.authentication.BadCredentialsException.class
-        );
+        assertThat(u.isAcessoAtivo()).isTrue();
+        assertThat(jdbc.queryForObject(
+            "select count(*) from verificacoes_email where usuario_id=?", Long.class, u.getId()
+        )).isZero();
+
         var tokens = new TokenSeguroService();
         var token = tokens.gerar();
         jdbc.update(
             "insert into verificacoes_email(id,usuario_id,token_hash,email,expira_em) values(?,?,?,?,?)",
-            UUID.randomUUID(),
-            u.getId(),
-            tokens.hash(token),
-            email,
-            OffsetDateTime.now().plusHours(1)
+            UUID.randomUUID(), u.getId(), tokens.hash(token), email, OffsetDateTime.now().plusHours(1)
         );
-        cadastro.verificar(token);
-        assertThat(usuarios.findById(u.getId()).orElseThrow().isEmailVerificado()).isTrue();
-        assertThatThrownBy(() -> cadastro.verificar(token)).isInstanceOf(
-            org.springframework.security.authentication.BadCredentialsException.class
-        );
+        assertThat(http.postForEntity(
+            "/auth/verificar-email", Map.of("token", token), String.class
+        ).getStatusCode().is2xxSuccessful()).isFalse();
+        assertThat(http.postForEntity(
+            "/auth/login", Map.of("email", email, "senha", senha), String.class
+        ).getStatusCode().value()).isEqualTo(200);
+        assertThat(usuarios.findById(u.getId()).orElseThrow().isEmailVerificado()).isFalse();
     }
 
+    @Test
+    void recuperacaoInternaNaoExpoeContaEProprietarioRedefineUmaUnicaVez() {
+        var email = "recuperacao-" + UUID.randomUUID() + "@example.invalid";
+        var senhaOriginal = "SenhaOriginal123";
+        var senhaNova = "SenhaProvisoria123";
+        cadastro.cadastrar(new CadastroClienteRequest(new ClienteRequest(
+            "Cliente em recuperação", "85999990001", null, email, null,
+            "Rua teste", "Centro", "Fortaleza", null
+        ), senhaOriginal), UUID.randomUUID().toString());
+        var usuario = usuarios.findByEmail(email).orElseThrow();
+        var login = http.postForEntity("/auth/login", Map.of("email", email, "senha", senhaOriginal), String.class);
+        assertThat(login.getStatusCode().value()).isEqualTo(200);
+
+        var solicitacao = http.postForEntity("/auth/password/request", Map.of("email", email), String.class);
+        var inexistente = http.postForEntity(
+            "/auth/password/request", Map.of("email", "desconhecido@example.invalid"), String.class
+        );
+        assertThat(solicitacao.getStatusCode().value()).isEqualTo(202);
+        assertThat(inexistente.getStatusCode()).isEqualTo(solicitacao.getStatusCode());
+        assertThat(inexistente.getBody()).isEqualTo(solicitacao.getBody());
+        recuperacao.solicitar(email, UUID.randomUUID().toString());
+        recuperacao.solicitar(dono.getEmail(), UUID.randomUUID().toString());
+
+        assertThat(jdbc.queryForObject(
+            "select count(*) from solicitacoes_redefinicao_senha where usuario_id = ?", Long.class, usuario.getId()
+        )).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+            "select count(*) from solicitacoes_redefinicao_senha where usuario_id = ?", Long.class, dono.getId()
+        )).isZero();
+        assertThat(jdbc.queryForObject(
+            "select count(*) from password_reset_tokens where usuario_id = ?", Long.class, usuario.getId()
+        )).isZero();
+
+        var headers = new org.springframework.http.HttpHeaders();
+        headers.setBearerAuth(jwt.gerarToken(new UsuarioPrincipal(usuario)));
+        var naoAutorizado = http.exchange(
+            "/solicitacoes-de-acesso", org.springframework.http.HttpMethod.GET,
+            new org.springframework.http.HttpEntity<>(headers), String.class
+        );
+        assertThat(naoAutorizado.getStatusCode().value()).isEqualTo(403);
+
+        headers.setBearerAuth(jwt.gerarToken(new UsuarioPrincipal(dono)));
+        var pendentes = http.exchange(
+            "/solicitacoes-de-acesso", org.springframework.http.HttpMethod.GET,
+            new org.springframework.http.HttpEntity<>(headers), RecuperacaoSenhaService.SolicitacaoPendente[].class
+        );
+        assertThat(pendentes.getStatusCode().value()).isEqualTo(200);
+        var pendente = Arrays.stream(pendentes.getBody()).filter(p -> p.email().equals(email)).findFirst().orElseThrow();
+        assertThat(pendente.telefone()).isEqualTo("85999990001");
+        var endpoint = "/solicitacoes-de-acesso/" + pendente.id() + "/redefinir-senha";
+        var comando = new org.springframework.http.HttpEntity<>(Map.of("senha", senhaNova), headers);
+        assertThat(http.postForEntity(endpoint, comando, Void.class).getStatusCode().value()).isEqualTo(204);
+        assertThat(http.postForEntity(endpoint, comando, String.class).getStatusCode().value()).isEqualTo(409);
+
+        assertThat(jdbc.queryForObject(
+            "select count(*) from refresh_tokens where usuario_id=? and revogado_em is null", Long.class, usuario.getId()
+        )).isZero();
+        assertThat(http.postForEntity(
+            "/auth/login", Map.of("email", email, "senha", senhaOriginal), String.class
+        ).getStatusCode().value()).isEqualTo(401);
+        assertThat(http.postForEntity(
+            "/auth/login", Map.of("email", email, "senha", senhaNova), String.class
+        ).getStatusCode().value()).isEqualTo(200);
+    }
     @Test
     void enderecoFrequenteNaoAlteraEntregaERejeitaOutroCliente() {
         var d = new EnderecoClienteDto.Dados(
@@ -401,22 +463,11 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     @Test
     void cadastroPublicoIgnoraPerfilForjadoNoPayload() {
         var email = "forjado-" + UUID.randomUUID() + "@example.invalid";
-        var c = new ClienteRequest(
-            "Cliente publico",
-            "85999990001",
-            null,
-            email,
-            null,
-            "Rua teste",
-            "Centro",
-            "Fortaleza",
-            null
-        );
         var response = http.postForEntity(
             "/auth/cadastro-cliente",
             Map.of(
                 "cliente",
-                c,
+                Map.of("nome", "Cliente público", "telefone", "(85) 99999-0001", "email", email),
                 "senha",
                 "SenhaForte12345!",
                 "perfil",
@@ -426,8 +477,52 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
             ),
             String.class
         );
-        assertThat(response.getStatusCode().value()).isEqualTo(202);
-        assertThat(usuarios.findByEmail(email).orElseThrow().getPerfil()).isEqualTo(PerfilAcesso.CLIENTE);
+        assertThat(response.getStatusCode().value()).isEqualTo(201);
+        var usuario = usuarios.findByEmail(email).orElseThrow();
+        assertThat(usuario.getPerfil()).isEqualTo(PerfilAcesso.CLIENTE);
+        assertThat(usuario.isEmailVerificado()).isFalse();
+        var cadastroSalvo = clientes.findByUsuarioId(usuario.getId()).orElseThrow();
+        assertThat(cadastroSalvo.getTelefone()).isEqualTo("85999990001");
+        assertThat(cadastroSalvo.getCidade()).isEqualTo("Fortaleza");
+        assertThat(cadastroSalvo.getEstado()).isEqualTo("CE");
+        assertThat(cadastroSalvo.getEndereco()).isNull();
+        assertThat(cadastroSalvo.getLogradouro()).isNull();
+        assertThat(cadastroSalvo.getNumero()).isNull();
+        assertThat(cadastroSalvo.getBairro()).isNull();
+    }
+
+    @Test
+    void cadastroGoogleUsaEmailVerificadoEPermiteEditarContaSemEndereco() {
+        var email = "google-" + UUID.randomUUID() + "@example.invalid";
+        org.mockito.Mockito.when(google.verificar("novo-cliente")).thenReturn(
+            new GoogleIdentidadeService.Identidade("sub-novo-cliente", email)
+        );
+        var response = http.postForEntity("/auth/google", Map.of(
+            "credencial", "novo-cliente",
+            "cliente", Map.of("nome", "Cliente Google", "telefone", "85999990001")
+        ), String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        var usuario = usuarios.findByEmail(email).orElseThrow();
+        assertThat(usuario.isEmailVerificado()).isTrue();
+        autenticar(usuario);
+
+        var atualizado = perfis.atualizarCliente(new PerfilClienteRequest(
+            "(85) 99999-0002", null, null, null, null, null, null, null, null, null, null, null
+        ), null);
+        assertThat(atualizado.telefone()).isEqualTo("85999990002");
+        assertThat(atualizado.cidade()).isEqualTo("Fortaleza");
+        assertThat(atualizado.endereco()).isEmpty();
+
+        var comEndereco = perfis.atualizarCliente(new PerfilClienteRequest(
+            null, null, null, null, "Rua teste", "10", false, null, null, "Centro", null, null
+        ), atualizado.versao());
+        assertThat(comEndereco.endereco()).isEqualTo("Rua teste, 10");
+        var limparEndereco = new PerfilClienteRequest(
+            null, null, null, null, "", "", false, "", "", "", null, null
+        );
+        assertThatThrownBy(() -> perfis.atualizarCliente(limparEndereco, comEndereco.versao()))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThat(clientes.findByUsuarioId(usuario.getId()).orElseThrow().getEndereco()).isEqualTo("Rua teste, 10");
     }
 
     @Test
@@ -608,7 +703,7 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void conviteFixaEntregadorEVinculoProprioRejeitaOutroCadastro() {
+    void acessoManualFixaEntregadorEVinculoProprioRejeitaOutroCadastro() {
         autenticar(dono);
         var livre = new Entregador();
         livre.setNome("Entregador convidado");
@@ -616,7 +711,7 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
         livre.setTelefone("85999990008");
         livre = entregadores.saveAndFlush(livre);
         var email = "convite-" + UUID.randomUUID() + "@example.invalid";
-        vinculos.convidar(livre.getId(), email);
+        vinculos.criarAcesso(livre.getId(), new CriarAcessoEntregadorRequest(email, "SenhaManual123!"));
         var u = usuarios.findByEmail(email).orElseThrow();
         assertThat(u.getPerfilEfetivo()).isEqualTo(PerfilAcesso.ENTREGADOR);
         assertThat(
@@ -625,7 +720,7 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
                 Long.class,
                 u.getId()
             )
-        ).isEqualTo(1);
+        ).isZero();
         var outro = entregador(dono);
         var id = livre.getId();
         assertThatThrownBy(() -> vinculos.vincularProprietario(id, identidade)).isInstanceOf(

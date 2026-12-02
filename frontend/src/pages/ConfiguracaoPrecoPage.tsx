@@ -165,7 +165,7 @@ export function ConfiguracaoPrecoPage() {
                     <label><span><Car size={15} /> {message("preco.configuracao.carro")}</span><div className="moneyInput"><span>R$</span><input type="number" min="0" step="0.01" value={area.valorCarro} onChange={(event) => atualizarArea(area.id, 'valorCarro', Number(event.target.value))} required /></div></label>
                   </div>
                 )}
-                <div className="neighborhoodChips">{area.bairros.map((bairro) => <span key={bairro}>{bairro}</span>)}</div>
+                <details className="priceNeighborhoods"><summary>{message('interface.ver.bairros')} ({area.bairros.length})</summary><div className="neighborhoodChips">{area.bairros.map((bairro) => <span key={bairro}>{bairro}</span>)}</div></details>
               </article>
             ))}
           </div>

@@ -1101,14 +1101,7 @@ a {
 }
 
 .clientRegistrationCard {
-  width: min(100%, 720px);
-}
-
-.clientRegistrationIntro {
-  margin: -4px 0 24px;
-  color: var(--theme-fg-666158, #666158);
-  line-height: 1.55;
-  text-align: center;
+  width: min(100%, 520px);
 }
 
 .clientRegistrationForm {
@@ -1124,7 +1117,7 @@ a {
   font-weight: 800;
 }
 
-.clientRegistrationForm input:not([type="checkbox"]) {
+.clientRegistrationForm input {
   width: 100%;
   min-height: 42px;
   padding: 8px 11px;
@@ -1152,63 +1145,18 @@ a {
   grid-column: 1 / -1;
 }
 
-.clientRegistrationForm .registrationCheckbox {
+.registrationCity {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 12px;
-  background: var(--theme-bg-f8f8f8, #f8f8f8);
-  border: 1px solid var(--theme-border-e1e1e1, #e1e1e1);
-  border-radius: 9px;
-  cursor: pointer;
-}
-
-.clientRegistrationForm .registrationCheckbox input {
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
-}
-
-.registrationCheckbox > span {
-  display: grid;
-  gap: 2px;
-}
-
-.registrationCheckbox strong {
-  font-size: 0.88rem;
-}
-
-.registrationCheckbox small {
-  color: var(--theme-fg-6f6b60, #6f6b60);
-  font-weight: 500;
-}
-
-.disabledFieldHint {
-  color: var(--theme-fg-6b6255, #6b6255);
-  line-height: 1.4;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .registrationPassword {
   display: grid;
   gap: 8px;
-}
-
-.registrationPasswordHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.registrationPasswordHeader label {
-  font-weight: 800;
-}
-
-.registrationPasswordHeader span {
-  color: var(--theme-fg-6f6b60, #6f6b60);
-  font-size: 0.78rem;
-  font-weight: 700;
 }
 
 .registrationPassword .passwordInputWrap input {
@@ -1274,6 +1222,10 @@ a {
   background: var(--theme-bg-f7f7f7, #f7f7f7);
   border: 1px solid var(--theme-border-e2e2e2, #e2e2e2);
   border-radius: 8px;
+}
+
+.clientRegistrationForm .registrationFeedback {
+  margin: 0;
 }
 
 .registrationHelp {

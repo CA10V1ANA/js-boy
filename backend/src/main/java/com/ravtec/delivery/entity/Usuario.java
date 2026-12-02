@@ -57,7 +57,7 @@ public class Usuario extends BaseEntity {
         if (!ativo) return false;
         var efetivo = getPerfilEfetivo();
         if (efetivo == PerfilAcesso.CLIENTE) {
-            return emailVerificado && cliente != null && cliente.isAtivo();
+            return cliente != null && cliente.isAtivo();
         }
         if (efetivo == PerfilAcesso.ENTREGADOR) {
             return entregador != null && entregador.isAtivo();

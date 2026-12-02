@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
+    List<Pagamento> findByEntregaClienteId(UUID clienteId);
+
     @Query("""
         select coalesce(sum(case when p.tipo = com.ravtec.delivery.entity.TipoLancamentoFinanceiro.RECEBIMENTO
             then p.valor else -p.valor end), 0) from Pagamento p

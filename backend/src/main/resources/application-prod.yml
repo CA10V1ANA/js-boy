@@ -42,6 +42,7 @@ app:
   bootstrap:
     owner:
       enabled: ${APP_BOOTSTRAP_OWNER_ENABLED:false}
+      require-before-public-signup: true
   seed:
     owner-email: ${SEED_OWNER_EMAIL:}
     owner-password: ${SEED_OWNER_PASSWORD:}
@@ -94,10 +95,8 @@ app:
   customers:
     driver-daily-create-limit: ${DRIVER_CUSTOMER_DAILY_CREATE_LIMIT:20}
   notifications:
-    provider: ${APP_NOTIFICATIONS_PROVIDER}
+    provider: ${APP_NOTIFICATIONS_PROVIDER:disabled}
     poll-ms: ${APP_NOTIFICATIONS_POLL_MS:30000}
-  password-reset:
-    provider: ${APP_PASSWORD_RESET_PROVIDER}
   frontend-url: ${PUBLIC_FRONTEND_URL}
   twilio:
     account-sid: ${TWILIO_ACCOUNT_SID:}

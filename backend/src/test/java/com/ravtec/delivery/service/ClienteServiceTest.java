@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.ravtec.delivery.dto.ClienteDespachoRequest;
 import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.StatusRequest;
 import com.ravtec.delivery.entity.Cliente;
@@ -105,6 +106,23 @@ class ClienteServiceTest {
 
         assertThat(response.ativo()).isTrue();
         assertThat(response.nome()).isEqualTo("Joao Silva");
+    }
+
+    @Test
+    void deveCriarClienteParaDespachoSemEnderecoOuAcesso() {
+        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var response = clienteService.criarParaDespacho(new ClienteDespachoRequest(
+            "  Maria   Souza  ", "(85) 99999-8888"
+        ));
+
+        assertThat(response.nome()).isEqualTo("Maria Souza");
+        assertThat(response.telefone()).isEqualTo("85999998888");
+        assertThat(response.cidade()).isEqualTo("Fortaleza");
+        assertThat(response.estado()).isEqualTo("CE");
+        assertThat(response.endereco()).isEmpty();
+        assertThat(response.ativo()).isTrue();
+        assertThat(response.possuiAcesso()).isFalse();
     }
 
     @Test

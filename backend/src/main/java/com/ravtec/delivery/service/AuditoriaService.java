@@ -54,6 +54,15 @@ public class AuditoriaService {
         return registros.stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<AuditoriaResponse> pagina(String entidade, int pagina) {
+        var ordem = org.springframework.data.domain.Sort.by("ocorridoEm", "id").descending();
+        var pedido = org.springframework.data.domain.PageRequest.of(pagina - 1, 8, ordem);
+        var registros = entidade == null || entidade.isBlank() ? auditoriaRepository.findAll(pedido)
+            : auditoriaRepository.findByEntidadeIgnoreCase(entidade.trim(), pedido);
+        return registros.map(this::toResponse);
+    }
+
     private AuditoriaResponse toResponse(Auditoria item) {
         return new AuditoriaResponse(
             item.getId(),

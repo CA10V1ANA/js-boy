@@ -82,7 +82,7 @@ export function MeuPerfilPage() {
         {error ? <p className="profileMessage error" role="alert"><CircleAlert size={18} />{error}</p> : null}
         {feedback ? <p className="profileMessage success" role="status"><BadgeCheck size={18} />{feedback}</p> : null}
       </form>
-      <div className="panelCard profileSecurityCard"><SegurancaConta /></div>
+      <details className="panelCard accountOptional"><summary>{message('conta.seguranca.seguranca.da.conta')}</summary><SegurancaConta /></details>
     </main>
   );
 }

@@ -34,12 +34,15 @@ public class AuthController {
     @Value("${app.security.refresh-days:30}")
     private long refreshDays;
 
+    @Value("${server.servlet.context-path:}")
+    private String contextPath;
+
     private ResponseCookie createRefreshCookie(String refreshToken, long maxAge) {
         return ResponseCookie.from("refresh_token", refreshToken)
             .httpOnly(true)
             .secure(true)
             .sameSite("Strict")
-            .path("/auth")
+            .path(contextPath + "/auth")
             .maxAge(maxAge)
             .build();
     }
@@ -109,14 +112,8 @@ public class AuthController {
     ) {
         recuperacaoSenhaService.solicitar(request.email(), httpRequest.getRemoteAddr());
         return ResponseEntity.accepted().body(
-            Map.of("message", "Se a conta existir, as instruções serão enviadas")
+            Map.of("message", "Se a conta estiver disponível, o responsável receberá a solicitação")
         );
-    }
-
-    @PostMapping("/password/reset")
-    public ResponseEntity<Void> redefinir(@Valid @RequestBody RedefinirSenhaRequest request) {
-        recuperacaoSenhaService.redefinir(request.token(), request.novaSenha());
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/cadastro-cliente")
@@ -125,30 +122,7 @@ public class AuthController {
         HttpServletRequest r
     ) {
         cadastro.cadastrar(request, r.getRemoteAddr());
-        return ResponseEntity.accepted().body(
-            Map.of("message", "Confirme o e-mail antes de entrar no portal")
-        );
-    }
-
-    public record Verificacao(
-        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 200) String token
-    ) {}
-
-    @PostMapping("/verificar-email")
-    public ResponseEntity<Void> verificar(@Valid @RequestBody Verificacao request) {
-        cadastro.verificar(request.token());
-        return ResponseEntity.noContent().build();
-    }
-
-    @PostMapping("/reenviar-verificacao")
-    public ResponseEntity<Map<String, String>> reenviar(
-        @Valid @RequestBody RecuperacaoSenhaRequest request,
-        HttpServletRequest r
-    ) {
-        cadastro.reenviar(request.email(), r.getRemoteAddr());
-        return ResponseEntity.accepted().body(
-            Map.of("message", "Se houver cadastro pendente, enviamos a verificação")
-        );
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(Map.of("message", "Conta criada"));
     }
 
     public record Google(

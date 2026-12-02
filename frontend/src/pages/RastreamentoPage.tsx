@@ -43,7 +43,7 @@ export function RastreamentoPage() {
   return (
     <main className="trackingPage">
       <AppearancePreferences />
-      <Link className="trackingBrand" to="/"><img className="trackingBrandLogo" src="/assets/js-boy-logo-oficial.jpg" alt="" aria-hidden="true" /> JS BOY</Link>
+      <Link className="trackingBrand" to="/"><img className="trackingBrandLogo" src="/assets/js-boy-logo-oficial-2026.jpg" alt="" aria-hidden="true" /> JS BOY</Link>
       <section className="panelCard trackingCard">
         <span className="modalEyebrow">{message("rastreamento.rastreamento.seguro")}</span>
         <h1>{data.codigoPublico}</h1>

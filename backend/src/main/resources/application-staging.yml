@@ -39,9 +39,7 @@ app:
       webhook-url: ${PROOF_OTP_WEBHOOK_URL:}
       webhook-token: ${PROOF_OTP_WEBHOOK_TOKEN:}
   notifications:
-    provider: ${APP_NOTIFICATIONS_PROVIDER:local}
-  password-reset:
-    provider: ${APP_PASSWORD_RESET_PROVIDER:local}
+    provider: ${APP_NOTIFICATIONS_PROVIDER:disabled}
 
 management:
   server:

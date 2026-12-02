@@ -1,6 +1,6 @@
 import { message, useLocale } from '../i18n';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, MailCheck } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -37,7 +37,8 @@ export function EsqueciSenhaPage() {
         setErro(message("senha.recuperar.muitas.tentativas.aguarde.alguns.minutos"));
         return;
       }
-      // Silently succeed for privacy — don't reveal if account exists
+      setErro(message('senha.recuperar.falha.ao.registrar'));
+      return;
     }
     setEnviado(true);
   }
@@ -52,14 +53,11 @@ export function EsqueciSenhaPage() {
             {enviado ? (
               <div className="passwordRecoverySuccess" role="status" aria-live="polite">
                 <span className="passwordRecoverySuccessIcon" aria-hidden="true">
-                  <MailCheck size={25} strokeWidth={2.2} />
+                  <Check size={25} strokeWidth={2.2} />
                 </span>
                 <div className="passwordRecoverySuccessCopy">
-                  <h2>{message("senha.recuperar.confira.seu.e.mail")}</h2>
-                  <p>
-                    {message("senha.recuperar.se.houver.uma.conta.com.esse.endereco.enviaremos.um.link.para.voce.c")} </p>
-                  <p className="passwordRecoveryHint">
-                    {message("senha.recuperar.nao.encontrou.a.mensagem.verifique.a.pasta.de.spam")} </p>
+                  <h2>{message('senha.recuperar.pedido.recebido')}</h2>
+                  <p>{message('senha.recuperar.equipe.analisa.pedido')}</p>
                 </div>
                 <Link to="/login" className="authBackLink">
                   <ArrowLeft size={16} aria-hidden="true" />
@@ -67,8 +65,7 @@ export function EsqueciSenhaPage() {
               </div>
             ) : (
               <form className="clientLoginForm passwordRecoveryForm" onSubmit={handleSubmit(onSubmit)} noValidate>
-                <p className="passwordRecoveryIntro">
-                  {message("senha.recuperar.digite.o.e.mail.cadastrado.para.receber.um.link.de.redefinicao.de.se")} </p>
+                <p className="passwordRecoveryIntro">{message('senha.recuperar.instrucao')}</p>
                 <label>
                   {message("senha.recuperar.e.mail")} <input
                     {...register('email')}
@@ -88,7 +85,7 @@ export function EsqueciSenhaPage() {
                 </label>
                 {erro ? <p className="errorMessage">{erro}</p> : null}
                 <button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? message("comum.enviando") : message("senha.recuperar.enviar.link.de.recuperacao")}
+                  {isSubmitting ? message('comum.enviando') : message('senha.recuperar.solicitar.ajuda')}
                 </button>
                 <Link to="/login" className="authBackLink">
                   <ArrowLeft size={16} aria-hidden="true" />

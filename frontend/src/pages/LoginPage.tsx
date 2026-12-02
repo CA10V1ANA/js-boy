@@ -1,7 +1,7 @@
 import { message, useLocale } from '../i18n';
 import { GoogleLoginButton } from '../components/GoogleLoginButton';
 import { AuthTabs } from '../components/AuthTabs';
-import { apiErrorMessage } from '../services/apiError';
+import { apiErrorMessage, extractApiError } from '../services/apiError';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
@@ -44,8 +44,9 @@ export function LoginPage() {
     try {
       await login(formatEmailInput(data.email), data.senha);
       navigate(redirectTo, { replace: true });
-    } catch {
-      setErro(message("login.e.mail.ou.senha.invalidos"));
+    } catch (reason) {
+      const error = extractApiError(reason, message("login.falha.de.conexao"));
+      setErro(error.status === 401 ? message("login.e.mail.ou.senha.invalidos") : error.message);
     }
   }
 
@@ -86,12 +87,12 @@ export function LoginPage() {
                 {isSubmitting ? message("comum.entrando") : message("login.entrar")}
               </button>
             </form>
-            <div className="loginAlternatives">
+            {import.meta.env.VITE_GOOGLE_CLIENT_ID && <div className="loginAlternatives">
               <div className="loginDivider" aria-hidden="true"><span>{message("login.ou")}</span></div>
               <div className="googleLoginSlot">
                 <GoogleLoginButton onCredential={credencial => { void entrarGoogle(credencial).then(() => navigate('/portal', { replace: true })).catch(r => { if (r?.response?.data?.code === 'GOOGLE_CADASTRO_NECESSARIO') navigate('/cadastro', { state: { credencial } }); else setErro(apiErrorMessage(r, message("login.nao.foi.possivel.entrar.com.google"))); }); }} />
               </div>
-            </div>
+            </div>}
           </section>
         </div>
       </section>

@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     Optional<Usuario> findByGoogleSub(String sub);
     Optional<Usuario> findByEmail(String email);
+    boolean existsByPerfilAndAtivoTrue(PerfilAcesso perfil);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from Usuario u where u.id = :id")

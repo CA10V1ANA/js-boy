@@ -1,5 +1,6 @@
 package com.ravtec.delivery.service;
 
+import com.ravtec.delivery.dto.ClienteDespachoRequest;
 import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.ClienteResponse;
 import com.ravtec.delivery.dto.CriarAcessoClienteRequest;
@@ -28,6 +29,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Slf4j
 @Service
@@ -72,7 +74,17 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse criar(ClienteRequest request) {
-        return criarInterno(request, "CLIENTE_CRIADO");
+        return criarInterno(request, "CLIENTE_CRIADO", true);
+    }
+
+    @Transactional
+    public ClienteResponse criarParaDespacho(ClienteDespachoRequest request) {
+        var cliente = new ClienteRequest(
+            request.nome(), request.telefone(), null, null, null,
+            null, null, "Fortaleza", null,
+            null, null, null, null, "CE", false
+        );
+        return criarInterno(cliente, "CLIENTE_CRIADO", false);
     }
 
     @Transactional
@@ -93,11 +105,11 @@ public class ClienteService {
         if (criadosHoje >= limiteDiarioEntregador) {
             throw new LimiteRequisicoesException("Limite diario de cadastros de clientes excedido");
         }
-        return criarInterno(request, "CLIENTE_CRIADO_PELO_ENTREGADOR");
+        return criarInterno(request, "CLIENTE_CRIADO_PELO_ENTREGADOR", true);
     }
 
-    private ClienteResponse criarInterno(ClienteRequest request, String acaoAuditoria) {
-        var documento = validarDados(request, null);
+    private ClienteResponse criarInterno(ClienteRequest request, String acaoAuditoria, boolean exigirEndereco) {
+        var documento = validarDados(request, exigirEndereco);
         if (documento != null && clienteRepository.existsByDocumento(documento)) {
             throw new ConflitoException("CPF ou CNPJ ja cadastrado");
         }
@@ -114,10 +126,19 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse atualizar(UUID id, ClienteRequest request, Long versao) {
+        return atualizar(id, request, versao, true);
+    }
+
+    @Transactional
+    public ClienteResponse atualizarPerfil(UUID id, ClienteRequest request, Long versao) {
+        return atualizar(id, request, versao, request.temDetalhesEndereco());
+    }
+
+    private ClienteResponse atualizar(UUID id, ClienteRequest request, Long versao, boolean exigirEndereco) {
         var cliente = buscarEntidade(id);
         versionamento.validar(versao, cliente.getVersion());
         var anterior = resumo(cliente);
-        var documento = validarDados(request, id);
+        var documento = validarDados(request, exigirEndereco || StringUtils.hasText(cliente.getLogradouro()));
         if (documento != null && clienteRepository.existsByDocumentoAndIdNot(documento, id)) {
             throw new ConflitoException("CPF ou CNPJ ja cadastrado");
         }
@@ -186,18 +207,23 @@ public class ClienteService {
     }
 
     public void validarCadastroPublico(ClienteRequest request) {
-        var documento = validarDados(request, null);
+        var documento = validarDados(request, request.temDetalhesEndereco());
         if (documento != null && clienteRepository.existsByDocumento(documento)) throw new ConflitoException(
             "CPF ou CNPJ já cadastrado"
         );
     }
 
-    private String validarDados(ClienteRequest request, UUID id) {
+    private String validarDados(ClienteRequest request, boolean exigirEndereco) {
         normalizacao.telefoneObrigatorio(request.telefone());
         normalizacao.telefoneOpcional(request.whatsapp());
         var documento = normalizacao.documento(request.documento());
-        if (!request.semNumero() && (request.numero() == null || request.numero().isBlank())) {
-            throw new IllegalArgumentException("Informe o numero ou marque explicitamente sem numero");
+        if (exigirEndereco) {
+            if (!StringUtils.hasText(request.endereco())) throw new IllegalArgumentException("Informe o logradouro");
+            if (!StringUtils.hasText(request.bairro())) throw new IllegalArgumentException("Informe o bairro");
+            if (!StringUtils.hasText(request.cidade())) throw new IllegalArgumentException("Informe a cidade");
+            if (!request.semNumero() && !StringUtils.hasText(request.numero())) {
+                throw new IllegalArgumentException("Informe o numero ou marque explicitamente sem numero");
+            }
         }
         if (
             request.cep() != null &&

@@ -67,9 +67,9 @@ export function ContactForm() {
   }
 
   return (
-    <form className="quoteForm" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form id="contact-form" className="quoteForm" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2>{message("contato.formulario.solicitar.contato")}</h2>
-      <p>{message("contato.formulario.envie.seus.dados.para.a.js.boy.avaliar.a.necessidade")}</p>
+      <p>{message("site.publico.contato.instrucoes")}</p>
 
       <label>
         {message("contato.formulario.nome")} <input autoComplete="name" {...register('nome')} />
@@ -91,7 +91,7 @@ export function ContactForm() {
         </label>
       </div>
       <label>
-        {message("contato.formulario.mensagem")} <textarea rows={5} {...register('mensagem')} />
+        {message("contato.formulario.mensagem")} <textarea rows={4} placeholder={message('site.publico.contato.exemplo')} {...register('mensagem')} />
         {errors.mensagem ? <span className="fieldError">{errors.mensagem.message}</span> : null}
       </label>
 
@@ -103,6 +103,7 @@ export function ContactForm() {
 
       {submitError ? <p className="errorMessage" role="alert">{submitError}</p> : null}
       {confirmation ? <p className="successMessage" role="status">{confirmation}</p> : null}
+      <p className="contactPrivacy">{message('site.publico.contato.privacidade')} <a href="/politica-de-privacidade">{message('site.politica.de.privacidade')}</a></p>
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? message("comum.enviando") : message("contato.formulario.enviar.solicitacao")}
       </button>

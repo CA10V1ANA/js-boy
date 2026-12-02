@@ -5,22 +5,16 @@ import com.ravtec.delivery.entity.*;
 import com.ravtec.delivery.exception.ConflitoException;
 import com.ravtec.delivery.mapper.ClienteMapper;
 import com.ravtec.delivery.repository.*;
-import com.ravtec.delivery.security.IdentidadeAtual;
-import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class CadastroClienteService {
 
@@ -30,23 +24,17 @@ public class CadastroClienteService {
     private final ClienteService validacao;
     private final PasswordEncoder encoder;
     private final TokenSeguroService tokens;
-    private final JdbcTemplate jdbc;
-    private final ResendEmailClient email;
     private final GoogleIdentidadeService google;
     private final LimiteRequisicoesPublicasService limitador;
 
-    @Value("${app.password-reset.provider:local}")
-    private String provedor;
-
-    @Value("${app.frontend-url:${PUBLIC_FRONTEND_URL:http://localhost:5173}}")
-    private String frontend;
+    @Value("${app.bootstrap.owner.require-before-public-signup:false}")
+    private boolean exigirProprietario;
 
     @Transactional
     public void cadastrar(CadastroClienteRequest request, String origem) {
         limitar(origem);
         validarSenha(request.senha());
-        var u = criar(request.cliente(), encoder.encode(request.senha()), false, null);
-        enviarVerificacao(u, u.getEmail());
+        criar(request.cliente(), encoder.encode(request.senha()), false, null);
     }
 
     public void limitar(String origem) {
@@ -54,6 +42,9 @@ public class CadastroClienteService {
     }
 
     private Usuario criar(ClienteRequest c, String hash, boolean verificado, String sub) {
+        if (exigirProprietario && !usuarios.existsByPerfilAndAtivoTrue(PerfilAcesso.PROPRIETARIO)) {
+            throw new ConflitoException("O cadastro de clientes será liberado após a criação da conta do proprietário.");
+        }
         validacao.validarCadastroPublico(c);
         if (c.email() == null || c.email().isBlank()) throw new IllegalArgumentException("Informe o e-mail");
         var enderecoEmail = c.email().trim().toLowerCase(Locale.ROOT);
@@ -70,83 +61,14 @@ public class CadastroClienteService {
         u.setSenhaLocal(sub == null);
         u = usuarios.saveAndFlush(u);
         var cliente = mapper.toEntity(c);
+        if (!c.temDetalhesEndereco()) {
+            cliente.setCidade("Fortaleza");
+            cliente.setEstado("CE");
+        }
         cliente.setUsuario(u);
         clientes.saveAndFlush(cliente);
         u.setCliente(cliente);
         return u;
-    }
-
-    public void enviarVerificacao(Usuario usuario, String destino) {
-        var token = tokens.gerar();
-        jdbc.update(
-            "insert into verificacoes_email(id,usuario_id,token_hash,email,expira_em) values(?,?,?,?,?)",
-            UUID.randomUUID(),
-            usuario.getId(),
-            tokens.hash(token),
-            destino,
-            OffsetDateTime.now().plusHours(24)
-        );
-        if ("resend".equals(provedor)) {
-            var link = UriComponentsBuilder.fromUriString(frontend)
-                .path("/verificar-email")
-                .queryParam("token", token)
-                .build()
-                .toUriString();
-            email.enviar(
-                destino,
-                "Confirme seu e-mail - JS Boy",
-                "Confirme seu e-mail acessando: " + link + "\nO link é de uso único e expira em 24 horas.",
-                "verify-" + UUID.nameUUIDFromBytes(token.getBytes(StandardCharsets.UTF_8))
-            );
-        } else log.info("security_event=email_verification_requested result=accepted destination=masked");
-    }
-
-    @Transactional
-    public void verificar(String token) {
-        var usuarioId = jdbc.query(
-            "select usuario_id from verificacoes_email where token_hash=?",
-            (r, n) -> r.getObject(1, UUID.class),
-            tokens.hash(token)
-        );
-        if (usuarioId.isEmpty()) throw new BadCredentialsException("Verificação inválida ou expirada");
-        // Serialize distinct verification tokens for the same account before consuming them.
-        jdbc.queryForObject(
-            "select id from usuarios where id=? for update",
-            UUID.class,
-            usuarioId.getFirst()
-        );
-        var itens = jdbc.query(
-            "select * from verificacoes_email where token_hash=? and usado_em is null and expira_em>now() for update",
-            (r, n) ->
-                Map.of(
-                    "id",
-                    r.getObject("id", UUID.class),
-                    "usuario",
-                    r.getObject("usuario_id", UUID.class),
-                    "email",
-                    r.getString("email")
-                ),
-            tokens.hash(token)
-        );
-        if (itens.isEmpty()) throw new BadCredentialsException("Verificação inválida ou expirada");
-        var item = itens.getFirst();
-        var u = usuarios.findById((UUID) item.get("usuario")).orElseThrow();
-        if (u.getPerfilEfetivo() != PerfilAcesso.CLIENTE) throw new BadCredentialsException(
-            "Verificação indisponível"
-        );
-        u.setEmail((String) item.get("email"));
-        u.setEmailVerificado(true);
-        u.getCliente().setEmail(u.getEmail());
-        jdbc.update("update verificacoes_email set usado_em=now() where usuario_id=?", u.getId());
-    }
-
-    @Transactional
-    public void reenviar(String destino, String origem) {
-        limitar(origem);
-        usuarios
-            .findByEmail(destino.trim().toLowerCase(Locale.ROOT))
-            .filter(u -> u.getPerfilEfetivo() == PerfilAcesso.CLIENTE && !u.isEmailVerificado())
-            .ifPresent(u -> enviarVerificacao(u, u.getEmail()));
     }
 
     @Transactional
@@ -197,11 +119,11 @@ public class CadastroClienteService {
         );
         var g = google.verificar(credencial);
         if (
-            !usuario.isEmailVerificado() ||
             !g.email().equals(usuario.getEmail()) ||
             (usuario.getGoogleSub() != null && !usuario.getGoogleSub().equals(g.sub()))
         ) throw new ConflitoException("Use o Google do mesmo e-mail verificado da conta");
         usuario.setGoogleSub(g.sub());
+        usuario.setEmailVerificado(true);
     }
 
     public void validarSenha(String senha) {

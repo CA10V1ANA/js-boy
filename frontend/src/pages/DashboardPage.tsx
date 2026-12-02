@@ -9,14 +9,15 @@ import {
   DollarSign,
   MapPin,
   Package,
-  Plus,
   Truck,
   UserPlus,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useToast } from '../contexts/ToastContext';
+import { ErrorState, LoadingState } from '../components/AsyncState';
+import { SolicitacoesAcesso } from '../components/SolicitacoesAcesso';
+import { DespachoProprietario } from '../components/DespachoProprietario';
 import { api } from '../services/api';
 import {
   DashboardResumo,
@@ -97,7 +98,7 @@ type EventoTimeline = {
 export function DashboardPage() {
   const locale = useLocale();
   const { usuario } = useAuth();
-  const { showToast } = useToast();
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const navigate = useNavigate();
   const ehProprietario = usuario?.perfil === 'PROPRIETARIO';
 
@@ -106,6 +107,7 @@ export function DashboardPage() {
   const [entregas, setEntregas] = useState<Entrega[]>([]);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [agora, setAgora] = useState(new Date());
+  const [revisaoDespacho, setRevisaoDespacho] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => setAgora(new Date()), 30_000);
@@ -113,34 +115,55 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    carregarResumo();
-    if (ehProprietario) {
-      carregarFinanceiro();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void carregar();
+  }, [ehProprietario]);
 
-  async function carregarResumo() {
-    try {
-      const response = await api.get<DashboardResumo>('/dashboard/resumo');
-      setResumo(response.data);
-    } catch {
-      showToast(message("painel.nao.foi.possivel.carregar.o.painel"), 'error');
-    }
+  useEffect(() => {
+    if (!ehProprietario || !revisaoDespacho) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    Promise.all([
+      api.get<DashboardResumo>('/dashboard/resumo', { signal }),
+      api.get<RelatorioFinanceiro>('/pagamentos/relatorio', { signal }),
+    ]).then(([resumoAtual, financeiroAtual]) => {
+      if (signal.aborted) return;
+      setResumo(resumoAtual.data);
+      setRelatorio(financeiroAtual.data);
+    }).catch(() => {
+      // Uma falha ao atualizar os indicadores não descarta o despacho salvo.
+    });
+    return () => controller.abort();
+  }, [ehProprietario, revisaoDespacho]);
+
+  function atualizarResumoDespacho() {
+    setRevisaoDespacho((revisao) => revisao + 1);
   }
 
-  async function carregarFinanceiro() {
+  function atualizarEntregaDespacho(entrega: Entrega) {
+    setEntregas((atuais) => [entrega, ...atuais.filter(({ id }) => id !== entrega.id)]);
+    atualizarResumoDespacho();
+  }
+
+  async function carregar() {
+    setStatus('loading');
     try {
-      const [relatorioResponse, entregasResponse, pagamentosResponse] = await Promise.all([
-        api.get<RelatorioFinanceiro>('/pagamentos/relatorio'),
-        api.get<Entrega[]>('/entregas'),
-        api.get<Pagamento[]>('/pagamentos'),
+      const [resumoResponse, financeiro] = await Promise.all([
+        api.get<DashboardResumo>('/dashboard/resumo'),
+        ehProprietario ? Promise.all([
+          api.get<RelatorioFinanceiro>('/pagamentos/relatorio'),
+          api.get<Entrega[]>('/entregas'),
+          api.get<Pagamento[]>('/pagamentos'),
+        ]) : null,
       ]);
-      setRelatorio(relatorioResponse.data);
-      setEntregas(entregasResponse.data);
-      setPagamentos(pagamentosResponse.data);
+      setResumo(resumoResponse.data);
+      if (financeiro) {
+        setRelatorio(financeiro[0].data);
+        setEntregas(financeiro[1].data);
+        setPagamentos(financeiro[2].data);
+      }
+      setStatus('ready');
     } catch {
-      showToast(message("painel.nao.foi.possivel.carregar.os.dados.da.operacao"), 'error');
+      setStatus('error');
     }
   }
 
@@ -236,7 +259,6 @@ export function DashboardPage() {
   ] as const;
 
   const quickActions = [
-    { label: message("painel.nova.entrega"), sub: message("painel.cadastrar"), icon: Plus, tone: 'yellow', to: '/entregas', perfil: 'PROPRIETARIO' },
     { label: message("painel.registrar.pagamento"), sub: message("painel.recebimento"), icon: DollarSign, tone: 'green', to: '/pagamentos', perfil: 'PROPRIETARIO' },
     { label: message("painel.novo.cliente"), sub: message("painel.cadastrar"), icon: UserPlus, tone: 'slate', to: '/clientes', perfil: 'TODOS' },
     { label: message("painel.relatorios"), sub: message("painel.visualizar"), icon: BarChart3, tone: 'navy', to: '/relatorios', perfil: 'PROPRIETARIO' },
@@ -277,6 +299,9 @@ export function DashboardPage() {
             action: message("painel.ver.entregas"),
             to: '/entregas',
           };
+  if (status === 'loading') return <main className="page"><LoadingState /></main>;
+  if (status === 'error') return <main className="page"><ErrorState message={message("painel.nao.foi.possivel.carregar.o.painel")} onRetry={carregar} /></main>;
+
   const PrioridadeIcon = prioridade.icon;
 
   return (
@@ -321,6 +346,12 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {ehProprietario && <DespachoProprietario
+        entregas={entregas}
+        onEntregaAtualizada={atualizarEntregaDespacho}
+        onClienteCriado={atualizarResumoDespacho}
+      />}
+
       {ehProprietario ? (
         <section className={`ownerDailyFocus ${prioridade.tone}`} aria-labelledby="owner-daily-focus-title">
           <span className="ownerDailyFocusIcon"><PrioridadeIcon size={22} /></span>
@@ -335,6 +366,23 @@ export function DashboardPage() {
         </section>
       ) : null}
 
+      {ehProprietario ? (
+            <div className="panelCard ownerQuickActions">
+              <h2 style={{ margin: '0 0 15px', fontSize: 15, fontWeight: 700 }}>{message("painel.acoes.rapidas")}</h2>
+              <div className="quickGrid">
+                {quickActions.map((acao) => (
+                  <button className="quickTile" key={acao.label} type="button" onClick={() => navigate(acao.to)}>
+                    <span className={`metricIcon tone-${acao.tone}`}>
+                      <acao.icon size={17} />
+                    </span>
+                    <strong>{acao.label}</strong>
+                    <small>{acao.sub}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+      ) : null}
+      {ehProprietario && <SolicitacoesAcesso />}
       <div className={ehProprietario ? 'dashGrid' : undefined}>
         <div>
           <h2 className="sectionTitle">{message("painel.resumo.da.operacao")}</h2>
@@ -397,20 +445,6 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="panelCard" style={{ padding: '18px 20px 20px' }}>
-              <h2 style={{ margin: '0 0 15px', fontSize: 15, fontWeight: 700 }}>{message("painel.acoes.rapidas")}</h2>
-              <div className="quickGrid">
-                {quickActions.map((acao) => (
-                  <button className="quickTile" key={acao.label} type="button" onClick={() => navigate(acao.to)}>
-                    <span className={`metricIcon tone-${acao.tone}`}>
-                      <acao.icon size={17} />
-                    </span>
-                    <strong>{acao.label}</strong>
-                    <small>{acao.sub}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         ) : null}
       </div>

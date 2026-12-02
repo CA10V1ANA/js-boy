@@ -1,4 +1,4 @@
-import { Globe2, Moon, Sun } from 'lucide-react';
+import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { message, useLocale } from '../i18n';
 import { isLocale, setLocale, setTheme, useTheme } from '../preferences';
 
@@ -8,7 +8,7 @@ export function AppearancePreferences() {
   return (
     <div className="appearancePreferences" role="group" aria-label={message('preferencias.titulo')}>
       <label className="languagePreference">
-        <Globe2 size={17} aria-hidden="true" />
+        <span className="languagePreferenceValue" aria-hidden="true">{locale === 'pt-BR' ? 'PT' : locale.toUpperCase()}<ChevronDown size={14} /></span>
         <span className="srOnly">{message('preferencias.idioma')}</span>
         <select value={locale} onChange={event => { if (isLocale(event.target.value)) setLocale(event.target.value); }}>
           <option value="pt-BR" lang="pt-BR">Português</option>

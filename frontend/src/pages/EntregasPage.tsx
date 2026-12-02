@@ -14,6 +14,7 @@ import { api } from '../services/api';
 import { Cliente, ConfiguracaoPreco, Entrega, EntregaForm, Entregador, StatusEntrega, LocalRota, Parada, TabelaPreco } from '../types';
 import { titleCase } from '../utils/display';
 import { formatPhone, onlyDigits } from '../utils/inputMasks';
+import { encontrarAreaPreco } from '../utils/precoEntrega';
 
 const emptyForm: EntregaForm = {
   clienteId: '',
@@ -77,10 +78,6 @@ function iniciais(nome: string) {
 
 function money(value: number) {
   return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-}
-
-function normalize(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
 }
 
 export function EntregasPage() {
@@ -328,8 +325,7 @@ export function EntregasPage() {
 
   const entregasFiltradas = entregas.filter((entrega) => pertenceFiltro(entrega.status, filtro));
 
-  const areaPreco = tabelaPreco?.areas.find((area) =>
-    area.bairros.some((bairro) => normalize(bairro) === normalize(form.bairroDestino)));
+  const areaPreco = encontrarAreaPreco(tabelaPreco, form.bairroDestino);
   const tarifaBase = areaPreco?.valorNegociado || locais.length > 2
     ? Number(form.valorNegociado) || 0
     : areaPreco

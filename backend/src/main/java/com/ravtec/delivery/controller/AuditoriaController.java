@@ -18,6 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuditoriaController {
     private final AuditoriaService auditoriaService;
 
+    public record Pagina(List<AuditoriaResponse> items, long total) {}
+
+    @GetMapping("/pagina")
+    public Pagina pagina(@RequestParam(defaultValue = "1") int pagina,
+        @RequestParam(required = false) String entidade) {
+        if (pagina < 1) throw new IllegalArgumentException("Página inválida");
+        var resultado = auditoriaService.pagina(entidade, pagina);
+        return new Pagina(resultado.getContent(), resultado.getTotalElements());
+    }
+
     @GetMapping
     public List<AuditoriaResponse> listar(
         @RequestParam(required = false) String entidade,
