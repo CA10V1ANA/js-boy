@@ -1782,6 +1782,11 @@ a {
   background: #000000;
 }
 
+.modalFooter .darkButton:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .metricGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

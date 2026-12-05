@@ -15,12 +15,14 @@ vi.mock('./authStorage', () => ({
 }));
 vi.mock('./toastBus', () => ({ emitToast: vi.fn() }));
 import './api';
+import { emitToast } from './toastBus';
 
 const onRequest = mocks.request.mock.calls[0][0];
 const onFailure = mocks.rejected.mock.calls[0][1];
 describe('renovação da sessão', () => {
   beforeEach(() => {
     mocks.post.mockReset(); mocks.instance.mockClear(); mocks.update.mockClear(); mocks.clear.mockClear();
+    vi.mocked(emitToast).mockClear();
     mocks.token.mockReturnValue('current'); mocks.user.mockReturnValue({ id: 'owner' });
   });
   it('envia o acesso atual para consultar a sessão, sem enviar para login', () => {
@@ -43,5 +45,13 @@ describe('renovação da sessão', () => {
     const error = { response: { status: 401 }, config: { url: '/auth/login', headers: {} } };
     await expect(onFailure(error)).rejects.toBe(error);
     expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it('reserva falhas tratadas na tela e cancelamentos para o estado do próprio bloco', async () => {
+    const inlineError = { config: { suppressErrorToast: true }, response: { status: 503 } };
+    const canceled = { code: 'ERR_CANCELED' };
+    await expect(onFailure(inlineError)).rejects.toBe(inlineError);
+    await expect(onFailure(canceled)).rejects.toBe(canceled);
+    expect(emitToast).not.toHaveBeenCalled();
   });
 });

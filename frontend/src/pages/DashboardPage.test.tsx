@@ -14,16 +14,6 @@ const solicitacao = {
   solicitadaEm: '2026-12-01T18:00:00Z',
 };
 
-const clienteDespacho = {
-  id: 'cliente-despacho', nome: 'Cliente do despacho', telefone: '85988887777', ativo: true,
-};
-const motoboyDespacho = { id: 'motoboy-despacho', nome: 'Motoboy do despacho', ativo: true };
-const entregaDespacho = {
-  id: 'entrega-despacho', codigo: 'JS-0001', clienteNome: clienteDespacho.nome,
-  entregadorId: motoboyDespacho.id, entregadorNome: motoboyDespacho.nome,
-  status: 'ENTREGADOR_DESIGNADO', criadoEm: '2026-12-01T18:00:00Z', valorFinal: 20, historico: [],
-};
-
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ usuario: { nome: "Usuário de teste", perfil } }),
 }));
@@ -50,53 +40,17 @@ describe("Prioridade diária do proprietário", () => {
             entregadoresAtivos: 2,
           },
         };
-      if (url === "/pagamentos/relatorio")
+      if (url === '/dashboard/entregas-em-andamento') return { data: { valorEmTransito: 25, entregas: [] } };
+      if (url === "/dashboard/financeiro")
         return {
           data: {
-            valorEntregas: 100,
             valorRecebido: 59,
             valorPendente: 41,
-            pagamentosRegistrados: 1,
-            pendencias: [],
           },
         };
       if (url === '/solicitacoes-de-acesso') return { data: [solicitacao] };
-      if (url === '/clientes') return { data: [clienteDespacho] };
-      if (url === '/entregadores') return { data: [motoboyDespacho] };
-      if (url === '/configuracoes/preco/tabela') return {
-        data: { areas: [{ bairros: ['Aldeota'], valorMoto: 20, valorCarro: 35, valorNegociado: false }] },
-      };
       return { data: [] };
     });
-  });
-
-  it('salva o despacho no painel e mostra a entrega com o motoboy sem recarregar', async () => {
-    vi.mocked(api.post).mockResolvedValueOnce({ data: entregaDespacho });
-    const user = userEvent.setup();
-    render(<MemoryRouter><DashboardPage /></MemoryRouter>);
-
-    const painel = await screen.findByRole('region', { name: 'Despacho de entregas' });
-    const novaEntrega = within(painel).getByRole('region', { name: 'Nova entrega' });
-    const cliente = await within(novaEntrega).findByLabelText('Cliente', { selector: 'select' });
-    await user.selectOptions(cliente, clienteDespacho.id);
-    await user.type(within(novaEntrega).getByLabelText('Endereço da coleta'), 'Rua da Coleta, 10');
-    await user.type(within(novaEntrega).getByLabelText('Bairro da coleta'), 'Centro');
-    await user.type(within(novaEntrega).getByLabelText('Endereço da entrega'), 'Rua da Entrega, 20');
-    await user.type(within(novaEntrega).getByLabelText('Bairro da entrega'), 'Aldeota');
-    await user.type(within(novaEntrega).getByLabelText('Destinatário'), 'Pessoa de Teste');
-    await user.type(within(novaEntrega).getByLabelText('Telefone de quem recebe'), '(85) 99999-1111');
-    await user.type(within(novaEntrega).getByLabelText('Mercadoria'), 'Envelope');
-    await user.selectOptions(within(novaEntrega).getByLabelText('Entregador'), motoboyDespacho.id);
-    await user.click(within(novaEntrega).getByRole('button', { name: 'Salvar entrega' }));
-
-    expect(api.post).toHaveBeenCalledWith('/entregas', expect.objectContaining({
-      clienteId: clienteDespacho.id, entregadorId: motoboyDespacho.id, bairroDestino: 'Aldeota',
-      destinatarioTelefone: '85999991111', distanciaKm: 0, formaPagamento: 'DINHEIRO', valorNegociado: null,
-    }));
-    const recentes = within(painel).getByRole('region', { name: 'Entregas recentes' });
-    expect(await within(recentes).findByRole('link', { name: entregaDespacho.codigo })).toBeInTheDocument();
-    expect(within(recentes).getByText(motoboyDespacho.nome)).toBeInTheDocument();
-    expect(within(novaEntrega).getByText(`Entrega ${entregaDespacho.codigo} salva.`)).toBeInTheDocument();
   });
 
   it("mostra uma única ação principal sem exigir validação manual do entregador", async () => {
@@ -120,6 +74,34 @@ describe("Prioridade diária do proprietário", () => {
       screen.getByRole("button", { name: "Revisar entregas" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/validar entregador/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Despacho de entregas' })).not.toBeInTheDocument();
+    expect(api.get).not.toHaveBeenCalledWith('/clientes');
+    expect(api.get).not.toHaveBeenCalledWith('/entregadores');
+    expect(api.get).not.toHaveBeenCalledWith('/configuracoes/preco/tabela');
+    expect(api.get).not.toHaveBeenCalledWith('/entregas');
+    expect(api.get).not.toHaveBeenCalledWith('/pagamentos');
+    expect(api.get).not.toHaveBeenCalledWith('/pagamentos/relatorio');
+  });
+
+  it('mantém a operação visível e permite repetir apenas a atividade que falhou', async () => {
+    const user = userEvent.setup();
+    const responder = vi.mocked(api.get).getMockImplementation()!;
+    let tentativas = 0;
+    vi.mocked(api.get).mockImplementation(async (...args) => {
+      if (args[0] !== '/dashboard/atividade') return responder(...args);
+      if (++tentativas === 1) throw new Error('Falha na atividade');
+      return { data: [{ id: 'evento-1', quando: solicitacao.solicitadaEm, clienteNome: 'Cliente de teste', destinatarioNome: 'Maria Teste', status: 'ENTREGUE' }] };
+    });
+
+    render(<MemoryRouter><DashboardPage /></MemoryRouter>);
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent('Não foi possível carregar a atividade recente.');
+    expect(await screen.findByRole('heading', { name: '2 solicitações precisam de atenção' })).toBeInTheDocument();
+    expect(await screen.findByText('Nenhuma entrega em andamento.')).toBeInTheDocument();
+    await user.click(within(alerta).getByRole('button', { name: 'Tentar novamente' }));
+    expect(await screen.findByText(/Maria Teste marcada como entregue/i)).toBeInTheDocument();
+    expect(vi.mocked(api.get).mock.calls.filter(([url]) => url === '/dashboard/resumo')).toHaveLength(1);
+    expect(tentativas).toBe(2);
   });
 
   it('mostra o pedido e exige confirmar a identidade antes de definir a senha', async () => {

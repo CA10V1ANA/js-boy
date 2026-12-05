@@ -3,7 +3,6 @@ package com.ravtec.delivery.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ravtec.delivery.AbstractIntegrationTest;
-import com.ravtec.delivery.dto.ClienteDespachoRequest;
 import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.ClienteResponse;
 import com.ravtec.delivery.dto.CriarAcessoClienteRequest;
@@ -85,28 +84,16 @@ class ClienteControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void proprietarioPodeCadastrarClienteParaDespacho() {
-        var request = new ClienteDespachoRequest("Cliente Despacho IT", "(85) 99999-0000");
-
-        var response = restTemplate.postForEntity(
-            "/clientes/despacho", new HttpEntity<>(request, authHeaders()), ClienteResponse.class
+    void cadastroAdministrativoRejeitaAcessoAnonimoEDeCliente() {
+        var request = new ClienteRequest(
+            "Cliente Protegido IT", "85999990000", null, null, null,
+            "Rua dos Testes, 2", "Centro", "Fortaleza", null
         );
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().id()).isNotNull();
-        assertThat(response.getBody().telefone()).isEqualTo("85999990000");
-        assertThat(response.getBody().possuiAcesso()).isFalse();
-    }
-
-    @Test
-    void cadastroParaDespachoRejeitaAcessoAnonimoEDeCliente() {
-        var request = new ClienteDespachoRequest("Cliente Protegido IT", "85999990000");
-        var anonimo = restTemplate.postForEntity("/clientes/despacho", request, String.class);
+        var anonimo = restTemplate.postForEntity("/clientes", request, String.class);
         assertThat(anonimo.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
 
         var criado = restTemplate.postForEntity(
-            "/clientes/despacho", new HttpEntity<>(request, authHeaders()), ClienteResponse.class
+            "/clientes", new HttpEntity<>(request, authHeaders()), ClienteResponse.class
         );
         assertThat(criado.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(criado.getBody()).isNotNull();
@@ -123,7 +110,7 @@ class ClienteControllerIT extends AbstractIntegrationTest {
         headers.setBearerAuth(login.getBody().token());
 
         var bloqueado = restTemplate.postForEntity(
-            "/clientes/despacho", new HttpEntity<>(request, headers), String.class
+            "/clientes", new HttpEntity<>(request, headers), String.class
         );
         assertThat(bloqueado.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }

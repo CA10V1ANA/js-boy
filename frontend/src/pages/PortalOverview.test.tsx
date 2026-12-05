@@ -84,6 +84,30 @@ describe("Visões gerais por perfil", () => {
     expect(screen.getByText("Siga para Rua B e conclua esta parada.")).toBeInTheDocument();
   });
 
+  it('orienta abrir a entrega enquanto a rota carrega ou falha e só anuncia a finalização após confirmar as paradas', async () => {
+    const responder = vi.mocked(api.get).getMockImplementation()!;
+    let rejeitar!: (error: Error) => void;
+    const primeiraRota = new Promise<never>((_resolve, reject) => { rejeitar = reject; });
+    let tentativas = 0;
+    vi.mocked(api.get).mockImplementation(async (...args) => {
+      if (!String(args[0]).endsWith('/paradas')) return responder(...args);
+      if (++tentativas === 1) return primeiraRota;
+      return { data: [{ ...stops[0], status: 'CONCLUIDA' }] };
+    });
+
+    render(<MemoryRouter><EntregadorOverviewPage /></MemoryRouter>);
+    expect(await screen.findByText('Carregando rota...')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir entrega' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Receber e finalizar' })).not.toBeInTheDocument();
+    rejeitar(new Error('Rota indisponível'));
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent('Não foi possível carregar a rota');
+    expect(screen.queryByRole('link', { name: 'Receber e finalizar' })).not.toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(await screen.findByRole('link', { name: 'Receber e finalizar' })).toBeInTheDocument();
+  });
+
   it("conta conclusões somente no mês atual e abre a solicitação pelo cabeçalho", async () => {
     perfil = "CLIENTE";
     vi.mocked(api.get).mockImplementation(async (url) => {

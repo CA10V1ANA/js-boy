@@ -1,6 +1,5 @@
 package com.ravtec.delivery.service;
 
-import com.ravtec.delivery.dto.ClienteDespachoRequest;
 import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.ClienteResponse;
 import com.ravtec.delivery.dto.CriarAcessoClienteRequest;
@@ -74,17 +73,7 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse criar(ClienteRequest request) {
-        return criarInterno(request, "CLIENTE_CRIADO", true);
-    }
-
-    @Transactional
-    public ClienteResponse criarParaDespacho(ClienteDespachoRequest request) {
-        var cliente = new ClienteRequest(
-            request.nome(), request.telefone(), null, null, null,
-            null, null, "Fortaleza", null,
-            null, null, null, null, "CE", false
-        );
-        return criarInterno(cliente, "CLIENTE_CRIADO", false);
+        return criarInterno(request, "CLIENTE_CRIADO");
     }
 
     @Transactional
@@ -105,11 +94,11 @@ public class ClienteService {
         if (criadosHoje >= limiteDiarioEntregador) {
             throw new LimiteRequisicoesException("Limite diario de cadastros de clientes excedido");
         }
-        return criarInterno(request, "CLIENTE_CRIADO_PELO_ENTREGADOR", true);
+        return criarInterno(request, "CLIENTE_CRIADO_PELO_ENTREGADOR");
     }
 
-    private ClienteResponse criarInterno(ClienteRequest request, String acaoAuditoria, boolean exigirEndereco) {
-        var documento = validarDados(request, exigirEndereco);
+    private ClienteResponse criarInterno(ClienteRequest request, String acaoAuditoria) {
+        var documento = validarDados(request, true);
         if (documento != null && clienteRepository.existsByDocumento(documento)) {
             throw new ConflitoException("CPF ou CNPJ ja cadastrado");
         }

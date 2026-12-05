@@ -28,7 +28,7 @@ export function EntregadorOverviewPage() {
   useLocale();
   const { items, summary, loading, error, load } = useOperacao();
   const proxima = items.find((e) => !finais.includes(e.status));
-  const { paradas, error: routeError } = useOverviewRoute(proxima?.id, true);
+  const { paradas, error: routeError, reload: recarregarRota } = useOverviewRoute(proxima?.id, true);
   const hoje = operationalDay(new Date());
   const doDia = items.filter(
     (e) =>
@@ -41,6 +41,7 @@ export function EntregadorOverviewPage() {
       ),
   );
   const proximaParada = paradas?.find((p) => p.status !== "CONCLUIDA");
+  const rotaConcluida = proxima?.status === 'EM_ROTA' && Boolean(paradas?.length) && !proximaParada;
   const proximaAcao = !proxima
     ? null
     : proxima.status === "ENTREGADOR_DESIGNADO"
@@ -51,10 +52,12 @@ export function EntregadorOverviewPage() {
           ? message("entregador.resumo.abra.a.entrega.e.retome.a.rota.quando.puder.continuar")
           : proximaParada
             ? message("entregador.resumo.siga.para.value.e.conclua.esta.parada", { value1: proximaParada.endereco })
-            : message("entregador.resumo.a.rota.terminou.confirme.o.recebimento.e.finalize.a.entrega");
+            : message(rotaConcluida
+              ? 'entregador.resumo.a.rota.terminou.confirme.o.recebimento.e.finalize.a.entrega'
+              : 'entregador.resumo.confira.as.paradas.no.detalhe');
   const textoAcao = !proxima
     ? message("entregador.resumo.ver.historico")
-    : !proximaParada && proxima.status === "EM_ROTA"
+    : rotaConcluida
       ? message("entregador.resumo.receber.e.finalizar")
       : proxima.status === "ENTREGADOR_DESIGNADO"
         ? message("entregador.resumo.ir.para.coleta")
@@ -88,9 +91,10 @@ export function EntregadorOverviewPage() {
           <div className="nextDeliveryColumns">
             <div>
               {routeError ? (
-                <p role="alert" className="errorMessage">
-                  {routeError}
-                </p>
+                <div>
+                  <p role="alert" className="errorMessage">{routeError}</p>
+                  <button className="portalOutlineButton" type="button" onClick={recarregarRota}>{message('estado.tentar.novamente')}</button>
+                </div>
               ) : paradas === null ? (
                 <p role="status">{message("entregador.resumo.carregando.rota")}</p>
               ) : paradas.length ? (
@@ -131,9 +135,7 @@ export function EntregadorOverviewPage() {
                 >
                   <Map size={22} />
                   {message("entregador.resumo.abrir.endereco")} </a>
-              ) : (
-                <p className="portalMuted">{message("entregador.resumo.confira.as.paradas.no.detalhe")}</p>
-              )}
+              ) : null}
             </div>
           </div>
         ) : (

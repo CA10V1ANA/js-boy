@@ -14,7 +14,7 @@ O projeto reúne duas aplicações integradas:
 ### Proprietário
 
 - dashboard com resumo da operação e atividades recentes;
-- despacho na **Visão geral**, com busca e cadastro rápido de clientes, criação de entregas e designação de entregadores.
+- criação e designação de entregas em **Entregas**, com cadastro de clientes em **Clientes**.
 - cadastro e gerenciamento de clientes e entregadores;
 - criação de acessos vinculados a clientes e entregadores;
 - criação, edição, designação e acompanhamento de entregas;

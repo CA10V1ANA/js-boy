@@ -30,7 +30,7 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; suppressErrorToast?: boolean };
 let refreshPromise: Promise<string> | null = null;
 function authEndpoint(url?: string) {
   // /auth/me requires the current session, including renewal after a page reload.
@@ -64,6 +64,7 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use((response) => response, async (reason: AxiosError<{ message?: string; code?: string }>) => {
+  if (reason.code === 'ERR_CANCELED') return Promise.reject(reason);
   const status = reason.response?.status;
   const config = reason.config as RetryConfig | undefined;
   
@@ -87,7 +88,9 @@ api.interceptors.response.use((response) => response, async (reason: AxiosError<
     if (window.location.pathname !== '/login') window.location.assign('/login');
   }
   
-  const errorMessage = reason.response?.data?.message || reason.message || message("api.erro.inesperado.tente.novamente.mais.tarde");
-  emitToast(serverMessage(errorMessage, reason.response?.data?.code), 'error');
+  if (!config?.suppressErrorToast) {
+    const errorMessage = reason.response?.data?.message || reason.message || message("api.erro.inesperado.tente.novamente.mais.tarde");
+    emitToast(serverMessage(errorMessage, reason.response?.data?.code), 'error');
+  }
   return Promise.reject(reason);
 });

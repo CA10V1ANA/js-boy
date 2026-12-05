@@ -1,5 +1,6 @@
 package com.ravtec.delivery.repository;
 
+import com.ravtec.delivery.dto.DashboardEntregaResponse;
 import com.ravtec.delivery.entity.Entrega;
 import com.ravtec.delivery.entity.StatusEntrega;
 import jakarta.persistence.LockModeType;
@@ -8,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Lock;
@@ -45,4 +47,16 @@ public interface EntregaRepository extends JpaRepository<Entrega, UUID> {
 
     @Query("select coalesce(sum(e.valorFinal), 0) from Entrega e where e.status <> com.ravtec.delivery.entity.StatusEntrega.CANCELADA")
     BigDecimal somarValorTotal();
+
+    @Query("select coalesce(sum(e.valorFinal), 0) from Entrega e where e.status in :status")
+    BigDecimal somarValorPorStatus(@Param("status") List<StatusEntrega> status);
+
+    @Query("""
+        select new com.ravtec.delivery.dto.DashboardEntregaResponse(
+            e.id, e.codigo, e.destinatarioNome, e.bairroOrigem, e.bairroDestino, entregador.nome, e.status, e.valorFinal)
+        from Entrega e left join e.entregador entregador
+        where e.status in :status
+        order by e.criadoEm desc, e.id desc
+        """)
+    List<DashboardEntregaResponse> consultarEntregasRecentesPorStatus(@Param("status") List<StatusEntrega> status, Pageable pagina);
 }

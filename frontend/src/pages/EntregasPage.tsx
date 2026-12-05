@@ -1,7 +1,7 @@
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { message, useLocale } from '../i18n';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Ban, Check, History, MapPinned, Pencil, Plus, Search, UserRoundCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { OperacaoEntrega } from '../components/OperacaoEntrega';
@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../services/apiError';
 import { Modal } from '../components/Modal';
 import { TableActions } from '../components/TableActions';
 import { useToast } from '../contexts/ToastContext';
+import { useApiResource } from '../hooks/useApiResource';
 import { api } from '../services/api';
 import { Cliente, ConfiguracaoPreco, Entrega, EntregaForm, Entregador, StatusEntrega, LocalRota, Parada, TabelaPreco } from '../types';
 import { titleCase } from '../utils/display';
@@ -86,7 +87,8 @@ export function EntregasPage() {
   const [params] = useSearchParams();
   const { showToast } = useToast();
   const [entregas, setEntregas] = useState<Entrega[]>([]);
-  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const clientesConsulta = useApiResource<Cliente[]>('/clientes');
+  const clientes = clientesConsulta.data?.filter((cliente) => cliente.ativo) ?? [];
   const [entregadores, setEntregadores] = useState<Entregador[]>([]);
   const [configPreco, setConfigPreco] = useState<ConfiguracaoPreco | null>(null);
   const [tabelaPreco, setTabelaPreco] = useState<TabelaPreco | null>(null);
@@ -108,6 +110,7 @@ export function EntregasPage() {
   const [designarModalEntrega, setDesignarModalEntrega] = useState<Entrega | null>(null);
   const [designarModalValor, setDesignarModalValor] = useState('');
   const [historicoEntrega, setHistoricoEntrega] = useState<Entrega | null>(null);
+  const valorFinalManual = form.valorFinal === '' ? null : Number(form.valorFinal);
 
   useEffect(() => {
     carregarBase();
@@ -115,7 +118,7 @@ export function EntregasPage() {
   }, []);
 
   async function carregarBase() {
-    await Promise.all([carregarEntregas(), carregarClientes(), carregarEntregadores(), carregarConfigPreco(), carregarTabelaPreco()]);
+    await Promise.all([carregarEntregas(), carregarEntregadores(), carregarConfigPreco(), carregarTabelaPreco()]);
   }
 
   async function carregarEntregas(search = busca) {
@@ -130,14 +133,13 @@ export function EntregasPage() {
     }
   }
 
-  async function carregarClientes() {
-    const response = await api.get<Cliente[]>('/clientes');
-    setClientes(response.data.filter((cliente) => cliente.ativo));
-  }
-
   async function carregarEntregadores() {
-    const response = await api.get<Entregador[]>('/entregadores');
-    setEntregadores(response.data.filter((entregador) => entregador.ativo));
+    try {
+      const response = await api.get<Entregador[]>('/entregadores');
+      setEntregadores(response.data.filter((entregador) => entregador.ativo));
+    } catch {
+      showToast(message('entregadores.nao.foi.possivel.carregar.os.entregadores'), 'error');
+    }
   }
 
   async function carregarConfigPreco() {
@@ -227,7 +229,7 @@ export function EntregasPage() {
       entregadorId: form.entregadorId || null,
       destinatarioTelefone: onlyDigits(form.destinatarioTelefone),
       distanciaKm: Number(form.distanciaKm),
-      valorFinal: form.valorFinal ? Number(form.valorFinal) : null,
+      valorFinal: valorFinalManual,
       tempoEsperaMinutos: Math.max(0, Number(form.tempoEsperaMinutos) || 0),
       valorNegociado: form.valorNegociado ? Number(form.valorNegociado) : null,
     };
@@ -337,7 +339,11 @@ export function EntregasPage() {
   const taxaEspera = blocosEspera * (tabelaPreco?.taxaEsperaTrintaMinutos || 0);
   const taxaRetorno = form.possuiRetorno ? (tabelaPreco?.taxaRetorno || 0) : 0;
   const valorNegociadoPendente = Boolean((areaPreco?.valorNegociado || locais.length > 2) && !form.valorNegociado);
-  const previewValor = tabelaPreco && !valorNegociadoPendente ? tarifaBase + taxaEspera + taxaRetorno : null;
+  const tarifaDisponivel = tabelaPreco && (areaPreco || locais.length > 2 || configPreco);
+  const previewValor = tarifaDisponivel && !valorNegociadoPendente ? tarifaBase + taxaEspera + taxaRetorno : null;
+  const totalExibido = valorFinalManual ?? previewValor;
+  const clienteDaEntrega = editingId && entregas.find(({ id }) => id === editingId);
+  const carregarParaNovaEntrega = !editingId && (clientesConsulta.status !== 'ready' || !clientes.length);
   const bairrosTabela = tabelaPreco?.areas.flatMap((area) => area.bairros) || [];
 
   return (
@@ -445,7 +451,7 @@ export function EntregasPage() {
                   <Check size={16} /> {editingId ? message("entrega.salvar.entrega") : message("entrega.cadastrar.entrega")}
                 </button>
               ) : (
-                <button className="darkButton" type="button" onClick={avancarWizard}>
+                <button className="darkButton" type="button" disabled={wizardStep === 1 && carregarParaNovaEntrega} onClick={avancarWizard}>
                   {message("entrega.proximo")} <ArrowRight size={16} />
                 </button>
               )}
@@ -468,8 +474,11 @@ export function EntregasPage() {
           <>
             <div className="modalFormGrid">
               <label>
-                {message("entrega.cliente")} <select value={form.clienteId} onChange={(event) => setForm({ ...form, clienteId: event.target.value })} required>
+                {message("entrega.cliente")} <select value={form.clienteId} onChange={(event) => setForm({ ...form, clienteId: event.target.value })} disabled={clientesConsulta.status !== 'ready' || !clientes.length} required>
                   <option value="">{message("entregas.selecione")}</option>
+                  {clienteDaEntrega && !clientes.some(({ id }) => id === clienteDaEntrega.clienteId) && (
+                    <option value={clienteDaEntrega.clienteId}>{clienteDaEntrega.clienteNome}</option>
+                  )}
                   {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{cliente.nome}</option>)}
                 </select>
               </label>
@@ -486,6 +495,18 @@ export function EntregasPage() {
                 </select>
               </label>
             </div>
+            {clientesConsulta.status === 'loading' && <p className="formHelp" role="status">{message('clientes.carregando.clientes')}</p>}
+            {clientesConsulta.status === 'error' && (
+              <div>
+                <p className="errorMessage" role="alert">{message('clientes.nao.foi.possivel.carregar.os.clientes')}</p>
+                <button className="secondaryButton" type="button" onClick={clientesConsulta.reload}>{message('estado.tentar.novamente')}</button>
+              </div>
+            )}
+            {clientesConsulta.status === 'ready' && !clientes.length && (
+              <p className="formHelp" role="status">
+                {message('entrega.nenhum.cliente.ativo')} <Link to="/clientes">{message('entrega.ver.clientes')}</Link>
+              </p>
+            )}
             <div className="modalFormGrid" style={{ marginBottom: 0 }}>
               <label>
                 {message("entrega.endereco.de.origem")} <input placeholder={message("entrega.rua.numero")} value={form.enderecoOrigem} onChange={(event) => setForm({ ...form, enderecoOrigem: event.target.value })} required />
@@ -559,25 +580,27 @@ export function EntregasPage() {
                 {message("entrega.tempo.de.espera.minutos")} <input type="number" min="0" step="1" placeholder="0" value={form.tempoEsperaMinutos} onChange={(event) => setForm({ ...form, tempoEsperaMinutos: event.target.value })} />
               </label>
               <label>
-                {message("entrega.valor.final")} <input className="highlight" type="number" min="0" step="0.01" placeholder={previewValor ? money(previewValor) : 'R$ 0,00'} value={form.valorFinal} onChange={(event) => setForm({ ...form, valorFinal: event.target.value })} />
+                {message("entrega.valor.final")} <input className="highlight" type="number" min="0" step="0.01" placeholder={previewValor === null ? undefined : money(previewValor)} value={form.valorFinal} onChange={(event) => setForm({ ...form, valorFinal: event.target.value })} />
               </label>
             </div>
             <label className="wizardCheckbox deliveryReturnCheck">
               <input type="checkbox" checked={form.possuiRetorno} onChange={(event) => setForm({ ...form, possuiRetorno: event.target.checked })} />
               <span>{message("entrega.possui.retorno")} <small>{message("entregas.adiciona")} {money(tabelaPreco?.taxaRetorno || 0)} {message("entrega.ao.total")}</small></span>
             </label>
-            {previewValor !== null ? (
+            {totalExibido !== null ? (
               <div className="wizardSummary">
-                <div className="wizardSummaryRow">
-                  <span>{areaPreco ? `${areaPreco.nome} · ${form.tipoVeiculo === 'CARRO' ? message("entregas.carro") : message("entregas.moto")}` : message("entrega.calculo.por.distancia.value.km", { value1: form.distanciaKm || 0 })}</span>
-                  <strong>{money(tarifaBase)}</strong>
-                </div>
-                {taxaRetorno > 0 ? <div className="wizardSummaryRow"><span>{message("entregas.retorno")}</span><strong>{money(taxaRetorno)}</strong></div> : null}
-                {taxaEspera > 0 ? <div className="wizardSummaryRow"><span>{message("entrega.espera")} {blocosEspera} {message("entrega.bloco.s.de.30.min")}</span><strong>{money(taxaEspera)}</strong></div> : null}
-                <div className="wizardSummaryDivider" />
+                {previewValor !== null && <>
+                  <div className="wizardSummaryRow">
+                    <span>{areaPreco ? `${areaPreco.nome} · ${form.tipoVeiculo === 'CARRO' ? message("entregas.carro") : message("entregas.moto")}` : message("entrega.calculo.por.distancia.value.km", { value1: form.distanciaKm || 0 })}</span>
+                    <strong>{money(tarifaBase)}</strong>
+                  </div>
+                  {taxaRetorno > 0 ? <div className="wizardSummaryRow"><span>{message("entregas.retorno")}</span><strong>{money(taxaRetorno)}</strong></div> : null}
+                  {taxaEspera > 0 ? <div className="wizardSummaryRow"><span>{message("entrega.espera")} {blocosEspera} {message("entrega.bloco.s.de.30.min")}</span><strong>{money(taxaEspera)}</strong></div> : null}
+                  <div className="wizardSummaryDivider" />
+                </>}
                 <div className="wizardSummaryTotal">
-                  <span>{message("entrega.total.estimado")}</span>
-                  <strong>{money(Number(form.valorFinal) || previewValor)}</strong>
+                  <span>{message(valorFinalManual === null ? 'entrega.total.estimado' : 'entrega.valor.final')}</span>
+                  <strong>{money(totalExibido)}</strong>
                 </div>
               </div>
             ) : null}

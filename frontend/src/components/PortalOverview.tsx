@@ -10,9 +10,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { EntregaCliente, StatusEntrega } from "../types";
 import type { Parada } from "../types/p2";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../services/api";
+import { useApiResource } from "../hooks/useApiResource";
 import { apiErrorMessage } from "../services/apiError";
 
 export const portalMoney = (value: number) =>
@@ -89,37 +89,17 @@ export function PortalMetric({
   );
 }
 export function useOverviewRoute(id?: string, operacional = false) {
-  const [route, setRoute] = useState<{ id: string; items: Parada[] } | null>(
-    null,
+  const consulta = useApiResource<Parada[]>(id ? (
+    operacional ? `/operacao-entregador/entregas/${id}/paradas` : `/rotas/entregas/${id}`
+  ) : null);
+  const paradas = useMemo(
+    () => consulta.data ? [...consulta.data].sort((a, b) => a.ordem - b.ordem) : null,
+    [consulta.data],
   );
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    setRoute(null);
-    setError("");
-    if (id)
-      void api
-        .get<Parada[]>(
-          operacional
-            ? `/operacao-entregador/entregas/${id}/paradas`
-            : `/rotas/entregas/${id}`,
-        )
-        .then(({ data }) => {
-          if (active)
-            setRoute({
-              id,
-              items: [...data].sort((a, b) => a.ordem - b.ordem),
-            });
-        })
-        .catch((r) => {
-          if (active)
-            setError(apiErrorMessage(r, message("portal.resumo.nao.foi.possivel.carregar.a.rota")));
-        });
-    return () => {
-      active = false;
-    };
-  }, [id, operacional]);
-  return { paradas: route && route.id === id ? route.items : null, error };
+  const error = consulta.status === 'error'
+    ? apiErrorMessage(consulta.error, message('portal.resumo.nao.foi.possivel.carregar.a.rota'))
+    : '';
+  return { paradas, error, reload: consulta.reload };
 }
 export function PortalRoute({
   paradas,

@@ -17,47 +17,30 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ErrorState, LoadingState } from '../components/AsyncState';
 import { SolicitacoesAcesso } from '../components/SolicitacoesAcesso';
-import { DespachoProprietario } from '../components/DespachoProprietario';
-import { api } from '../services/api';
+import { useApiResource } from '../hooks/useApiResource';
 import {
   DashboardResumo,
   Entrega,
   FormaPagamento,
-  Pagamento,
+  TipoLancamentoFinanceiro,
   RelatorioFinanceiro,
   StatusEntrega,
 } from '../types';
 import { titleCase } from '../utils/display';
 
-const emptyResumo: DashboardResumo = {
-  totalEntregas: 0,
-  solicitadas: 0,
-  emAndamento: 0,
-  entregues: 0,
-  canceladas: 0,
-  valorTotal: 0,
-  clientes: 0,
-  entregadoresAtivos: 0,
+type EntregasEmAndamento = {
+  valorEmTransito: number;
+  entregas: Pick<Entrega, 'id' | 'codigo' | 'destinatarioNome' | 'bairroOrigem' | 'bairroDestino' | 'entregadorNome' | 'status' | 'valorFinal'>[];
 };
 
-const emptyRelatorio: RelatorioFinanceiro = {
-  valorEntregas: 0,
-  valorRecebido: 0,
-  valorPendente: 0,
-  pagamentosRegistrados: 0,
-  pendencias: [],
-};
-
-const emAndamentoStatus: StatusEntrega[] = [
-  'CONFIRMADA',
-  'AGENDADA',
-  'AGUARDANDO_ENTREGADOR',
-  'ENTREGADOR_DESIGNADO',
-  'COLETADA',
-  'EM_ROTA',
-  'TENTATIVA_FALHOU',
-  'EM_DEVOLUCAO',
-];
+type EventoAtividade = {
+  id: string;
+  quando: string;
+  clienteNome: string;
+} & (
+  { status: StatusEntrega; destinatarioNome: string }
+  | { status: null; valor: number; formaPagamento: FormaPagamento; tipoLancamento: TipoLancamentoFinanceiro }
+);
 
 function money(value: number) {
   return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
@@ -75,165 +58,75 @@ function toneStatus(status: StatusEntrega) {
   return 'statusBadge';
 }
 
-function labelForma(forma: FormaPagamento) {
-  return domainLabel(forma);
-}
-
-function iniciais(nome: string) {
-  const partes = nome.trim().split(/\s+/);
-  return ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase();
-}
-
 function horaCurta(iso: string) {
   return new Date(iso).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
-type EventoTimeline = {
-  quando: Date;
-  texto: string;
-  meta: string;
-  cor: string;
-};
+function apresentarEvento(evento: EventoAtividade) {
+  switch (evento.status) {
+    case null:
+      return {
+        texto: message(
+          evento.tipoLancamento === 'ESTORNO' ? 'painel.pagamento.estornado' : 'painel.pagamento.de.value.recebido.em.value',
+          { value1: money(evento.valor), value2: domainLabel(evento.formaPagamento).toLowerCase() },
+        ),
+        cor: evento.tipoLancamento === 'ESTORNO' ? '#C0503F' : '#1B8079',
+      };
+    case 'ENTREGUE':
+      return { texto: message('painel.entrega.de.value.marcada.como.entregue', { value1: titleCase(evento.destinatarioNome) }), cor: '#2E8B57' };
+    case 'EM_ROTA':
+    case 'COLETADA':
+      return { texto: message('painel.entrega.de.value.saiu.para.rota', { value1: titleCase(evento.destinatarioNome) }), cor: '#1B8079' };
+    case 'SOLICITADA':
+      return { texto: message('painel.nova.entrega.registrada.aguardando.entregador'), cor: '#B47A12' };
+    case 'CANCELADA':
+      return { texto: message('painel.entrega.de.value.cancelada', { value1: titleCase(evento.destinatarioNome) }), cor: '#C0503F' };
+    default:
+      return {
+        texto: message('painel.entrega.de.value.atualizada.para.value', {
+          value1: titleCase(evento.destinatarioNome),
+          value2: labelStatus(evento.status).toLowerCase(),
+        }),
+        cor: '#B47A12',
+      };
+  }
+}
 
 export function DashboardPage() {
   const locale = useLocale();
   const { usuario } = useAuth();
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const navigate = useNavigate();
   const ehProprietario = usuario?.perfil === 'PROPRIETARIO';
-
-  const [resumo, setResumo] = useState<DashboardResumo>(emptyResumo);
-  const [relatorio, setRelatorio] = useState<RelatorioFinanceiro>(emptyRelatorio);
-  const [entregas, setEntregas] = useState<Entrega[]>([]);
-  const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
+  const resumoConsulta = useApiResource<DashboardResumo>('/dashboard/resumo');
+  const entregasConsulta = useApiResource<EntregasEmAndamento>(ehProprietario ? '/dashboard/entregas-em-andamento' : null);
+  const financeiroConsulta = useApiResource<Pick<RelatorioFinanceiro, 'valorRecebido' | 'valorPendente'>>(ehProprietario ? '/dashboard/financeiro' : null);
+  const atividadeConsulta = useApiResource<EventoAtividade[]>(ehProprietario ? '/dashboard/atividade' : null);
+  const resumo = resumoConsulta.data;
+  const relatorio = financeiroConsulta.data;
   const [agora, setAgora] = useState(new Date());
-  const [revisaoDespacho, setRevisaoDespacho] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => setAgora(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    void carregar();
-  }, [ehProprietario]);
-
-  useEffect(() => {
-    if (!ehProprietario || !revisaoDespacho) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    Promise.all([
-      api.get<DashboardResumo>('/dashboard/resumo', { signal }),
-      api.get<RelatorioFinanceiro>('/pagamentos/relatorio', { signal }),
-    ]).then(([resumoAtual, financeiroAtual]) => {
-      if (signal.aborted) return;
-      setResumo(resumoAtual.data);
-      setRelatorio(financeiroAtual.data);
-    }).catch(() => {
-      // Uma falha ao atualizar os indicadores não descarta o despacho salvo.
-    });
-    return () => controller.abort();
-  }, [ehProprietario, revisaoDespacho]);
-
-  function atualizarResumoDespacho() {
-    setRevisaoDespacho((revisao) => revisao + 1);
-  }
-
-  function atualizarEntregaDespacho(entrega: Entrega) {
-    setEntregas((atuais) => [entrega, ...atuais.filter(({ id }) => id !== entrega.id)]);
-    atualizarResumoDespacho();
-  }
-
-  async function carregar() {
-    setStatus('loading');
-    try {
-      const [resumoResponse, financeiro] = await Promise.all([
-        api.get<DashboardResumo>('/dashboard/resumo'),
-        ehProprietario ? Promise.all([
-          api.get<RelatorioFinanceiro>('/pagamentos/relatorio'),
-          api.get<Entrega[]>('/entregas'),
-          api.get<Pagamento[]>('/pagamentos'),
-        ]) : null,
-      ]);
-      setResumo(resumoResponse.data);
-      if (financeiro) {
-        setRelatorio(financeiro[0].data);
-        setEntregas(financeiro[1].data);
-        setPagamentos(financeiro[2].data);
-      }
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }
-
-  const valorEmTransito = useMemo(
-    () => entregas
-      .filter((entrega) => emAndamentoStatus.includes(entrega.status))
-      .reduce((total, entrega) => total + entrega.valorFinal, 0),
-    [entregas],
+  const timeline = useMemo(
+    () => atividadeConsulta.data?.map((evento) => ({ ...evento, ...apresentarEvento(evento) })),
+    [atividadeConsulta.data, locale],
   );
-
-  const entregasEmAndamento = useMemo(
-    () => entregas.filter((entrega) => emAndamentoStatus.includes(entrega.status)).slice(0, 4),
-    [entregas],
-  );
-
-  const timeline = useMemo<EventoTimeline[]>(() => {
-    const eventos: EventoTimeline[] = [];
-
-    entregas.forEach((entrega) => {
-      entrega.historico.forEach((item) => {
-        let texto = message("painel.entrega.de.value.atualizada.para.value", { value1: titleCase(entrega.destinatarioNome), value2: labelStatus(item.novoStatus).toLowerCase() });
-        let cor = '#B47A12';
-        if (item.novoStatus === 'ENTREGUE') {
-          texto = message("painel.entrega.de.value.marcada.como.entregue", { value1: titleCase(entrega.destinatarioNome) });
-          cor = '#2E8B57';
-        } else if (item.novoStatus === 'EM_ROTA' || item.novoStatus === 'COLETADA') {
-          texto = message("painel.entrega.de.value.saiu.para.rota", { value1: titleCase(entrega.destinatarioNome) });
-          cor = '#1B8079';
-        } else if (item.novoStatus === 'SOLICITADA') {
-          texto = message("painel.nova.entrega.registrada.aguardando.entregador");
-          cor = '#B47A12';
-        } else if (item.novoStatus === 'CANCELADA') {
-          texto = message("painel.entrega.de.value.cancelada", { value1: titleCase(entrega.destinatarioNome) });
-          cor = '#C0503F';
-        }
-        eventos.push({
-          quando: new Date(item.alteradoEm),
-          texto,
-          meta: entrega.clienteNome,
-          cor,
-        });
-      });
-    });
-
-    pagamentos.forEach((pagamento) => {
-      eventos.push({
-        quando: new Date(pagamento.criadoEm),
-        texto: message("painel.pagamento.de.value.recebido.em.value", { value1: money(pagamento.valor), value2: labelForma(pagamento.formaPagamento).toLowerCase() }),
-        meta: pagamento.clienteNome,
-        cor: '#1B8079',
-      });
-    });
-
-    return eventos
-      .sort((a, b) => b.quando.getTime() - a.quando.getTime())
-      .slice(0, 4);
-  }, [entregas, pagamentos, locale]);
 
   const kpis = [
     {
       label: message("painel.entregas"),
-      value: String(resumo.totalEntregas).padStart(2, '0'),
+      value: resumo ? String(resumo.totalEntregas).padStart(2, '0') : '—',
       icon: Package,
       tone: 'yellow',
-      delta: message("painel.value.entregues", { value1: resumo.entregues }),
+      delta: message("painel.value.entregues", { value1: resumo?.entregues ?? 0 }),
       deltaTone: 'up',
     },
     {
       label: message("painel.em.andamento"),
-      value: String(resumo.emAndamento).padStart(2, '0'),
+      value: resumo ? String(resumo.emAndamento).padStart(2, '0') : '—',
       icon: Truck,
       tone: 'green',
       delta: message('painel.agora'),
@@ -241,20 +134,24 @@ export function DashboardPage() {
     },
     {
       label: message("painel.aguardando"),
-      value: String(resumo.solicitadas).padStart(2, '0'),
+      value: resumo ? String(resumo.solicitadas).padStart(2, '0') : '—',
       icon: Clock,
       tone: 'red',
-      delta: resumo.solicitadas > 0 ? message("painel.sem.entregador") : message("painel.em.dia"),
-      deltaTone: resumo.solicitadas > 0 ? 'warn' : 'vs',
+      delta: (resumo?.solicitadas ?? 0) > 0 ? message("painel.sem.entregador") : message("painel.em.dia"),
+      deltaTone: (resumo?.solicitadas ?? 0) > 0 ? 'warn' : 'vs',
     },
     {
       label: message("painel.recebido.acumulado"),
-      value: money(relatorio.valorRecebido),
+      value: relatorio ? money(relatorio.valorRecebido) : '—',
       icon: DollarSign,
       tone: 'blue',
-      delta: relatorio.valorPendente > 0 ? message("painel.value.pendente", { value1: money(relatorio.valorPendente) }) : message("painel.tudo.recebido"),
-      deltaTone: relatorio.valorPendente > 0 ? 'warn' : 'up',
+      delta: relatorio
+        ? relatorio.valorPendente > 0 ? message('painel.value.pendente', { value1: money(relatorio.valorPendente) }) : message('painel.tudo.recebido')
+        : message(financeiroConsulta.status === 'error' ? 'painel.financeiro.indisponivel' : 'estado.carregando'),
+      deltaTone: !relatorio ? 'vs' : relatorio.valorPendente > 0 ? 'warn' : 'up',
       smaller: true,
+      financeiro: true,
+      retry: financeiroConsulta.status === 'error' ? financeiroConsulta.reload : undefined,
     },
   ] as const;
 
@@ -264,7 +161,7 @@ export function DashboardPage() {
     { label: message("painel.relatorios"), sub: message("painel.visualizar"), icon: BarChart3, tone: 'navy', to: '/relatorios', perfil: 'PROPRIETARIO' },
   ].filter((acao) => acao.perfil === 'TODOS' || ehProprietario);
 
-  const prioridade = resumo.solicitadas > 0
+  const prioridade = !resumo ? null : resumo.solicitadas > 0
     ? {
         icon: Clock,
         tone: 'warning',
@@ -273,7 +170,7 @@ export function DashboardPage() {
         action: message("painel.revisar.entregas"),
         to: '/entregas',
       }
-    : relatorio.valorPendente > 0
+    : relatorio && relatorio.valorPendente > 0
       ? {
           icon: DollarSign,
           tone: 'warning',
@@ -291,18 +188,16 @@ export function DashboardPage() {
             action: message("painel.acompanhar.entregas"),
             to: '/entregas',
           }
-        : {
+        : relatorio ? {
             icon: CheckCircle2,
             tone: 'done',
             title: message("painel.operacao.em.dia"),
             description: message("painel.nenhuma.pendencia.exige.sua.acao.agora"),
             action: message("painel.ver.entregas"),
             to: '/entregas',
-          };
-  if (status === 'loading') return <main className="page"><LoadingState /></main>;
-  if (status === 'error') return <main className="page"><ErrorState message={message("painel.nao.foi.possivel.carregar.o.painel")} onRetry={carregar} /></main>;
+          } : null;
 
-  const PrioridadeIcon = prioridade.icon;
+  const PrioridadeIcon = prioridade?.icon;
 
   return (
     <main className="page">
@@ -312,14 +207,14 @@ export function DashboardPage() {
           <Package size={17} />
           <div>
             <small>{message("painel.entregas")}</small>
-            <strong>{String(resumo.totalEntregas).padStart(2, '0')}</strong>
+            <strong>{resumo ? String(resumo.totalEntregas).padStart(2, '0') : '—'}</strong>
           </div>
         </div>
         <div className="ribbonItem">
           <Truck size={17} />
           <div>
             <small>{message("painel.em.andamento.2")}</small>
-            <strong className="green">{String(resumo.emAndamento).padStart(2, '0')}</strong>
+            <strong className="green">{resumo ? String(resumo.emAndamento).padStart(2, '0') : '—'}</strong>
           </div>
         </div>
         {ehProprietario ? (
@@ -328,14 +223,14 @@ export function DashboardPage() {
               <Truck size={17} />
               <div>
                 <small>{message("painel.em.transito")}</small>
-                <strong>{money(valorEmTransito)}</strong>
+                <strong>{entregasConsulta.data ? money(entregasConsulta.data.valorEmTransito) : '—'}</strong>
               </div>
             </div>
             <div className="ribbonItem">
               <DollarSign size={17} />
               <div>
                 <small>{message("painel.recebido.acumulado.2")}</small>
-                <strong className="amber">{money(relatorio.valorRecebido)}</strong>
+                <strong className="amber">{relatorio ? money(relatorio.valorRecebido) : '—'}</strong>
               </div>
             </div>
           </>
@@ -346,13 +241,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {ehProprietario && <DespachoProprietario
-        entregas={entregas}
-        onEntregaAtualizada={atualizarEntregaDespacho}
-        onClienteCriado={atualizarResumoDespacho}
-      />}
-
-      {ehProprietario ? (
+      {ehProprietario && prioridade && PrioridadeIcon ? (
         <section className={`ownerDailyFocus ${prioridade.tone}`} aria-labelledby="owner-daily-focus-title">
           <span className="ownerDailyFocusIcon"><PrioridadeIcon size={22} /></span>
           <div>
@@ -387,8 +276,12 @@ export function DashboardPage() {
         <div>
           <h2 className="sectionTitle">{message("painel.resumo.da.operacao")}</h2>
 
+          {resumoConsulta.status === 'loading' && <LoadingState />}
+          {resumoConsulta.status === 'error' && (
+            <ErrorState message={message('painel.nao.foi.possivel.carregar.os.dados.da.operacao')} onRetry={resumoConsulta.reload} />
+          )}
           <section className="metricGrid">
-            {kpis.map((kpi) => (
+            {kpis.filter((kpi) => 'financeiro' in kpi ? ehProprietario : resumo).map((kpi) => (
               <article className="metricCard" key={kpi.label}>
                 <span className={`metricIcon tone-${kpi.tone}`} style={{ marginBottom: 14, borderRadius: '50%' }}>
                   <kpi.icon size={19} />
@@ -396,7 +289,12 @@ export function DashboardPage() {
                 <span>{kpi.label}</span>
                 <strong className={'smaller' in kpi && kpi.smaller ? 'smaller' : undefined}>{kpi.value}</strong>
                 <div className="metricDelta">
-                  <span className={kpi.deltaTone}>{kpi.delta}</span>
+                  {'financeiro' in kpi && !relatorio ? (
+                    <>
+                      <span role={kpi.retry ? 'alert' : 'status'}>{kpi.delta}</span>
+                      {kpi.retry && <button className="linkButton" type="button" onClick={kpi.retry}>{message('estado.tentar.novamente')}</button>}
+                    </>
+                  ) : <span className={kpi.deltaTone}>{kpi.delta}</span>}
                 </div>
               </article>
             ))}
@@ -409,12 +307,16 @@ export function DashboardPage() {
                 <button className="smallButton" type="button" onClick={() => navigate('/entregas')}>{message("painel.ver.todas")}</button>
               </div>
               <div className="ownerDeliveryList">
-                {entregasEmAndamento.map(entrega => <button className="ownerDeliveryCard" key={entrega.id} type="button" onClick={() => navigate('/entregas?busca=' + encodeURIComponent(entrega.codigo))}>
+                {entregasConsulta.status === 'loading' && <LoadingState />}
+                {entregasConsulta.status === 'error' && (
+                  <ErrorState message={message('entrega.nao.foi.possivel.carregar.as.entregas')} onRetry={entregasConsulta.reload} />
+                )}
+                {entregasConsulta.data?.entregas.map(entrega => <button className="ownerDeliveryCard" key={entrega.id} type="button" onClick={() => navigate('/entregas?busca=' + encodeURIComponent(entrega.codigo))}>
                   <div><strong>{entrega.codigo}</strong><span>{entrega.destinatarioNome}</span><small>{entrega.bairroOrigem} → {entrega.bairroDestino}</small></div>
                   <div><small>{message("painel.entregador")}</small><span>{entrega.entregadorNome || message("painel.aguardando.designacao")}</span></div>
                   <div><span className={toneStatus(entrega.status)}>{labelStatus(entrega.status)}</span><strong>{money(entrega.valorFinal)}</strong></div>
                 </button>)}
-                {entregasEmAndamento.length === 0 ? <p className="emptyNote">{message("painel.nenhuma.entrega.em.andamento")}</p> : null}
+                {entregasConsulta.data?.entregas.length === 0 ? <p className="emptyNote">{message("painel.nenhuma.entrega.em.andamento")}</p> : null}
               </div>
             </div>
           ) : null}
@@ -428,20 +330,24 @@ export function DashboardPage() {
                 <button className="linkButton" type="button" onClick={() => navigate('/relatorios')}>{message("painel.ver.tudo")}</button>
               </div>
               <div className="timeline">
-                {timeline.map((evento, index) => (
-                  <div className="timelineItem" key={index}>
+                {atividadeConsulta.status === 'loading' && <LoadingState />}
+                {atividadeConsulta.status === 'error' && (
+                  <ErrorState message={message('painel.atividade.indisponivel')} onRetry={atividadeConsulta.reload} />
+                )}
+                {timeline?.map((evento) => (
+                  <div className="timelineItem" key={evento.id}>
                     <div className="timelineTrack">
                       <span className="timelineDot" style={{ color: evento.cor, background: `${evento.cor}22` }} />
                       <span className="timelineLine" />
                     </div>
                     <div className="timelineBody">
-                      <time>{horaCurta(evento.quando.toISOString())}</time>
+                      <time dateTime={evento.quando}>{horaCurta(evento.quando)}</time>
                       <p>{evento.texto}</p>
-                      <small>{evento.meta}</small>
+                      <small>{evento.clienteNome}</small>
                     </div>
                   </div>
                 ))}
-                {timeline.length === 0 ? <p style={{ color: 'var(--faint)', fontSize: 13, padding: '8px 0' }}>{message("painel.sem.atividade.registrada.ainda")}</p> : null}
+                {timeline?.length === 0 ? <p style={{ color: 'var(--faint)', fontSize: 13, padding: '8px 0' }}>{message("painel.sem.atividade.registrada.ainda")}</p> : null}
               </div>
             </div>
 
