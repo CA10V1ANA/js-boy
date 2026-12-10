@@ -76,7 +76,7 @@
   .siteFooter { padding-top: 28px; }
   .appHeader, .roleShell .appHeader { min-height: 68px; padding: 12px 14px; gap: 8px; }
   .appHeaderLeft { flex: 1; }
-  .appHeader strong, .roleShell .appHeader h1 { font-size: 17px; line-height: 1.25; white-space: normal; }
+  .appHeader h1, .appHeader strong, .roleShell .appHeader h1 { font-size: 17px; line-height: 1.25; white-space: normal; }
   .appHeaderSun, .roleShell .appHeaderSun { display: none; }
   .appHeaderLeft > div > span { display: none; }
   .appHeaderPreferences { margin-left: 0; }
@@ -90,14 +90,10 @@
   .roleShell .appHeader:has(.portalPrimaryButton) > .roleHeaderActions { flex-basis: 100%; }
   .page, .roleShell .page { padding: 16px 14px 24px; }
   .pageHeader { gap: 12px; margin-bottom: 18px; }
-  .pageHeader h1 { font-size: 24px; }
+  .pageHeader h2 { font-size: 24px; }
   .pageHeaderActions { display: flex; flex-wrap: wrap; gap: 8px; }
   .pageHeaderActions > * { flex: 1 1 140px; width: auto; }
-  .statusRibbon { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 14px; margin-bottom: 16px; }
-  .statusRibbon .ribbonLive, .statusRibbon .ribbonClock { width: auto; }
-  .statusRibbon .ribbonClock { margin-left: auto; }
-  .statusRibbon .ribbonItem { display: none; } /* Values are repeated in the metric cards immediately below. */
-  .metricGrid, .metricGrid.cols-3, .statsGrid, .portalMetrics, .paymentsMetricGrid, .financeSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metricGrid, .metricGrid.cols-3, .statsGrid, .paymentsMetricGrid, .financeSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .metricCard, .statCard, .portalMetric, .clientPortalV2 .portalMetric, .paymentMetricCard { padding: 14px; min-width: 0; }
   .metricCard > strong, .metricCard > strong.smaller, .portalMetric strong, .paymentMetricCard > strong { font-size: clamp(19px, 5vw, 26px); overflow-wrap: anywhere; }
   .metricCard .metricIcon { margin-bottom: 8px !important; width: 32px; height: 32px; }
@@ -147,7 +143,7 @@
 @media (max-width: 400px) {
   .siteBrand strong { font-size: 14px; }
   .appHeader, .roleShell .appHeader { gap: 6px; padding-inline: 10px; }
-  .appHeader strong, .roleShell .appHeader h1 { font-size: 15px; }
+  .appHeader h1, .appHeader strong, .roleShell .appHeader h1 { font-size: 15px; }
   .appHeader .iconButton { width: 34px; min-width: 34px; }
   .contactList { grid-template-columns: minmax(0, 1fr); }
 }
@@ -200,7 +196,7 @@
 .accountOptional .settingsForm { padding-inline: 0; }
 .accountOptional > h2 { margin-top: 24px; font-size: 18px; }
 @media (max-width: 700px) {
-  .priceVehicleGrid, .priceFeeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .priceVehicleGrid, .priceFeeGrid { gap: 10px; }
   .priceAreaCard { gap: 10px; }
   .priceAreaHeader strong { font-size: 14px; }
   .financeSummary article { padding: 14px; min-width: 0; }

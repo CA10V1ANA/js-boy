@@ -9,7 +9,7 @@ import { apiErrorMessage } from "../services/apiError";
 import { useAuth } from "../contexts/AuthContext";
 import { useAreaOperacional } from "../hooks/useAreaOperacional";
 import { Modal } from "../components/Modal";
-import { titleCase } from "../utils/display";
+import { iniciais, titleCase } from "../utils/display";
 
 type Resumo = {
   id: string;
@@ -49,13 +49,6 @@ const hora = (v: string) =>
     dateStyle: "short",
     timeStyle: "short",
   });
-const iniciais = (nome: string) =>
-  nome
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join("") || "JS";
 export function ConversasPage() {
   useLocale();
   const { usuario } = useAuth();
@@ -90,6 +83,13 @@ export function ConversasPage() {
     if (chave !== "pagina") p.set("pagina", "0");
     setParams(p, { replace: true });
   }
+  function paramsDaConversa(current: URLSearchParams, id?: string) {
+    const next = new URLSearchParams(current);
+    next.delete('entrega');
+    if (id) next.set('conversa', id);
+    else next.delete('conversa');
+    return next;
+  }
   const listaRequest = useRef(0);
   const carregarLista = useCallback(async () => {
     const requestId = ++listaRequest.current;
@@ -119,7 +119,7 @@ export function ConversasPage() {
     api
       .post<Detalhe>(`${base}/entregas/${entrega}`)
       .then((r) => {
-        if (active) setParams({ conversa: r.data.id }, { replace: true });
+        if (active) setParams(current => paramsDaConversa(current, r.data.id), { replace: true });
       })
       .catch((r) => {
         if (active)
@@ -291,7 +291,7 @@ export function ConversasPage() {
           <span className="conversationInboxIcon" aria-hidden="true"><Inbox size={19} /></span>
           <div>
             <span className="conversationEyebrow">{message("conversas.atendimento")}</span>
-            <h1>{message("conversas.caixa.de.entrada")}</h1>
+            <h2>{message("conversas.caixa.de.entrada")}</h2>
             <p>{message("conversas.converse.sobre.suas.entregas")}</p>
           </div>
         </header>
@@ -328,9 +328,9 @@ export function ConversasPage() {
           <button
             className={`conversationItem ${selecionada === c.id ? "selected" : ""} ${c.naoLida ? "hasUnread" : ""}`}
             key={c.id}
-            onClick={() => setParams({ conversa: c.id })}
+            onClick={() => setParams(current => paramsDaConversa(current, c.id))}
           >
-            <span className="conversationAvatar" aria-hidden="true">{iniciais(c.clienteNome)}</span>
+            <span className="conversationAvatar" aria-hidden="true">{iniciais(c.clienteNome) || 'JS'}</span>
             <span className="conversationItemBody">
               <span className="conversationItemTop">
                 <strong>{c.clienteNome}</strong>
@@ -363,7 +363,7 @@ export function ConversasPage() {
       <section className="panelCard conversationThread">
         <button
           className="secondaryButton mobileBack"
-          onClick={() => setParams({})}
+          onClick={() => setParams(current => paramsDaConversa(current))}
         >
           <ArrowLeft size={16} /> {message("conversas.voltar")} </button>
         {error ? (

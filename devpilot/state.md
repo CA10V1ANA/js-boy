@@ -46,3 +46,13 @@
 - Documentos atuais: explicacao-completa-do-projeto.md e publicacao-vercel-railway-supabase.md. Guias anteriores sinalizados como históricos.
 - Navegador mobile: proprietário/Pix com resposta perdida/reload; cliente isolado e entregador/dinheiro com quatro paradas e finalização aprovados. Versão de criação corrigida por regressão 0/1 e suíte final.
 - Não houve commit/push/deploy nem uso de banco/provedores reais. Aceite real depende de domínios, TLS, banco/bucket, e-mail, gates e recuperação em homologação.
+
+## Auditoria web e API — 10/12/2026
+
+- Escopo aplicado ao fluxo React + Spring Boot em três ondas. A P0 ajustou pagamentos do proprietário sob demanda, troca de senha e 401 público, navegação do entregador, traduções, layout e contraste no tema escuro.
+- A P1 alinhou a fila e as ações rápidas do proprietário, a sequência operacional do entregador, os detalhes do cliente, os relatórios com estornos e o fechamento na Razão. Reativar um cadastro comum reativa o login vinculado. Contas anonimizadas permanecem bloqueadas.
+- A interface passou a cobrir contatos do site, links de rastreamento, fila LGPD, fechamento mensal e ocorrências do cliente. Recorrências, sincronização offline e cadastro de cliente pelo entregador ficaram fora desta etapa. Preferências de notificação já estavam na conta do cliente.
+- A P2 aplicou fontes nativas, títulos e navegação acessíveis, página 404 e feedback de pressão, toasts, drawer, modais, popovers e confirmação de anonimização. Preservados o modo proprietário Supabase e as migrations existentes.
+- Antes da interrupção dos testes a pedido do usuário, o frontend passou em 108 testes e no build com aviso de chunk acima de 500 kB. No navegador foram conferidos login, painel, ação Nova entrega, rota de segurança, tema escuro, drawer a 375 px e 404. A API iniciou com PostgreSQL 16 e Flyway no ambiente local descartável.
+- Na execução Java intermediária, 145 testes passaram e três dependentes de Docker falharam na preparação do ambiente. A verificação manual da troca de senha recebeu 400 para senha incorreta e 200 para troca, mas parou no refresh por HTTP do cliente de teste. A validação integrada dos demais fluxos, os ajustes finais de bloqueio LGPD e a exclusão de canceladas da distribuição por meio de pagamento ficaram sem nova execução por pedido do usuário. Nenhuma homologação ou publicação foi executada.
+- Integração posterior sobre `755b093`, com a logo oficial de 2026, o ponto de entrada atualizado, o novo fluxo de recuperação de acesso, os relatórios agregados e as migrations V23 a V26 vindas do remoto. O registro completo está em [docs/auditoria-web-api-2026-12-10.md](../docs/auditoria-web-api-2026-12-10.md). A integração seguiu sem nova rodada de testes.

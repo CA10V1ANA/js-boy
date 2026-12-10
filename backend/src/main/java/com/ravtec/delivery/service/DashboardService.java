@@ -40,25 +40,29 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardResumoResponse resumo() {
+        var total = entregaRepository.count();
         var solicitadas = entregaRepository.countByStatus(StatusEntrega.SOLICITADA);
+        var aguardando = solicitadas
+            + entregaRepository.countByStatusAndEntregadorIsNull(StatusEntrega.AGUARDANDO_ENTREGADOR);
         var entregues = entregaRepository.countByStatus(StatusEntrega.ENTREGUE);
         var canceladas = entregaRepository.countByStatus(StatusEntrega.CANCELADA);
-        var emAndamento = entregaRepository.count()
-            - solicitadas
+        var emAndamento = total
+            - aguardando
             - entregues
             - canceladas
             - entregaRepository.countByStatus(StatusEntrega.DEVOLVIDA)
             - entregaRepository.countByStatus(StatusEntrega.FALHA_OPERACIONAL);
 
         return new DashboardResumoResponse(
-            entregaRepository.count(),
+            total,
             solicitadas,
             emAndamento,
             entregues,
             canceladas,
             entregaRepository.somarValorTotal(),
             clienteRepository.countByAtivoTrue(),
-            entregadorRepository.countByAtivoTrue()
+            entregadorRepository.countByAtivoTrue(),
+            aguardando
         );
     }
 

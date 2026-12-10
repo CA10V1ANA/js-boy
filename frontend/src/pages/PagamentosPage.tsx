@@ -1,8 +1,8 @@
 import { Pagination, usePageItems } from '../components/Pagination';
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { Banknote, CircleCheckBig, Clock3, Plus, ReceiptText, Undo2, WalletCards } from 'lucide-react';
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConfirmDialog, EmptyState, ErrorState, FeedbackMessage, LoadingState } from '../components/AsyncState';
 import { Modal } from '../components/Modal';
 import { PixPagamento } from '../components/PixPagamento';
@@ -13,12 +13,11 @@ import {
   clearPaymentIntent, clearRefundIntent, createPaymentIntent, createRefundIntent,
   pendingPayment, pendingRefund, PendingPayment, PendingRefund,
 } from '../services/financialIntent';
-import { Entrega, FormaPagamento, Pagamento, PagamentoForm, RelatorioFinanceiro } from '../types';
+import { Entrega, FormaPagamento, Pagamento, PagamentoForm, PendenciaFinanceira, RelatorioFinanceiro } from '../types';
 
 const emptyForm: PagamentoForm = { entregaId: '', valor: '', formaPagamento: 'PIX', comprovante: '', observacoes: '' };
 const emptyReport: RelatorioFinanceiro = { valorEntregas: 0, valorRecebido: 0, valorPendente: 0, pagamentosRegistrados: 0, pendencias: [] };
 const formas: FormaPagamento[] = ['PIX', 'DINHEIRO'];
-const money = (value: number) => new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
 const dateTime = (value: string) => new Intl.DateTimeFormat(getLocale(), {
   dateStyle: 'short', timeStyle: 'short',
 }).format(new Date(value));
@@ -34,6 +33,7 @@ export function PagamentosPage() {
   const history = usePageItems(items);
   const [deliveries, setDeliveries] = useState<Entrega[]>([]);
   const [report, setReport] = useState(emptyReport);
+  const [openDeliveryId, setOpenDeliveryId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmPayment, setConfirmPayment] = useState(false);
@@ -45,6 +45,7 @@ export function PagamentosPage() {
   const [paymentIntent, setPaymentIntent] = useState<PendingPayment | null>(null);
   const [refundIntent, setRefundIntent] = useState<PendingRefund | null>(null);
   const [discardIntent, setDiscardIntent] = useState<'payment' | 'refund' | null>(null);
+  const loadRequest = useRef(0);
 
   useEffect(() => {
     if (!usuario) return;
@@ -52,18 +53,22 @@ export function PagamentosPage() {
     setRefundIntent(pendingRefund(usuario.id));
   }, [usuario]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (showLoading = true) => {
+    const request = ++loadRequest.current;
+    if (showLoading) setLoading(true);
     setError('');
     try {
       const [payments, deliveryResponse, reportResponse] = await Promise.all([
         api.get<Pagamento[]>('/pagamentos'), api.get<Entrega[]>('/entregas'), api.get<RelatorioFinanceiro>('/pagamentos/relatorio'),
       ]);
+      if (request !== loadRequest.current) return;
       setItems(payments.data); setDeliveries(deliveryResponse.data); setReport(reportResponse.data);
     } catch (reason) {
-      setError(apiErrorMessage(reason, message("pagamento.nao.foi.possivel.carregar.os.dados.financeiros")));
+      if (request === loadRequest.current) {
+        setError(apiErrorMessage(reason, message("pagamento.nao.foi.possivel.carregar.os.dados.financeiros")));
+      }
     } finally {
-      setLoading(false);
+      if (request === loadRequest.current) setLoading(false);
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -81,7 +86,7 @@ export function PagamentosPage() {
       await api.post('/pagamentos', intent.payload, { headers: { 'Idempotency-Key': intent.chave } });
       clearPaymentIntent(); setPaymentIntent(null);
       setSuccess(message("pagamento.pagamento.registrado")); setForm(emptyForm);
-      await load();
+      await load(false);
     } catch (reason) {
       setError(apiErrorMessage(reason, message("pagamento.resultado.do.pagamento.nao.confirmado.reenvie.a.tentativa.pendente")));
     } finally { setBusy(false); }
@@ -109,7 +114,7 @@ export function PagamentosPage() {
       await api.post(`/pagamentos/${intent.pagamentoId}/estornos`, intent.payload,
         { headers: { 'Idempotency-Key': intent.chave } });
       clearRefundIntent(); setRefundIntent(null);
-      setSuccess(message("pagamento.estorno.registrado")); await load();
+      setSuccess(message("pagamento.estorno.registrado")); await load(false);
     } catch (reason) {
       setError(apiErrorMessage(reason, message("pagamento.resultado.do.estorno.nao.confirmado.reenvie.a.tentativa.pendente")));
     } finally { setBusy(false); }
@@ -134,6 +139,15 @@ export function PagamentosPage() {
     setError('');
   }
 
+  const deliveriesById = useMemo(() => new Map(deliveries.map((delivery) => [delivery.id, delivery])), [deliveries]);
+  const pendingCards = new Map<string, PendenciaFinanceira | undefined>(
+    report.pendencias.map((pending) => [pending.entregaId, pending]),
+  );
+  // Keep the open delivery available for closeout when confirmation clears its balance.
+  if (openDeliveryId && deliveriesById.has(openDeliveryId) && !pendingCards.has(openDeliveryId)) {
+    pendingCards.set(openDeliveryId, undefined);
+  }
+
   if (loading) return <main className="page"><LoadingState label={message("pagamento.carregando.financeiro")} /></main>;
   if (error && items.length === 0 && deliveries.length === 0 && !paymentIntent && !refundIntent) {
     return <main className="page"><ErrorState message={error} onRetry={() => void load()} /></main>;
@@ -144,7 +158,7 @@ export function PagamentosPage() {
       <header className="paymentsToolbar">
         <div>
           <span className="paymentsEyebrow">{message("pagamento.controle.financeiro")}</span>
-          <h1>{message("pagamento.visao.financeira")}</h1>
+          <h2>{message("pagamento.visao.financeira")}</h2>
           <p>{message("pagamento.acompanhe.valores.recebidos.saldos.em.aberto.e.o.historico.de.movime")}</p>
         </div>
         <button className="primaryButton" type="button" disabled={Boolean(paymentIntent) || busy} onClick={() => setModalOpen(true)}><Plus size={17} /> {message("pagamento.novo.pagamento")}</button>
@@ -172,36 +186,45 @@ export function PagamentosPage() {
         </article>
       </section>
 
-      {report.pendencias.length > 0 ? (
+      {pendingCards.size > 0 ? (
         <section className="paymentsSection" aria-labelledby="pending-payments-title">
           <div className="paymentsSectionHeader">
             <div>
               <span className="paymentsEyebrow">{message("pagamento.operacao.em.aberto")}</span>
-              <h2 id="pending-payments-title">{message("pagamento.recebimentos.pendentes")}</h2>
-              <p>{message("pagamento.confira.a.rota.o.recebedor.e.o.saldo.antes.de.regularizar.cada.entre")}</p>
+              <h2 id="pending-payments-title">{message(report.pendencias.length > 0 ? "pagamento.recebimentos.pendentes" : "operacao.entrega.rota.e.recebimento")}</h2>
+              {report.pendencias.length > 0 ? <p>{message("pagamento.confira.a.rota.o.recebedor.e.o.saldo.antes.de.regularizar.cada.entre")}</p> : null}
             </div>
-            <span className="paymentsCount">{report.pendencias.length}</span>
+            {report.pendencias.length > 0 ? <span className="paymentsCount">{report.pendencias.length}</span> : null}
           </div>
           <div className="pendingPaymentsList">
-            {report.pendencias.map((pending) => (
-              <article className="paymentPendingCard" key={pending.entregaId} aria-labelledby={`pending-${pending.entregaId}`}>
+            {[...pendingCards].map(([id, pending]) => {
+              const delivery = deliveriesById.get(id);
+              const expanded = openDeliveryId === id;
+              return <article className="paymentPendingCard" key={id} aria-labelledby={`pending-${id}`}>
                 <header className="paymentPendingHeader">
                   <div className="paymentPendingIdentity">
                     <span className="paymentPendingIcon"><Banknote size={20} aria-hidden="true" /></span>
                     <div>
-                      <span>{message("pagamento.entrega")} {pending.entregaCodigo}</span>
-                      <h3 id={`pending-${pending.entregaId}`}>{pending.clienteNome}</h3>
+                      <span>{message("pagamento.entrega")} {pending?.entregaCodigo ?? delivery?.codigo}</span>
+                      <h3 id={`pending-${id}`}>{pending?.clienteNome ?? delivery?.clienteNome}</h3>
                     </div>
                   </div>
-                  <dl className="paymentPendingAmounts">
+                  {pending ? <dl className="paymentPendingAmounts">
                     <div><dt>{message("pagamento.valor.da.entrega")}</dt><dd>{money(pending.valorEntrega)}</dd></div>
                     <div><dt>{message("pagamento.ja.recebido")}</dt><dd>{money(pending.valorPago)}</dd></div>
                     <div className="highlight"><dt>{message("pagamento.saldo.pendente")}</dt><dd>{money(pending.valorPendente)}</dd></div>
-                  </dl>
+                  </dl> : null}
                 </header>
-                <PixPagamento entregaId={pending.entregaId} />
-              </article>
-            ))}
+                <button className="secondaryButton paymentPendingToggle" type="button"
+                  aria-expanded={expanded} aria-controls={`pending-operation-${id}`} aria-describedby={`pending-${id}`}
+                  onClick={() => setOpenDeliveryId(expanded ? null : id)}>
+                  {message(expanded ? "portal.cliente.ocultar.detalhes" : "portal.resumo.ver.detalhes")}
+                </button>
+                <div id={`pending-operation-${id}`} hidden={!expanded}>
+                  {expanded ? <PixPagamento entregaId={id} perfil="PROPRIETARIO" versao={delivery?.versao} onChange={() => load(false)} /> : null}
+                </div>
+              </article>;
+            })}
           </div>
         </section>
       ) : null}

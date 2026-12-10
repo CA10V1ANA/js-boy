@@ -3,6 +3,7 @@
 ## Código e produto
 
 - [Explicação completa do projeto](explicacao-completa-do-projeto.md)
+- [Implementação da auditoria web e API de 10/12/2026](auditoria-web-api-2026-12-10.md)
 - [Revisão completa de 08/10/2026 e pendências](revisao-completa-2026-10-08.md)
 - [Pix direto, dinheiro e paradas](recebimento-direto-e-paradas.md)
 - [Proposta ao cliente e operação atual](p2-proposta-cliente.md)

@@ -22,12 +22,12 @@ import {
   useOverviewRoute,
 } from "../components/PortalOverview";
 import { useOperacao } from "../hooks/useOperacao";
+import { entregaEncerrada } from "../utils/deliveryStatus";
 
-const finais = ["ENTREGUE", "CANCELADA", "DEVOLVIDA", "FALHA_OPERACIONAL"];
 export function EntregadorOverviewPage() {
   useLocale();
   const { items, summary, loading, error, load } = useOperacao();
-  const proxima = items.find((e) => !finais.includes(e.status));
+  const proxima = items.find((e) => !entregaEncerrada(e.status));
   const { paradas, error: routeError, reload: recarregarRota } = useOverviewRoute(proxima?.id, true);
   const hoje = operationalDay(new Date());
   const doDia = items.filter(
@@ -41,29 +41,42 @@ export function EntregadorOverviewPage() {
       ),
   );
   const proximaParada = paradas?.find((p) => p.status !== "CONCLUIDA");
-  const rotaConcluida = proxima?.status === 'EM_ROTA' && Boolean(paradas?.length) && !proximaParada;
-  const proximaAcao = !proxima
-    ? null
-    : proxima.status === "ENTREGADOR_DESIGNADO"
-      ? message("entregador.resumo.abra.a.entrega.e.confirme.a.coleta.quando.chegar.ao.endereco")
-      : proxima.status === "COLETADA"
-        ? message("entregador.resumo.abra.a.entrega.e.inicie.a.rota.para.seguir.ao.destino")
-        : proxima.status === "TENTATIVA_FALHOU"
-          ? message("entregador.resumo.abra.a.entrega.e.retome.a.rota.quando.puder.continuar")
-          : proximaParada
-            ? message("entregador.resumo.siga.para.value.e.conclua.esta.parada", { value1: proximaParada.endereco })
-            : message(rotaConcluida
-              ? 'entregador.resumo.a.rota.terminou.confirme.o.recebimento.e.finalize.a.entrega'
-              : 'entregador.resumo.confira.as.paradas.no.detalhe');
-  const textoAcao = !proxima
-    ? message("entregador.resumo.ver.historico")
-    : rotaConcluida
-      ? message("entregador.resumo.receber.e.finalizar")
-      : proxima.status === "ENTREGADOR_DESIGNADO"
-        ? message("entregador.resumo.ir.para.coleta")
-        : proxima.status === "COLETADA"
-          ? message("entregador.resumo.iniciar.rota")
-          : message("entregador.resumo.abrir.entrega");
+  const coletaInicial = paradas?.[0];
+  const aguardaColeta = coletaInicial?.tipo === "COLETA" && coletaInicial.status !== "CONCLUIDA";
+  let proximaAcao = message("entregador.resumo.confira.as.paradas.no.detalhe");
+  let textoAcao = message("entregador.resumo.abrir.entrega");
+  let endereco: string | undefined;
+  switch (proxima?.status) {
+    case "ENTREGADOR_DESIGNADO":
+      proximaAcao = message("entregador.resumo.abra.a.entrega.e.confirme.a.coleta.quando.chegar.ao.endereco");
+      textoAcao = message(aguardaColeta || !coletaInicial ? "entregador.resumo.ir.para.coleta" : "entregador.entregas.confirmar.etapa.de.coleta");
+      if (aguardaColeta) endereco = coletaInicial.endereco;
+      break;
+    case "COLETADA":
+      proximaAcao = message(aguardaColeta
+        ? "entregador.resumo.abra.a.entrega.e.confirme.a.coleta.quando.chegar.ao.endereco"
+        : "entregador.resumo.abra.a.entrega.e.inicie.a.rota.para.seguir.ao.destino");
+      textoAcao = message(aguardaColeta ? "entregador.resumo.ir.para.coleta" : "entregador.resumo.iniciar.rota");
+      if (aguardaColeta) endereco = coletaInicial.endereco;
+      break;
+    case "TENTATIVA_FALHOU":
+      proximaAcao = message("entregador.resumo.abra.a.entrega.e.retome.a.rota.quando.puder.continuar");
+      textoAcao = message("entregador.entregas.retomar.rota");
+      break;
+    case "EM_DEVOLUCAO":
+      proximaAcao = message("entregador.resumo.confirme.devolucao");
+      textoAcao = message("entregador.entregas.confirmar.devolucao");
+      break;
+    case "EM_ROTA":
+      if (proximaParada) {
+        endereco = proximaParada.endereco;
+        proximaAcao = message("entregador.resumo.siga.para.value.e.conclua.esta.parada", { value1: endereco });
+      } else if (paradas?.length) {
+        proximaAcao = message("entregador.resumo.a.rota.terminou.confirme.o.recebimento.e.finalize.a.entrega");
+        textoAcao = message("entregador.resumo.receber.e.finalizar");
+      }
+      break;
+  }
   if (loading)
     return (
       <main className="page">
@@ -83,7 +96,7 @@ export function EntregadorOverviewPage() {
           <div>
             <span className="dailyPriorityEyebrow">{message("entregador.resumo.agora")}</span>
             <h2>{proxima ? message("entregador.resumo.proxima.acao") : message("entregador.resumo.trabalho.em.dia")}</h2>
-            <p>{proximaAcao || message("entregador.resumo.nao.ha.nenhuma.entrega.pendente")}</p>
+            <p>{proxima ? proximaAcao : message("entregador.resumo.nao.ha.nenhuma.entrega.pendente")}</p>
           </div>
           {proxima ? <PortalStatus status={proxima.status} /> : null}
         </div>
@@ -123,14 +136,14 @@ export function EntregadorOverviewPage() {
                 <Truck size={22} />
                 {textoAcao}
               </Link>
-              {proximaParada ? (
+              {endereco ? (
                 <a
                   className="portalOutlineButton"
                   target="_blank"
                   rel="noopener noreferrer"
                   href={
                     "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(proximaParada.endereco)
+                    encodeURIComponent(endereco)
                   }
                 >
                   <Map size={22} />

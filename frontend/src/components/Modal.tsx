@@ -1,5 +1,5 @@
 import { message, useLocale } from '../i18n';
-import { MouseEvent, ReactNode, useEffect, useId, useRef } from "react";
+import { CSSProperties, ReactNode, RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 
@@ -13,6 +13,101 @@ type ModalProps = {
   maxWidth?: number;
 };
 
+const activeDialogs: HTMLElement[] = [];
+const dialogExitMs = 180;
+const tabbable = 'button, input, select, textarea, a[href], summary, [tabindex], [contenteditable="true"]';
+
+export function DialogSurface({
+  open, onClose, labelId, descriptionId, initialFocus, className, style, backdropDismiss = false, children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  labelId: string;
+  descriptionId?: string;
+  initialFocus: RefObject<HTMLElement>;
+  className: string;
+  style?: CSSProperties;
+  backdropDismiss?: boolean;
+  children: ReactNode;
+}) {
+  const [present, setPresent] = useState(open);
+  const panel = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef<HTMLElement | null>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useLayoutEffect(() => {
+    const dialog = panel.current;
+    if (!dialog) return;
+    dialog.inert = !open;
+    if (!open) return;
+    setPresent(true);
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && !dialog.contains(focused)) restoreFocus.current = focused;
+    const trigger = restoreFocus.current;
+    activeDialogs.push(dialog);
+    const target = initialFocus.current;
+    (target && !target.matches(':disabled') ? target : dialog).focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (activeDialogs[activeDialogs.length - 1] !== dialog) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const controls = Array.from(panel.current?.querySelectorAll<HTMLElement>(tabbable) ?? [])
+        .filter(element => element.tabIndex >= 0 && !element.matches(':disabled') &&
+          !element.closest('[hidden], [inert]') && (element.checkVisibility?.({ visibilityProperty: true }) ?? true));
+      const current = document.activeElement;
+      const destination = event.shiftKey ? controls[controls.length - 1] : controls[0];
+      if (!destination || !controls.some(control => control === current) ||
+        current === (event.shiftKey ? controls[0] : controls[controls.length - 1])) {
+        event.preventDefault();
+        (destination || dialog)?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      const top = activeDialogs[activeDialogs.length - 1] === dialog;
+      activeDialogs.splice(activeDialogs.lastIndexOf(dialog), 1);
+      document.removeEventListener("keydown", onKeyDown);
+      if (top && trigger) {
+        queueMicrotask(() => {
+          const next = activeDialogs[activeDialogs.length - 1];
+          if (trigger.isConnected && !trigger.closest('[aria-hidden="true"], [inert]') &&
+            (!next || next.contains(trigger))) trigger.focus();
+        });
+      }
+    };
+  }, [open, initialFocus]);
+
+  useEffect(() => {
+    if (open || !present) return;
+    const timeout = window.setTimeout(() => setPresent(false), dialogExitMs);
+    return () => window.clearTimeout(timeout);
+  }, [open, present]);
+
+  if (!open && !present) return null;
+
+  return createPortal(
+    <div className="modalOverlay" data-closing={!open || undefined} aria-hidden={!open || undefined}
+      onClick={event => {
+        event.stopPropagation();
+        if (open && backdropDismiss && event.target === event.currentTarget) close.current();
+      }}>
+      <div ref={panel} className={className} role={open ? "dialog" : undefined}
+        aria-modal={open || undefined} aria-labelledby={labelId} aria-describedby={descriptionId}
+        tabIndex={-1} style={style}>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export function Modal({
   open,
   onClose,
@@ -25,66 +120,10 @@ export function Modal({
   useLocale();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const previous =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    closeRef.current?.focus();
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Tab") {
-        const dialog = closeRef.current?.closest(".modalPanel");
-        const controls = dialog
-          ? Array.from(
-              dialog.querySelectorAll<HTMLElement>(
-                'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]',
-              ),
-            ).filter((e) => e.getClientRects().length > 0)
-          : [];
-        const first = controls[0],
-          last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }
-      const dialogs = document.querySelectorAll(".modalPanel");
-      if (
-        event.key === "Escape" &&
-        closeRef.current?.closest(".modalPanel") === dialogs[dialogs.length - 1]
-      )
-        onCloseRef.current();
-    }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      previous?.focus();
-    };
-  }, [open]);
-
-  if (!open) return null;
-
-  function stop(event: MouseEvent) {
-    event.stopPropagation();
-  }
-
-  return createPortal(
-    <div className="modalOverlay" role="presentation" onClick={onClose}>
-      <div
-        className="modalPanel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        style={{ maxWidth }}
-        onClick={stop}
-      >
+  return (
+    <DialogSurface open={open} onClose={onClose} labelId={titleId} initialFocus={closeRef}
+      className="modalPanel" style={{ maxWidth }} backdropDismiss>
         <div className="modalHeader">
           <div>
             {eyebrow ? <span className="modalEyebrow">{eyebrow}</span> : null}
@@ -102,8 +141,6 @@ export function Modal({
         </div>
         <div className="modalBody">{children}</div>
         {footer ? <div className="modalFooter">{footer}</div> : null}
-      </div>
-    </div>,
-    document.body,
+    </DialogSurface>
   );
 }

@@ -16,7 +16,7 @@ import {
   Route,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { businessConfig, BusinessContact } from '../config/business';
@@ -97,8 +97,42 @@ export function Brand() {
 
 export function PublicHeader() {
   const locale = useLocale();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const siteNav = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setMenuOpen(false); }, [key]);
+  useEffect(() => {
+    const navigation = siteNav.current;
+    const breakpoint = window.matchMedia?.('(max-width: 980px)');
+    function syncMenu() {
+      if (navigation) navigation.inert = Boolean(breakpoint?.matches && !menuOpen);
+      if (breakpoint && !breakpoint.matches) setMenuOpen(false);
+    }
+    syncMenu();
+    breakpoint?.addEventListener('change', syncMenu);
+    return () => breakpoint?.removeEventListener('change', syncMenu);
+  }, [menuOpen]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    siteNav.current?.querySelector('a')?.focus();
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !siteNav.current?.contains(event.target) && !menuButton.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    }
+    function closeWithEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeWithEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeWithEscape);
+    };
+  }, [menuOpen]);
   useEffect(() => {
     const titles: Record<string, string> = {
       '/login': 'login.acesso.a.js.boy',
@@ -112,7 +146,7 @@ export function PublicHeader() {
     <header className="siteHeader">
       <div className="siteContainer siteHeaderInner">
         <Brand />
-        <nav className={menuOpen ? 'siteNav mobileOpen' : 'siteNav'} id="site-navigation" aria-label={message("site.navegacao.do.site")}>
+        <nav ref={siteNav} className={menuOpen ? 'siteNav mobileOpen' : 'siteNav'} id="site-navigation" aria-label={message("site.navegacao.do.site")}>
           {getNavItems().map(([to, label]) => (
             <NavLink
               className={({ isActive }: { isActive: boolean }) => (isActive ? 'active' : '')}
@@ -131,6 +165,7 @@ export function PublicHeader() {
           <Link className="siteYellowButton small" to="/login">{message("site.entrar")}</Link>
         </div>
         <button
+          ref={menuButton}
           className="siteMenuButton"
           type="button"
           aria-label={menuOpen ? message("site.fechar.menu") : message("site.abrir.menu")}
@@ -198,12 +233,17 @@ export function PublicLayout() {
       '/contato': [message("site.contato.js.boy"), message("site.fale.com.a.js.boy.e.solicite.uma.avaliacao.da.sua.necessidade.de.ent")],
       '/politica-de-privacidade': [message("site.politica.de.privacidade.js.boy"), message("site.saiba.como.a.js.boy.trata.e.protege.dados.pessoais")],
     };
-    const [title, description] = pages[pathname] || pages['/'];
+    const page = pages[pathname.replace(/\/+$/, '') || '/'];
+    const [title, description] = page || [`${message('site.pagina.nao.encontrada')} | JS Boy`, message('site.pagina.nao.encontrada.descricao')];
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
-    canonical.href = `${window.location.origin}${pathname}`;
+    if (page) {
+      if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+      canonical.href = `${window.location.origin}${pathname}`;
+    } else {
+      canonical?.remove();
+    }
   }, [pathname, locale]);
   useEffect(() => {
     const update = () => setShowTop(window.scrollY > 480);
@@ -219,6 +259,19 @@ export function PublicLayout() {
       {whatsapp?.href && pathname !== '/contato' ? <a className="floatingAction floatingWhatsapp" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.falar.com.a.js.boy.pelo.whatsapp")}><MessageCircle size={22} aria-hidden="true" /></a> : null}
       {showTop ? <button className="floatingAction floatingTop" type="button" aria-label={message("site.voltar.ao.topo")} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>↑</button> : null}
     </div>
+  );
+}
+
+export function NotFoundPage() {
+  useLocale();
+  return (
+    <section className="siteSection">
+      <div className="siteContainer">
+        <h1>{message('site.pagina.nao.encontrada')}</h1>
+        <p>{message('site.pagina.nao.encontrada.descricao')}</p>
+        <Link className="siteYellowButton" to="/">{message('site.pagina.nao.encontrada.voltar')}</Link>
+      </div>
+    </section>
   );
 }
 

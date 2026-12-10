@@ -1,19 +1,21 @@
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Ban, Check, History, MapPinned, Pencil, Plus, Search, UserRoundCheck } from 'lucide-react';
+import { ArrowRight, Ban, Check, History, Link2, MapPinned, MessageCircle, Pencil, Plus, Search, UserRoundCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { OperacaoEntrega } from '../components/OperacaoEntrega';
 import { EditorRota, novoLocal, enderecoLocal, payloadLocal } from '../components/EditorRota';
-import { apiErrorMessage } from '../services/apiError';
+import { apiErrorMessage, extractApiError } from '../services/apiError';
 import { Modal } from '../components/Modal';
+import { ConfirmDialog } from '../components/AsyncState';
+import { LinksRastreamentoModal } from '../components/LinksRastreamentoModal';
 import { TableActions } from '../components/TableActions';
 import { useToast } from '../contexts/ToastContext';
 import { useApiResource } from '../hooks/useApiResource';
 import { api } from '../services/api';
 import { Cliente, ConfiguracaoPreco, Entrega, EntregaForm, Entregador, StatusEntrega, LocalRota, Parada, TabelaPreco } from '../types';
-import { titleCase } from '../utils/display';
+import { iniciais, titleCase } from '../utils/display';
 import { formatPhone, onlyDigits } from '../utils/inputMasks';
 import { encontrarAreaPreco } from '../utils/precoEntrega';
 
@@ -37,18 +39,16 @@ const emptyForm: EntregaForm = {
   valorNegociado: '', formaPagamento: 'DINHEIRO',
 };
 
-const statusOptions: StatusEntrega[] = [
-  'SOLICITADA',
-  'CONFIRMADA',
-  'AGUARDANDO_ENTREGADOR',
-  'ENTREGADOR_DESIGNADO',
-  'COLETADA',
-  'EM_ROTA',
-  'CANCELADA',
+const aguardando: StatusEntrega[] = ['SOLICITADA', 'CONFIRMADA', 'AGENDADA', 'AGUARDANDO_ENTREGADOR'];
+const emOperacao: StatusEntrega[] = ['ENTREGADOR_DESIGNADO', 'COLETADA', 'EM_ROTA', 'TENTATIVA_FALHOU', 'EM_DEVOLUCAO'];
+const encerradas: StatusEntrega[] = ['CANCELADA', 'DEVOLVIDA', 'FALHA_OPERACIONAL'];
+const filtros: { label: string; statuses?: StatusEntrega[] }[] = [
+  { label: 'entrega.todas' },
+  { label: 'entrega.filtro.aguardando', statuses: aguardando },
+  { label: 'entrega.filtro.em.operacao', statuses: emOperacao },
+  { label: 'entrega.filtro.entregues', statuses: ['ENTREGUE'] },
+  { label: 'entrega.filtro.encerradas', statuses: encerradas },
 ];
-
-const filtros = ['Todas', 'Em rota', 'Aguardando', 'Entregue'] as const;
-type Filtro = typeof filtros[number];
 
 const getStepTitles = () => ([message("entrega.origem.da.coleta"), message("entrega.destino.da.entrega"), message("entregas.carga"), message("entrega.valor.da.entrega")]);
 const getStepLabels = () => ([message("entrega.origem"), message("entrega.destino"), message("entregas.carga"), message("entrega.valor")]);
@@ -59,32 +59,17 @@ function labelStatus(status: StatusEntrega) {
 
 function toneStatus(status: StatusEntrega) {
   if (status === 'ENTREGUE') return 'statusBadge active';
-  if (status === 'CANCELADA') return 'statusBadge danger';
-  if (status === 'EM_ROTA' || status === 'COLETADA' || status === 'ENTREGADOR_DESIGNADO') return 'statusBadge progress';
-  if (status === 'AGUARDANDO_ENTREGADOR' || status === 'SOLICITADA' || status === 'CONFIRMADA') return 'statusBadge pending';
+  if (encerradas.includes(status)) return 'statusBadge danger';
+  if (emOperacao.includes(status)) return 'statusBadge progress';
+  if (aguardando.includes(status)) return 'statusBadge pending';
   return 'statusBadge';
 }
 
-function pertenceFiltro(status: StatusEntrega, filtro: Filtro) {
-  if (filtro === 'Todas') return true;
-  if (filtro === 'Entregue') return status === 'ENTREGUE';
-  if (filtro === 'Em rota') return status === 'EM_ROTA' || status === 'COLETADA' || status === 'ENTREGADOR_DESIGNADO';
-  return status === 'SOLICITADA' || status === 'CONFIRMADA' || status === 'AGUARDANDO_ENTREGADOR';
-}
-
-function iniciais(nome: string) {
-  const partes = nome.trim().split(/\s+/);
-  return ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase();
-}
-
-function money(value: number) {
-  return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-}
 
 export function EntregasPage() {
   useLocale();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { showToast } = useToast();
   const [entregas, setEntregas] = useState<Entrega[]>([]);
   const clientesConsulta = useApiResource<Cliente[]>('/clientes');
@@ -93,9 +78,9 @@ export function EntregasPage() {
   const [configPreco, setConfigPreco] = useState<ConfiguracaoPreco | null>(null);
   const [tabelaPreco, setTabelaPreco] = useState<TabelaPreco | null>(null);
   const [busca, setBusca] = useState(() => params.get('busca') || '');
-  const [filtro, setFiltro] = useState<Filtro>('Todas');
+  const [filtro, setFiltro] = useState(filtros[0]);
 
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(() => params.get('nova') === '1');
   const [wizardStep, setWizardStep] = useState(1);
   const [form, setForm] = useState<EntregaForm>(emptyForm);
   const [locais, setLocais] = useState<LocalRota[]>([]);
@@ -103,14 +88,18 @@ export function EntregasPage() {
   const [rotaEdit, setRotaEdit] = useState<LocalRota[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [routeError, setRouteError] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Entrega | null>(null);
+  const [paradasEdicao, setParadasEdicao] = useState<Parada[]>([]);
 
   const [statusModalEntrega, setStatusModalEntrega] = useState<Entrega | null>(null);
   const [statusModalValor, setStatusModalValor] = useState<StatusEntrega>('SOLICITADA');
   const [designarModalEntrega, setDesignarModalEntrega] = useState<Entrega | null>(null);
   const [designarModalValor, setDesignarModalValor] = useState('');
+  const [modalErro, setModalErro] = useState('');
   const [historicoEntrega, setHistoricoEntrega] = useState<Entrega | null>(null);
   const valorFinalManual = form.valorFinal === '' ? null : Number(form.valorFinal);
+  const [cancelarModalEntrega, setCancelarModalEntrega] = useState<Entrega | null>(null);
+  const [rastreamentoEntrega, setRastreamentoEntrega] = useState<Entrega | null>(null);
 
   useEffect(() => {
     carregarBase();
@@ -163,13 +152,25 @@ export function EntregasPage() {
   function abrirWizardNovo() {
     setForm(emptyForm);
     setLocais([]);
-    setEditingId(null);
+    setEditing(null);
+    setParadasEdicao([]);
     setWizardStep(1);
     setWizardOpen(true);
   }
 
-  function abrirWizardEdicao(entrega: Entrega) {
-    setEditingId(entrega.id);
+  async function abrirWizardEdicao(entrega: Entrega) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const { data } = await api.get<Parada[]>(`/rotas/entregas/${entrega.id}`);
+      setParadasEdicao(data);
+    } catch (reason) {
+      showToast(apiErrorMessage(reason, message("entrega.nao.foi.possivel.carregar.a.rota")), 'error');
+      return;
+    } finally {
+      setSaving(false);
+    }
+    setEditing(entrega);
     setLocais([]);
     setForm({
       clienteId: entrega.clienteId,
@@ -183,13 +184,13 @@ export function EntregasPage() {
       descricaoMercadoria: entrega.descricaoMercadoria,
       observacoes: entrega.observacoes || '',
       distanciaKm: String(entrega.distanciaKm),
-      valorFinal: String(entrega.valorFinal),
+      valorFinal: entrega.observacaoValorManual ? String(entrega.valorFinal) : '',
       observacaoValorManual: entrega.observacaoValorManual || '',
       tipoVeiculo: entrega.tipoVeiculo === 'CARRO' ? 'CARRO' : 'MOTO',
       tempoEsperaMinutos: String(entrega.tempoEsperaMinutos || 0),
       possuiRetorno: Boolean(entrega.possuiRetorno),
       valorNegociado: entrega.valorNegociado != null ? String(entrega.valorNegociado) : '',
-      formaPagamento: entrega.formaPagamento === 'DINHEIRO' ? 'DINHEIRO' : 'PIX',
+      formaPagamento: entrega.formaPagamento || '',
     });
     setWizardStep(1);
     setWizardOpen(true);
@@ -198,6 +199,11 @@ export function EntregasPage() {
   function fecharWizard() {
     setWizardOpen(false);
     setWizardStep(1);
+    if (params.has('nova')) {
+      const next = new URLSearchParams(params);
+      next.delete('nova');
+      setParams(next, { replace: true });
+    }
   }
 
   function avancarWizard() {
@@ -219,14 +225,16 @@ export function EntregasPage() {
       || locais[0].tipo !== 'COLETA' || locais[locais.length - 1].tipo !== 'ENTREGA')) {
       showToast(message("entrega.preencha.endereco.bairro.e.numero.ou.s.n.comece.por.coleta.e.termine"), 'error'); return;
     }
-    if (locais.length > 2 && !form.valorNegociado) {
-      showToast(message("entrega.informe.o.valor.negociado.para.os.varios.locais"), 'error'); return;
+    if (valorNegociadoPendente) {
+      showToast(message(rotaMultipla ? "entrega.informe.o.valor.negociado.para.os.varios.locais" : "entrega.informe.o.valor.negociado.para.a.regiao.metropolitana"), 'error');
+      return;
     }
     setSaving(true);
     const payload = {
       ...form,
-      paradas: !editingId && locais.length ? locais.map(payloadLocal) : undefined,
+      paradas: !editing && locais.length ? locais.map(payloadLocal) : undefined,
       entregadorId: form.entregadorId || null,
+      formaPagamento: form.formaPagamento === 'PIX' || form.formaPagamento === 'DINHEIRO' ? form.formaPagamento : null,
       destinatarioTelefone: onlyDigits(form.destinatarioTelefone),
       distanciaKm: Number(form.distanciaKm),
       valorFinal: valorFinalManual,
@@ -235,8 +243,8 @@ export function EntregasPage() {
     };
 
     try {
-      if (editingId) {
-        await api.put(`/entregas/${editingId}`, payload, { headers: { 'If-Match': String(entregas.find((item) => item.id === editingId)?.versao ?? 0) } });
+      if (editing) {
+        await api.put(`/entregas/${editing.id}`, payload, { headers: { 'If-Match': String(editing.versao) } });
         showToast(message("entrega.entrega.atualizada"), 'success');
       } else {
         await api.post('/entregas', payload);
@@ -246,27 +254,47 @@ export function EntregasPage() {
       fecharWizard();
       await carregarEntregas();
     } catch (reason) {
-      showToast(apiErrorMessage(reason, message("entrega.revise.os.dados.da.entrega.e.tente.novamente")), 'error');
+      const error = extractApiError(reason, message("entrega.revise.os.dados.da.entrega.e.tente.novamente"));
+      showToast(error.message, 'error');
+      if (error.status === 409) await carregarEntregas();
     } finally { setSaving(false); }
   }
 
   async function alterarStatus(entrega: Entrega, status: StatusEntrega) {
+    if (saving) return;
+    setSaving(true);
+    setModalErro('');
     try {
       await api.patch(`/entregas/${entrega.id}/status`, { status }, { headers: { 'If-Match': String(entrega.versao) } });
+      setStatusModalEntrega(null);
+      setCancelarModalEntrega(null);
       showToast(message("entrega.status.atualizado"), 'success');
       await carregarEntregas();
     } catch (reason) {
-      showToast(apiErrorMessage(reason, message("entrega.nao.foi.possivel.atualizar.o.status")), 'error');
+      const error = extractApiError(reason, message("entrega.nao.foi.possivel.atualizar.o.status"));
+      if (statusModalEntrega) setModalErro(error.message);
+      else showToast(error.message, 'error');
+      if (error.status === 409) await carregarEntregas();
+    } finally {
+      setSaving(false);
     }
   }
 
   async function designar(entrega: Entrega, entregadorId: string) {
+    if (saving) return;
+    setSaving(true);
+    setModalErro('');
     try {
       await api.patch(`/entregas/${entrega.id}/entregador`, { entregadorId }, { headers: { 'If-Match': String(entrega.versao) } });
+      setDesignarModalEntrega(null);
       showToast(message("entrega.entregador.designado"), 'success');
       await carregarEntregas();
     } catch (reason) {
-      showToast(apiErrorMessage(reason, message("entrega.nao.foi.possivel.designar.o.entregador")), 'error');
+      const error = extractApiError(reason, message("entrega.nao.foi.possivel.designar.o.entregador"));
+      setModalErro(error.message);
+      if (error.status === 409) await carregarEntregas();
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -310,25 +338,24 @@ export function EntregasPage() {
   }
 
   function abrirStatusModal(entrega: Entrega) {
+    setModalErro('');
     setStatusModalEntrega(entrega);
     setStatusModalValor(entrega.status);
   }
 
   function abrirDesignarModal(entrega: Entrega) {
+    setModalErro('');
     setDesignarModalEntrega(entrega);
     setDesignarModalValor(entrega.entregadorId || '');
   }
 
-  function cancelarEntrega(entrega: Entrega) {
-    if (window.confirm(message("entrega.cancelar.a.entrega.de.value", { value1: titleCase(entrega.destinatarioNome) }))) {
-      alterarStatus(entrega, 'CANCELADA');
-    }
-  }
-
-  const entregasFiltradas = entregas.filter((entrega) => pertenceFiltro(entrega.status, filtro));
+  const entregasFiltradas = filtro.statuses ? entregas.filter((entrega) => filtro.statuses?.includes(entrega.status)) : entregas;
+  const rotaMultipla = (editing ? paradasEdicao : locais).length > 2;
+  const rotaProtegida = Boolean(editing && (rotaMultipla || paradasEdicao.some((parada) => parada.status !== 'PENDENTE')));
 
   const areaPreco = encontrarAreaPreco(tabelaPreco, form.bairroDestino);
-  const tarifaBase = areaPreco?.valorNegociado || locais.length > 2
+  const exigeValorNegociado = Boolean(areaPreco?.valorNegociado || rotaMultipla);
+  const tarifaBase = exigeValorNegociado
     ? Number(form.valorNegociado) || 0
     : areaPreco
       ? (form.tipoVeiculo === 'CARRO' ? areaPreco.valorCarro : areaPreco.valorMoto)
@@ -338,12 +365,12 @@ export function EntregasPage() {
   const blocosEspera = Math.floor(Math.max(0, Number(form.tempoEsperaMinutos) || 0) / 30);
   const taxaEspera = blocosEspera * (tabelaPreco?.taxaEsperaTrintaMinutos || 0);
   const taxaRetorno = form.possuiRetorno ? (tabelaPreco?.taxaRetorno || 0) : 0;
-  const valorNegociadoPendente = Boolean((areaPreco?.valorNegociado || locais.length > 2) && !form.valorNegociado);
-  const tarifaDisponivel = tabelaPreco && (areaPreco || locais.length > 2 || configPreco);
+  const valorNegociadoPendente = exigeValorNegociado && !form.valorNegociado;
+  const tarifaDisponivel = tabelaPreco && (areaPreco || rotaMultipla || configPreco);
   const previewValor = tarifaDisponivel && !valorNegociadoPendente ? tarifaBase + taxaEspera + taxaRetorno : null;
   const totalExibido = valorFinalManual ?? previewValor;
-  const clienteDaEntrega = editingId && entregas.find(({ id }) => id === editingId);
-  const carregarParaNovaEntrega = !editingId && (clientesConsulta.status !== 'ready' || !clientes.length);
+  const clienteDaEntrega = editing;
+  const carregarParaNovaEntrega = !editing && (clientesConsulta.status !== 'ready' || !clientes.length);
   const bairrosTabela = tabelaPreco?.areas.flatMap((area) => area.bairros) || [];
 
   return (
@@ -361,17 +388,18 @@ export function EntregasPage() {
         <div className="filterPills">
           {filtros.map((item) => (
             <button
-              key={item}
+              key={item.label}
               type="button"
               className={filtro === item ? 'filterPill active' : 'filterPill'}
+              aria-pressed={filtro === item}
               onClick={() => setFiltro(item)}
             >
-              {item === 'Todas' ? message('entrega.todas') : item === 'Em rota' ? message('entrega.em.rota') : item === 'Aguardando' ? message('entrega.filtro.aguardando') : domainLabel('ENTREGUE')}
+              {message(item.label)}
             </button>
           ))}
         </div>
         <span style={{ flex: 1 }} />
-        <button className="primaryButton" onClick={abrirWizardNovo} type="button">
+        <button className="primaryButton" onClick={abrirWizardNovo} disabled={saving} type="button">
           <Plus size={17} /> {message("entrega.nova.entrega")} </button>
       </div>
 
@@ -412,13 +440,14 @@ export function EntregasPage() {
                   <td data-label={message("entrega.valor")} style={{ fontWeight: 700, color: 'var(--ink)' }}>{money(entrega.valorFinal)}</td>
                   <td data-label={message("entrega.acoes")}>
                     <TableActions actions={[
-                      { label: message("entrega.editar.entrega"), icon: <Pencil size={16} />, onClick: () => abrirWizardEdicao(entrega) },
-                      { label: 'Conversar', icon: <MapPinned size={16} />, onClick: () => navigate(`/conversas?entrega=${entrega.id}`) },
+                      { label: message("entrega.editar.entrega"), icon: <Pencil size={16} />, disabled: saving || !entrega.editavel, onClick: () => void abrirWizardEdicao(entrega) },
+                      { label: message("entregador.entregas.conversar"), icon: <MessageCircle size={16} />, onClick: () => navigate(`/conversas?entrega=${entrega.id}`) },
                       { label: message("entrega.rota.e.recebimento"), icon: <MapPinned size={16} />, onClick: () => { setOperacao(entrega); setRotaEdit(null); setRouteError(''); } },
-                      { label: message("entrega.alterar.status"), icon: <Check size={16} />, onClick: () => abrirStatusModal(entrega) },
-                      { label: message("entrega.designar.entregador"), icon: <UserRoundCheck size={16} />, onClick: () => abrirDesignarModal(entrega) },
+                      { label: message("rastreamento.links"), icon: <Link2 size={16} />, onClick: () => setRastreamentoEntrega(entrega) },
+                      { label: message("entrega.alterar.status"), icon: <Check size={16} />, disabled: saving || !entrega.transicoesPermitidas?.length, onClick: () => abrirStatusModal(entrega) },
+                      { label: message("entrega.designar.entregador"), icon: <UserRoundCheck size={16} />, disabled: saving || !entrega.designavel, onClick: () => abrirDesignarModal(entrega) },
                       { label: message("entrega.ver.historico"), icon: <History size={16} />, onClick: () => setHistoricoEntrega(entrega) },
-                      { label: message("entrega.cancelar.entrega"), icon: <Ban size={16} />, onClick: () => cancelarEntrega(entrega), danger: true },
+                      { label: message("entrega.cancelar.entrega"), icon: <Ban size={16} />, disabled: saving || !entrega.transicoesPermitidas?.includes('CANCELADA'), onClick: () => setCancelarModalEntrega(entrega), danger: true },
                     ]} />
                   </td>
                 </tr>
@@ -432,7 +461,7 @@ export function EntregasPage() {
       <Modal
         open={wizardOpen}
         onClose={() => !saving && fecharWizard()}
-        eyebrow={message("entrega.value.etapa.value.4", { value1: editingId ? 'EDITAR ENTREGA' : 'NOVA ENTREGA', value2: wizardStep })}
+        eyebrow={message("entrega.value.etapa.value.4", { value1: message(editing ? "entrega.editar.entrega" : "entrega.nova.entrega"), value2: wizardStep })}
         title={getStepTitles()[wizardStep - 1]}
         maxWidth={568}
         footer={(
@@ -448,7 +477,7 @@ export function EntregasPage() {
               <span style={{ color: '#9a9ea3', fontSize: 12, fontWeight: 600 }}>{message("entregas.etapa")} {wizardStep} {message("entregas.de.4")}</span>
               {wizardStep === 4 ? (
                 <button className="primaryButton" type="button" disabled={saving} onClick={finalizarWizard}>
-                  <Check size={16} /> {editingId ? message("entrega.salvar.entrega") : message("entrega.cadastrar.entrega")}
+                  <Check size={16} /> {message(editing ? "entrega.salvar.entrega" : "entrega.cadastrar.entrega")}
                 </button>
               ) : (
                 <button className="darkButton" type="button" disabled={wizardStep === 1 && carregarParaNovaEntrega} onClick={avancarWizard}>
@@ -474,7 +503,7 @@ export function EntregasPage() {
           <>
             <div className="modalFormGrid">
               <label>
-                {message("entrega.cliente")} <select value={form.clienteId} onChange={(event) => setForm({ ...form, clienteId: event.target.value })} disabled={clientesConsulta.status !== 'ready' || !clientes.length} required>
+                {message("entrega.cliente")} <select value={form.clienteId} onChange={(event) => setForm({ ...form, clienteId: event.target.value })} disabled={carregarParaNovaEntrega} required>
                   <option value="">{message("entregas.selecione")}</option>
                   {clienteDaEntrega && !clientes.some(({ id }) => id === clienteDaEntrega.clienteId) && (
                     <option value={clienteDaEntrega.clienteId}>{clienteDaEntrega.clienteNome}</option>
@@ -482,12 +511,14 @@ export function EntregasPage() {
                   {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{cliente.nome}</option>)}
                 </select>
               </label>
-              <label>
+              {editing ? <label>
+                {message("entrega.entregador")} <input readOnly value={editing.entregadorNome || message("entrega.sem.entregador")} />
+              </label> : <label>
                 {message("entrega.entregador")} <select value={form.entregadorId} onChange={(event) => setForm({ ...form, entregadorId: event.target.value })}>
                   <option value="">{message("entrega.sem.entregador")}</option>
                   {entregadores.map((entregador) => <option key={entregador.id} value={entregador.id}>{entregador.nome}</option>)}
                 </select>
-              </label>
+              </label>}
               <label>
                 {message("entrega.tipo.de.veiculo")} <select value={form.tipoVeiculo} onChange={(event) => setForm({ ...form, tipoVeiculo: event.target.value as 'MOTO' | 'CARRO' })}>
                   <option value="MOTO">{message("entregas.moto")}</option>
@@ -509,10 +540,10 @@ export function EntregasPage() {
             )}
             <div className="modalFormGrid" style={{ marginBottom: 0 }}>
               <label>
-                {message("entrega.endereco.de.origem")} <input placeholder={message("entrega.rua.numero")} value={form.enderecoOrigem} onChange={(event) => setForm({ ...form, enderecoOrigem: event.target.value })} required />
+                {message("entrega.endereco.de.origem")} <input readOnly={rotaProtegida} placeholder={message("entrega.rua.numero")} value={form.enderecoOrigem} onChange={(event) => setForm({ ...form, enderecoOrigem: event.target.value })} required />
               </label>
               <label>
-                {message("entrega.bairro")} <input placeholder={message("entrega.bairro")} value={form.bairroOrigem} onChange={(event) => setForm({ ...form, bairroOrigem: event.target.value })} required />
+                {message("entrega.bairro")} <input readOnly={rotaProtegida} placeholder={message("entrega.bairro")} value={form.bairroOrigem} onChange={(event) => setForm({ ...form, bairroOrigem: event.target.value })} required />
               </label>
             </div>
           </>
@@ -522,10 +553,10 @@ export function EntregasPage() {
           <>
             <div className="modalFormGrid">
               <label>
-                {message("entrega.endereco.de.destino")} <input placeholder={message("entrega.rua.numero")} value={form.enderecoDestino} onChange={(event) => setForm({ ...form, enderecoDestino: event.target.value })} required />
+                {message("entrega.endereco.de.destino")} <input readOnly={rotaProtegida} placeholder={message("entrega.rua.numero")} value={form.enderecoDestino} onChange={(event) => setForm({ ...form, enderecoDestino: event.target.value })} required />
               </label>
               <label>
-                {message("entrega.bairro")} <input list="bairros-entrega" placeholder={message("entrega.digite.e.selecione.o.bairro")} value={form.bairroDestino} onChange={(event) => setForm({ ...form, bairroDestino: event.target.value })} required />
+                {message("entrega.bairro")} <input readOnly={rotaProtegida} list="bairros-entrega" placeholder={message("entrega.digite.e.selecione.o.bairro")} value={form.bairroDestino} onChange={(event) => setForm({ ...form, bairroDestino: event.target.value })} required />
                 <datalist id="bairros-entrega">{bairrosTabela.map((bairro) => <option key={bairro} value={bairro} />)}</datalist>
               </label>
             </div>
@@ -537,10 +568,10 @@ export function EntregasPage() {
             ) : null}
             <div className="modalFormGrid" style={{ marginBottom: 0 }}>
               <label>
-                {message("entrega.destinatario")} <input placeholder={message("entrega.nome.de.quem.recebe")} value={form.destinatarioNome} onChange={(event) => setForm({ ...form, destinatarioNome: event.target.value })} required />
+                {message("entrega.destinatario")} <input readOnly={rotaProtegida} placeholder={message("entrega.nome.de.quem.recebe")} value={form.destinatarioNome} onChange={(event) => setForm({ ...form, destinatarioNome: event.target.value })} required />
               </label>
               <label>
-                {message("entrega.telefone")} <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="(00) 00000-0000" value={form.destinatarioTelefone} onChange={(event) => setForm({ ...form, destinatarioTelefone: formatPhone(event.target.value) })} required />
+                {message("entrega.telefone")} <input readOnly={rotaProtegida} type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="(00) 00000-0000" value={form.destinatarioTelefone} onChange={(event) => setForm({ ...form, destinatarioTelefone: formatPhone(event.target.value) })} required />
               </label>
             </div>
           </>
@@ -548,11 +579,14 @@ export function EntregasPage() {
 
         {wizardStep === 3 ? (
           <>
-            {!editingId ? locais.length ? <EditorRota value={locais} onChange={definirLocais} disabled={saving} /> :
+            {!editing ? locais.length ? <EditorRota value={locais} onChange={definirLocais} disabled={saving} /> :
               <button className="secondaryButton" type="button" onClick={() => definirLocais([
                 { ...novoLocal('COLETA'), logradouro: form.enderecoOrigem, bairro: form.bairroOrigem },
                 { ...novoLocal('ENTREGA'), logradouro: form.enderecoDestino, bairro: form.bairroDestino, contatoNome: form.destinatarioNome, contatoTelefone: form.destinatarioTelefone },
-              ])}>{message("entrega.configurar.rota.e.adicionar.paradas")}</button> : <p>{message("entrega.edite.a.sequencia.pela.acao.rota.e.recebimento")}</p>}
+              ])}>{message("entrega.configurar.rota.e.adicionar.paradas")}</button> : <>
+                {paradasEdicao.length > 0 ? <ol>{paradasEdicao.map((parada) => <li key={parada.id}>{parada.endereco}</li>)}</ol> : null}
+                <p>{message("entrega.edite.a.sequencia.pela.acao.rota.e.recebimento")}</p>
+              </>}
             <label style={{ marginBottom: 14, display: 'grid', gap: 7 }}>
               {message("entregas.mercadoria")} <input placeholder={message("entrega.o.que.sera.transportado")} value={form.descricaoMercadoria} onChange={(event) => setForm({ ...form, descricaoMercadoria: event.target.value })} required />
             </label>
@@ -564,11 +598,19 @@ export function EntregasPage() {
 
         {wizardStep === 4 ? (
           <>
-            <label>{message("entrega.forma.de.pagamento")}<select value={form.formaPagamento} onChange={e => setForm({ ...form, formaPagamento: e.target.value as 'PIX' | 'DINHEIRO' })}><option value="DINHEIRO">{message("entrega.dinheiro")}</option><option value="PIX">{message("entrega.pix.direto.do.entregador")}</option></select></label>
+            <label>{message("entrega.forma.de.pagamento")}
+              <select value={form.formaPagamento} onChange={e => setForm({ ...form, formaPagamento: e.target.value as EntregaForm['formaPagamento'] })}>
+                {editing && editing.formaPagamento !== 'DINHEIRO' && editing.formaPagamento !== 'PIX' ? (
+                  <option value={editing.formaPagamento || ''}>{editing.formaPagamento ? domainLabel(editing.formaPagamento) : message("entregas.selecione")}</option>
+                ) : null}
+                <option value="DINHEIRO">{message("entrega.dinheiro")}</option>
+                <option value="PIX">{message("entrega.pix.direto.do.entregador")}</option>
+              </select>
+            </label>
             <div className="modalFormGrid deliveryPricingFields">
-              {areaPreco?.valorNegociado || locais.length > 2 || editingId ? (
+              {exigeValorNegociado || form.valorNegociado ? (
                 <label>
-                  {message("entrega.valor.negociado")} <input className="highlight" type="number" min="0" step="0.01" placeholder="0,00" value={form.valorNegociado} onChange={(event) => setForm({ ...form, valorNegociado: event.target.value })} required />
+                  {message("entrega.valor.negociado")} <input className="highlight" type="number" min="0" step="0.01" placeholder="0,00" value={form.valorNegociado} onChange={(event) => setForm({ ...form, valorNegociado: event.target.value })} required={exigeValorNegociado} />
                 </label>
               ) : null}
               {!areaPreco ? (
@@ -604,7 +646,7 @@ export function EntregasPage() {
                 </div>
               </div>
             ) : null}
-            {valorNegociadoPendente ? <p className="errorMessage">{message("entrega.informe.o.valor.negociado.para.a.regiao.metropolitana")}</p> : null}
+            {valorNegociadoPendente ? <p className="errorMessage">{message(rotaMultipla ? "entrega.informe.o.valor.negociado.para.os.varios.locais" : "entrega.informe.o.valor.negociado.para.a.regiao.metropolitana")}</p> : null}
             <label style={{ marginTop: 14, display: 'grid', gap: 7 }}>
               {message("entrega.motivo.do.valor.manual")} <input value={form.observacaoValorManual} onChange={(event) => setForm({ ...form, observacaoValorManual: event.target.value })} />
             </label>
@@ -621,7 +663,7 @@ export function EntregasPage() {
             <button className="primaryButton" type="button" disabled={saving} onClick={() => void salvarRota()}>{message("entrega.salvar.sequencia")}</button>
             <button className="secondaryButton" type="button" disabled={saving} onClick={() => setRotaEdit(null)}>{message("entrega.voltar.a.operacao")}</button>
           </> : <>
-            <button className="secondaryButton" type="button" disabled={saving || !['SOLICITADA', 'CONFIRMADA', 'AGENDADA', 'AGUARDANDO_ENTREGADOR', 'ENTREGADOR_DESIGNADO'].includes(operacao.status)} onClick={() => void abrirEditorRota()}>{message("entrega.editar.sequencia.de.locais")}</button>
+            <button className="secondaryButton" type="button" disabled={saving || !operacao.editavel} onClick={() => void abrirEditorRota()}>{message("entrega.editar.sequencia.de.locais")}</button>
             <OperacaoEntrega entregaId={operacao.id} versao={operacao.versao} perfil="PROPRIETARIO" onChange={() => void carregarEntregas()} />
           </>}
         </> : null}
@@ -629,7 +671,7 @@ export function EntregasPage() {
 
       <Modal
         open={statusModalEntrega !== null}
-        onClose={() => setStatusModalEntrega(null)}
+        onClose={() => !saving && setStatusModalEntrega(null)}
         title={message("entrega.alterar.status")}
         maxWidth={420}
         footer={(
@@ -637,27 +679,25 @@ export function EntregasPage() {
             className="primaryButton"
             type="button"
             style={{ width: '100%' }}
-            onClick={async () => {
-              if (statusModalEntrega) {
-                await alterarStatus(statusModalEntrega, statusModalValor);
-                setStatusModalEntrega(null);
-              }
-            }}
+            disabled={saving || statusModalValor === statusModalEntrega?.status}
+            onClick={() => statusModalEntrega && void alterarStatus(statusModalEntrega, statusModalValor)}
           >
-            {message("entrega.salvar.status")} </button>
+            {message(saving ? "comum.processando" : "entrega.salvar.status")} </button>
         )}
       >
         <label style={{ display: 'grid', gap: 7 }}>
           {message("entrega.novo.status.da.entrega.de")} {titleCase(statusModalEntrega?.destinatarioNome)}
-          <select value={statusModalValor} onChange={(event) => setStatusModalValor(event.target.value as StatusEntrega)}>
-            {statusOptions.map((status) => <option key={status} value={status}>{labelStatus(status)}</option>)}
+          <select disabled={saving} value={statusModalValor} onChange={(event) => setStatusModalValor(event.target.value as StatusEntrega)}>
+            {statusModalEntrega ? <option value={statusModalEntrega.status}>{labelStatus(statusModalEntrega.status)}</option> : null}
+            {statusModalEntrega?.transicoesPermitidas?.map((status) => <option key={status} value={status}>{labelStatus(status)}</option>)}
           </select>
         </label>
+        {modalErro ? <p className="errorMessage" role="alert">{modalErro}</p> : null}
       </Modal>
 
       <Modal
         open={designarModalEntrega !== null}
-        onClose={() => setDesignarModalEntrega(null)}
+        onClose={() => !saving && setDesignarModalEntrega(null)}
         title={message("entrega.designar.entregador")}
         maxWidth={420}
         footer={(
@@ -665,24 +705,36 @@ export function EntregasPage() {
             className="primaryButton"
             type="button"
             style={{ width: '100%' }}
-            onClick={async () => {
-              if (designarModalEntrega && designarModalValor) {
-                await designar(designarModalEntrega, designarModalValor);
-                setDesignarModalEntrega(null);
-              }
-            }}
+            disabled={saving || !designarModalValor || (designarModalEntrega?.status === 'ENTREGADOR_DESIGNADO' && designarModalValor === designarModalEntrega.entregadorId)}
+            onClick={() => designarModalEntrega && void designar(designarModalEntrega, designarModalValor)}
           >
-            {message("entregas.designar")} </button>
+            {message(saving ? "comum.processando" : "entregas.designar")} </button>
         )}
       >
         <label style={{ display: 'grid', gap: 7 }}>
           {message("entrega.entregador.para.a.entrega.de")} {titleCase(designarModalEntrega?.destinatarioNome)}
-          <select value={designarModalValor} onChange={(event) => setDesignarModalValor(event.target.value)}>
+          <select disabled={saving} value={designarModalValor} onChange={(event) => setDesignarModalValor(event.target.value)}>
             <option value="">{message("entregas.selecione")}</option>
             {entregadores.map((entregador) => <option key={entregador.id} value={entregador.id}>{entregador.nome}</option>)}
           </select>
         </label>
+        {modalErro ? <p className="errorMessage" role="alert">{modalErro}</p> : null}
       </Modal>
+
+      <ConfirmDialog
+        open={cancelarModalEntrega !== null}
+        title={message("entrega.cancelar.entrega")}
+        description={message("entrega.cancelar.a.entrega.de.value", { value1: titleCase(cancelarModalEntrega?.destinatarioNome) })}
+        confirmLabel={message("entrega.cancelar.entrega")}
+        danger
+        busy={saving}
+        onCancel={() => setCancelarModalEntrega(null)}
+        onConfirm={() => cancelarModalEntrega && void alterarStatus(cancelarModalEntrega, 'CANCELADA')}
+      />
+
+      {rastreamentoEntrega ? (
+        <LinksRastreamentoModal entrega={rastreamentoEntrega} onClose={() => setRastreamentoEntrega(null)} />
+      ) : null}
 
       <Modal
         open={historicoEntrega !== null}

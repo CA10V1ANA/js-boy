@@ -25,6 +25,7 @@ import {
   Plus,
   Package,
   MapPin,
+  Inbox,
 } from "lucide-react";
 import { api } from "../services/api";
 import { useEffect, useRef, useState } from "react";
@@ -39,86 +40,108 @@ import { useAreaOperacional } from "../hooks/useAreaOperacional";
 import { useAuth } from "../contexts/AuthContext";
 import { normalizePerfil } from "../routes/roleHome";
 import { PerfilAcesso } from "../types";
+import { iniciais } from "../utils/display";
+
+const navGroups = [
+  ['operacao', 'navegacao.grupo.operacao'],
+  ['cadastros', 'navegacao.grupo.cadastros'],
+  ['financeiro', 'navegacao.grupo.financeiro'],
+  ['sistema', 'navegacao.grupo.sistema'],
+] as const;
 
 const getItems = (): Array<{
   to: string;
   label: string;
   icon: typeof Home;
   perfis: PerfilAcesso[];
+  group?: typeof navGroups[number][0];
 }> => ([
   {
     to: "/dashboard",
     label: message("navegacao.visao.geral"),
     icon: Home,
     perfis: ["PROPRIETARIO"],
+    group: "operacao",
   },
   {
     to: "/conversas",
     label: message("navegacao.conversas"),
     icon: MessageCircle,
     perfis: ["PROPRIETARIO"],
+    group: "operacao",
   },
   {
     to: "/notificacoes",
     label: message("navegacao.notificacoes"),
     icon: Bell,
     perfis: ["PROPRIETARIO"],
+    group: "operacao",
   },
-  { to: "/entregas", label: message("appLayout.entregas"), icon: Truck, perfis: ["PROPRIETARIO"] },
+  { to: "/entregas", label: message("appLayout.entregas"), icon: Truck, perfis: ["PROPRIETARIO"], group: "operacao" },
   {
     to: "/entregadores",
     label: message("navegacao.entregadores"),
     icon: User,
     perfis: ["PROPRIETARIO"],
+    group: "cadastros",
   },
-  { to: "/clientes", label: message("navegacao.clientes"), icon: Users, perfis: ["PROPRIETARIO"] },
+  { to: "/clientes", label: message("navegacao.clientes"), icon: Users, perfis: ["PROPRIETARIO"], group: "cadastros" },
+  { to: "/contatos", label: message("leads.titulo"), icon: Inbox, perfis: ["PROPRIETARIO"], group: "cadastros" },
   {
     to: "/pagamentos",
     label: message("pagamento.aba.esquerda"),
     icon: CreditCard,
     perfis: ["PROPRIETARIO"],
+    group: "financeiro",
   },
   {
     to: "/relatorios",
     label: message("navegacao.relatorios"),
     icon: BarChart3,
     perfis: ["PROPRIETARIO"],
+    group: "financeiro",
   },
   {
     to: "/auditoria",
     label: message("appLayout.auditoria"),
     icon: FileClock,
     perfis: ["PROPRIETARIO"],
+    group: "sistema",
   },
   {
     to: "/usuarios",
     label: message("navegacao.usuarios"),
     icon: UserCog,
     perfis: ["PROPRIETARIO"],
+    group: "sistema",
   },
   {
     to: "/configuracoes/preco",
     label: message("navegacao.precos"),
     icon: Settings,
     perfis: ["PROPRIETARIO"],
+    group: "financeiro",
   },
   {
     to: "/configuracoes/empresa",
     label: message("navegacao.empresa"),
     icon: Building2,
     perfis: ["PROPRIETARIO"],
+    group: "sistema",
   },
   {
     to: "/financeiro",
     label: message("navegacao.razao.financeira"),
     icon: Landmark,
     perfis: ["PROPRIETARIO"],
+    group: "financeiro",
   },
   {
     to: "/privacidade",
     label: message("appLayout.privacidade"),
     icon: ShieldCheck,
     perfis: ["PROPRIETARIO"],
+    group: "sistema",
   },
   {
     to: "/operacional",
@@ -133,7 +156,7 @@ const getItems = (): Array<{
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
   },
   {
-    to: "/conversas",
+    to: "/operacional/conversas",
     label: message("navegacao.conversas"),
     icon: MessageCircle,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
@@ -145,7 +168,7 @@ const getItems = (): Array<{
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
   },
   {
-    to: "/notificacoes",
+    to: "/operacional/notificacoes",
     label: message("navegacao.notificacoes"),
     icon: Bell,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
@@ -195,10 +218,6 @@ const getItems = (): Array<{
   },
 ]);
 
-function iniciais(nome?: string) {
-  const partes = (nome || "").trim().split(/\s+/);
-  return ((partes[0]?.[0] || "") + (partes[1]?.[0] || "")).toUpperCase();
-}
 function saudacao() {
   const hora = new Date().getHours();
   return hora < 12 ? message("navegacao.bom.dia") : hora < 18 ? message("navegacao.boa.tarde") : message("navegacao.boa.noite");
@@ -215,28 +234,90 @@ export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const operacional = useAreaOperacional();
   const roleShell = operacional || usuario?.perfil === "CLIENTE";
-  const profileMenu = useRef<HTMLDetailsElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const contentArea = useRef<HTMLDivElement>(null);
+  const drawerTrigger = useRef<HTMLButtonElement>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  const profileMenu = useRef<HTMLDivElement>(null);
+  const profileTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (profileMenu.current) profileMenu.current.open = false;
-  }, [location.pathname]);
+    setMenuOpen(false);
+    setProfileOpen(false);
+  }, [location.key]);
+
+  useEffect(() => {
+    const drawer = sidebar.current;
+    const breakpoint = window.matchMedia?.('(max-width: 980px)');
+    function syncDrawer() {
+      if (drawer) drawer.inert = Boolean(breakpoint?.matches && !menuOpen);
+      if (breakpoint && !breakpoint.matches) setMenuOpen(false);
+    }
+    syncDrawer();
+    breakpoint?.addEventListener('change', syncDrawer);
+    return () => breakpoint?.removeEventListener('change', syncDrawer);
+  }, [menuOpen]);
+
+  function closeDrawer() {
+    setMenuOpen(false);
+    if (contentArea.current) contentArea.current.inert = false;
+    drawerTrigger.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const content = contentArea.current;
+    if (content) content.inert = true;
+    drawerClose.current?.focus();
+    function handleDrawerKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDrawer();
+      }
+      if (event.key === 'Tab') {
+        const controls = sidebar.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]');
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    document.addEventListener('keydown', handleDrawerKey);
+    return () => {
+      document.removeEventListener('keydown', handleDrawerKey);
+      if (content) content.inert = false;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !profileMenu.current?.contains(event.target)) setProfileOpen(false);
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setProfileOpen(false);
+      profileTrigger.current?.focus();
+    }
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [profileOpen]);
   const perfilMenu = operacional ? "ENTREGADOR" : usuario?.perfil;
-  const visibleItems = getItems()
-    .filter(
-      (item) =>
-        usuario &&
-        item.perfis.map(normalizePerfil).includes(normalizePerfil(perfilMenu!)),
-    )
-    .map((item) => ({
-      ...item,
-      to:
-        operacional &&
-        usuario?.perfil === "PROPRIETARIO" &&
-        ["/conversas", "/notificacoes"].includes(item.to)
-          ? "/operacional" + item.to
-          : item.to,
-    }));
+  const visibleItems = usuario && perfilMenu
+    ? getItems().filter((item) => item.perfis.map(normalizePerfil).includes(normalizePerfil(perfilMenu)))
+    : [];
   const [counts, setCounts] = useState({ conversas: 0, notificacoes: 0 });
   useEffect(() => {
     let active = true;
@@ -273,20 +354,27 @@ export function AppLayout() {
     ? "/meu-perfil"
     : usuario?.perfil === "CLIENTE"
       ? "/portal/conta"
-      : "/usuarios";
+      : "/conta";
   const noticesPath = operacional
     ? "/operacional/notificacoes"
     : "/notificacoes";
-  const current = visibleItems.find((item) => location.pathname === item.to);
+  const pathname = location.pathname.replace(/\/$/, "").toLowerCase();
+  const routeLabels: Record<string, string> = {
+    "/conta": "conta.seguranca.seguranca.da.conta",
+    "/ajuda": "navegacao.ajuda.e.contato",
+    "/operacional/ajuda": "navegacao.ajuda.e.contato",
+  };
+  const currentLabel = visibleItems.find((item) => pathname === item.to)?.label
+    || (routeLabels[pathname] ? message(routeLabels[pathname]) : "");
   useEffect(() => {
-    document.title = `${current?.label || 'JS Boy'} | JS Boy`;
-  }, [current?.label, locale]);
+    document.title = currentLabel ? `${currentLabel} | JS Boy` : "JS Boy";
+  }, [currentLabel, locale]);
   const title =
     isDashboard || isCourierPortal
       ? message("navegacao.value.value", { value1: saudacao(), value2: (usuario?.nome || "").split(" ")[0] })
       : isClientOverview
         ? message("navegacao.ola.value", { value1: (usuario?.nome || "").split(" ")[0] })
-        : current?.label || "JS BOY";
+        : currentLabel || "JS BOY";
   const subtitle = isDashboard
     ? message("navegacao.visao.geral.da.operacao")
     : isCourierPortal
@@ -302,17 +390,37 @@ export function AppLayout() {
     navigate("/login", { replace: true });
   }
 
+  function renderNavItem(item: (typeof visibleItems)[number]) {
+    return (
+      <NavLink end key={item.to} to={item.to} onClick={() => setMenuOpen(false)}>
+        <item.icon size={roleShell ? 24 : 19} aria-hidden="true" />
+        <span>{item.label}</span>
+        {item.to.endsWith('/conversas') && counts.conversas > 0 ? (
+          <b className="navBadge">{counts.conversas}</b>
+        ) : item.to.endsWith('/notificacoes') && counts.notificacoes > 0 ? (
+          <b className="navBadge">{counts.notificacoes}</b>
+        ) : null}
+      </NavLink>
+    );
+  }
+
   return (
     <div className={roleShell ? "appShell roleShell" : "appShell"}>
-      {menuOpen ? (
-        <button
-          className="sidebarBackdrop"
-          type="button"
-          aria-label={message("navegacao.fechar.menu")}
-          onClick={() => setMenuOpen(false)}
-        />
-      ) : null}
-      <aside className={menuOpen ? "sidebar open" : "sidebar"}>
+      <button
+        className={menuOpen ? "sidebarBackdrop open" : "sidebarBackdrop"}
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={closeDrawer}
+      />
+      <aside
+        id="app-sidebar"
+        ref={sidebar}
+        className={menuOpen ? "sidebar open" : "sidebar"}
+        role={menuOpen ? "dialog" : undefined}
+        aria-modal={menuOpen ? true : undefined}
+        aria-label={menuOpen ? message("navegacao.menu.principal") : undefined}
+      >
         <div className="brand">
           <span className="brandMark">
             <img
@@ -326,35 +434,27 @@ export function AppLayout() {
             <small>{message("navegacao.despacho")}</small>
           </span>
           <button
+            ref={drawerClose}
             className="sidebarClose"
             type="button"
             aria-label={message("navegacao.fechar.menu")}
-            onClick={() => setMenuOpen(false)}
+            onClick={closeDrawer}
           >
             <X size={20} />
           </button>
         </div>
         <nav className="sideNav" aria-label={message("navegacao.menu.principal")}>
-          {visibleItems.map((item) => (
-            <NavLink
-              end
-              key={item.to}
-              to={item.to}
-              onClick={() => setMenuOpen(false)}
-            >
-              <item.icon size={roleShell ? 24 : 19} aria-hidden="true" />
-              <span>{item.label}</span>
-              {item.to.endsWith('/conversas') && counts.conversas > 0 ? (
-                <b className="navBadge">{counts.conversas}</b>
-              ) : item.to.endsWith('/notificacoes') && counts.notificacoes > 0 ? (
-                <b className="navBadge">{counts.notificacoes}</b>
-              ) : null}
-            </NavLink>
-          ))}
+          {perfilMenu === "PROPRIETARIO" ? navGroups.map(([group, label]) => (
+            <div key={group} className="sideNavGroup" role="group" aria-labelledby={`nav-${group}`}>
+              <div id={`nav-${group}`} className="sideGroupLabel">{message(label)}</div>
+              {visibleItems.filter(item => item.group === group).map(renderNavItem)}
+            </div>
+          )) : visibleItems.map(renderNavItem)}
         </nav>
         <NavLink
           className="sideHelp"
           to={operacional ? "/operacional/ajuda" : "/ajuda"}
+          onClick={() => setMenuOpen(false)}
         >
           <HelpCircle size={19} /> {message("navegacao.ajuda.e.contato")} </NavLink>
         {usuario?.perfil === "PROPRIETARIO" &&
@@ -362,6 +462,7 @@ export function AppLayout() {
           <NavLink
             className="sideHelp"
             to={operacional ? "/dashboard" : "/operacional"}
+            onClick={() => setMenuOpen(false)}
           >
             {operacional ? message("navegacao.voltar.ao.modo.proprietario") : message("navegacao.modo.entregador")}
           </NavLink>
@@ -390,7 +491,14 @@ export function AppLayout() {
           </>
         ) : (
           <div className="sideUser">
-            <span className="sideUserAvatar">{iniciais(usuario?.nome)}</span>
+            <Link
+              className="sideUserAvatar"
+              to={accountPath}
+              aria-label={message("navegacao.minha.conta")}
+              onClick={() => setMenuOpen(false)}
+            >
+              {iniciais(usuario?.nome)}
+            </Link>
             <div style={{ minWidth: 0, flex: 1 }}>
               <strong>{usuario?.nome}</strong>
               <span>{profileLabel(perfilMenu)}</span>
@@ -407,13 +515,16 @@ export function AppLayout() {
           </div>
         )}
       </aside>
-      <div className="contentArea">
+      <div className="contentArea" ref={contentArea}>
         <header className="appHeader">
           <button
+            ref={drawerTrigger}
             className="iconButton"
             aria-label={message("navegacao.abrir.menu")}
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
             type="button"
-            onClick={() => setMenuOpen(true)}
+            onClick={() => { setProfileOpen(false); setMenuOpen(true); }}
           >
             <Menu size={22} />
           </button>
@@ -424,7 +535,7 @@ export function AppLayout() {
               </span>
             ) : null}
             <div style={{ minWidth: 0 }}>
-              {roleShell ? <h1>{title}</h1> : <strong>{title}</strong>}
+              <h1>{title}</h1>
               <span>{subtitle}</span>
             </div>
           </div>
@@ -456,28 +567,38 @@ export function AppLayout() {
                       <b>{counts.notificacoes}</b>
                     ) : null}
                   </Link>
-                  <details className="roleProfileMenu" ref={profileMenu}>
-                    <summary aria-label={message("navegacao.menu.da.conta")}>
+                  <div className={profileOpen ? "roleProfileMenu open" : "roleProfileMenu"} ref={profileMenu}>
+                    <button
+                      ref={profileTrigger}
+                      className="roleProfileTrigger"
+                      type="button"
+                      aria-label={message("navegacao.menu.da.conta")}
+                      aria-expanded={profileOpen}
+                      aria-controls="role-profile-panel"
+                      onClick={() => setProfileOpen(open => !open)}
+                    >
                       <span className="roleHeaderAvatar">
                         {iniciais(usuario?.nome)}
                       </span>
                       <ChevronDown size={18} />
-                    </summary>
-                    <div>
-                      <Link to={accountPath}>
+                    </button>
+                    <div className="roleProfilePanel" id="role-profile-panel" aria-hidden={!profileOpen}>
+                      <Link to={accountPath} tabIndex={profileOpen ? undefined : -1}>
                         {operacional ? message("navegacao.meu.perfil") : message("navegacao.minha.conta")}
                       </Link>
-                      <button type="button" onClick={handleLogout}>
+                      <button type="button" tabIndex={profileOpen ? undefined : -1} onClick={handleLogout}>
                         <LogOut size={17} />
                         {message("navegacao.sair")} </button>
                     </div>
-                  </details>
+                  </div>
                 </>
               ) : null}
             </div>
           ) : (
             <div className="headerAvatarPill">
-              <span className="headerAvatar">{iniciais(usuario?.nome)}</span>
+              <Link className="headerAvatar" to={accountPath} aria-label={message("navegacao.minha.conta")}>
+                {iniciais(usuario?.nome)}
+              </Link>
               <button
                 aria-label={message("navegacao.sair")}
                 className="headerLogoutButton"

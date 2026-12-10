@@ -14,6 +14,7 @@ export function UsuariosPage() {
   const [items, setItems] = useState<UsuarioSistema[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalError, setModalError] = useState('');
   const [success, setSuccess] = useState('');
   const [pending, setPending] = useState<UsuarioSistema | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,17 +29,17 @@ export function UsuariosPage() {
 
   async function toggle() {
     if (!pending || busy) return;
-    setBusy(true); setError('');
+    setBusy(true); setModalError(''); setSuccess('');
     try {
       await api.patch(`/usuarios/${pending.id}/status`, { ativo: !pending.ativo });
       setSuccess(pending.ativo ? message("usuarios.usuario.desativado") : message("usuarios.usuario.ativado")); setPending(null); await load();
-    } catch (reason) { setError(apiErrorMessage(reason, message("usuarios.nao.foi.possivel.alterar.o.usuario"))); }
+    } catch (reason) { setModalError(apiErrorMessage(reason, message("usuarios.nao.foi.possivel.alterar.o.usuario"))); }
     finally { setBusy(false); }
   }
 
   return (
     <main className="page">
-      <div className="pageHeader"><div><h1>{message("usuarios.usuarios")}</h1><p>{message("usuarios.acessos.vinculados.aos.perfis.reais.da.operacao")}</p></div></div>
+      <div className="pageHeader"><div><h2>{message("usuarios.usuarios")}</h2><p>{message("usuarios.acessos.vinculados.aos.perfis.reais.da.operacao")}</p></div></div>
       <section className="infoBanner"><span className="infoBannerIcon"><KeyRound size={20} /></span><div><strong>{message("usuarios.senhas.permanecem.protegidas")}</strong><p>{message("usuarios.por.seguranca.o.sistema.exibe.apenas.uma.representacao.mascarada.nen")}</p></div></section>
       {success ? <FeedbackMessage tone="success">{success}</FeedbackMessage> : null}
       {loading ? <LoadingState label={message("usuarios.carregando.usuarios")} /> : null}
@@ -56,7 +57,7 @@ export function UsuariosPage() {
           </tr>)}
         </tbody></table></div></section>
       ) : null}
-      <ConfirmDialog open={pending !== null} title={message("usuarios.value.usuario", { value1: message(pending?.ativo ? 'comum.deactivate' : 'comum.activate') })} description={message("usuarios.a.mudanca.afeta.o.proximo.acesso.desta.conta")} confirmLabel={message(pending?.ativo ? 'comum.deactivate' : 'comum.activate')} danger={pending?.ativo} busy={busy} onCancel={() => setPending(null)} onConfirm={() => void toggle()} />
+      <ConfirmDialog open={pending !== null} title={message("usuarios.value.usuario", { value1: message(pending?.ativo ? 'comum.deactivate' : 'comum.activate') })} description={message("usuarios.a.mudanca.afeta.o.proximo.acesso.desta.conta")} confirmLabel={message(pending?.ativo ? 'comum.deactivate' : 'comum.activate')} danger={pending?.ativo} busy={busy} error={modalError} onCancel={() => { setPending(null); setModalError(''); }} onConfirm={() => void toggle()} />
     </main>
   );
 }

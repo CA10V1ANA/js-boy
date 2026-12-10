@@ -97,7 +97,7 @@ button, a, input, select, textarea { min-height: 44px; }
 
 @media (max-width: 360px) {
   .siteHero h1 { font-size: 36px; }
-  .sidebar.open { width: min(92vw, 280px); }
+  .sidebar { width: min(92vw, 280px); }
   .headerAvatarPill { display: none; }
   table.responsiveTable td { grid-template-columns: 1fr; }
 }

@@ -1,5 +1,5 @@
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as portalMoney, message, useLocale } from '../i18n';
 import {
   CheckCircle2,
   ChevronRight,
@@ -15,10 +15,7 @@ import { Link } from "react-router-dom";
 import { useApiResource } from "../hooks/useApiResource";
 import { apiErrorMessage } from "../services/apiError";
 
-export const portalMoney = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { style: "currency", currency: "BRL" }).format(
-    value,
-  );
+export { portalMoney };
 export const portalDate = (value: string) =>
   new Date(value).toLocaleString(getLocale(), {
     timeZone: "America/Fortaleza",
@@ -160,7 +157,7 @@ export function AcompanhamentoResumo({
   const coleta = [...entrega.historico]
     .reverse()
     .find((h) => h.novoStatus === "COLETADA");
-  const coletada =
+  const coletada = entrega.status === 'COLETADA' ||
     !!coleta ||
     !!paradas?.some((p) => p.tipo === "COLETA" && p.status === "CONCLUIDA");
   const emRota = ["EM_ROTA", "EM_DEVOLUCAO", "TENTATIVA_FALHOU"].includes(
@@ -200,7 +197,7 @@ export function AcompanhamentoResumo({
                 </p>
               </div>
             </li>
-            <li className={emRota ? "current" : "pending"}>
+            <li className={emRota || entrega.status === 'COLETADA' ? "current" : "pending"}>
               <span />
               <div>
                 <strong>
@@ -208,7 +205,7 @@ export function AcompanhamentoResumo({
                 </strong>
                 <p>
                   {emRota
-                    ? entrega.status === "TENTATIVA_FALHOU"
+                    ? entrega.status !== "EM_ROTA"
                       ? message("portal.resumo.consulte.o.historico.para.acompanhar.a.retomada")
                       : message("portal.resumo.sua.entrega.esta.em.transito")
                     : message("portal.resumo.aguardando.inicio.da.rota")}

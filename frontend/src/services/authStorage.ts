@@ -9,6 +9,17 @@ export type UsuarioAutenticado = {
 const perfis: PerfilAcesso[] = ['PROPRIETARIO', 'ENTREGADOR', 'CLIENTE', 'FUNCIONARIO'];
 
 let accessTokenMemory: string | null = null;
+let sessionRevision = 0;
+const sessionSubscribers = new Set<() => void>();
+
+export function subscribeAuthSession(subscriber: () => void) {
+  sessionSubscribers.add(subscriber);
+  return () => { sessionSubscribers.delete(subscriber); };
+}
+
+function notifyAuthSession() {
+  sessionSubscribers.forEach(subscriber => subscriber());
+}
 
 function isStoredUser(value: unknown): value is UsuarioAutenticado {
   if (!value || typeof value !== 'object') return false;
@@ -19,6 +30,7 @@ function isStoredUser(value: unknown): value is UsuarioAutenticado {
 }
 
 export const getStoredToken = () => accessTokenMemory;
+export const getAuthSessionRevision = () => sessionRevision;
 
 export function getStoredUser(): UsuarioAutenticado | null {
   const raw = localStorage.getItem(USER_KEY);
@@ -31,19 +43,24 @@ export function getStoredUser(): UsuarioAutenticado | null {
 }
 
 export function storeAuth(token: string, usuario: UsuarioAutenticado) {
+  sessionRevision += 1;
   accessTokenMemory = token;
-  localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+  storeUser(usuario);
 }
 
 export function updateStoredTokens(token: string) {
   accessTokenMemory = token;
+  notifyAuthSession();
 }
 
 export function storeUser(usuario: UsuarioAutenticado) {
   localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+  notifyAuthSession();
 }
 
 export function clearStoredAuth() {
+  sessionRevision += 1;
   accessTokenMemory = null;
   localStorage.removeItem(USER_KEY);
+  notifyAuthSession();
 }

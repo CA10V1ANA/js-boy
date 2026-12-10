@@ -21,6 +21,15 @@ public class RastreamentoService {
     private final AuditoriaService auditoriaService;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Transactional(readOnly = true)
+    public List<LinkRastreamentoResumoResponse> listar(UUID entregaId) {
+        acessoService.buscar(entregaId);
+        return repository.findByEntregaIdOrderByCriadoEmDesc(entregaId).stream()
+            .map(link -> new LinkRastreamentoResumoResponse(link.getId(), link.getCodigoPublico(),
+                link.getExpiraEm(), link.getRevogadoEm(), link.getAcessos()))
+            .toList();
+    }
+
     @Transactional
     public LinkRastreamentoResponse criar(UUID entregaId, OffsetDateTime expiraEm) {
         var entrega = acessoService.buscar(entregaId);
@@ -45,9 +54,9 @@ public class RastreamentoService {
     @Transactional
     public void revogar(UUID entregaId, UUID linkId) {
         acessoService.buscar(entregaId);
-        var link = repository.findById(linkId)
-            .filter(item -> item.getEntrega().getId().equals(entregaId))
+        var link = repository.findByIdAndEntregaId(linkId, entregaId)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Link não encontrado"));
+        if (link.getRevogadoEm() != null) return;
         link.setRevogadoEm(OffsetDateTime.now());
         auditoriaService.registrar("RASTREAMENTO_REVOGADO", "ENTREGA", entregaId, null,
             Map.of("linkId", linkId), null);

@@ -15,6 +15,7 @@ const serverKeys: Readonly<Record<string, string>> = {
   'Conclua as paradas pendentes': 'servidor.finalizacao.paradas',
   'Os dados foram alterados por outra pessoa. Recarregue e tente novamente': 'servidor.conflito',
   'E-mail ou senha inválidos': 'servidor.credenciais',
+  'Senha atual inválida': 'conta.seguranca.senha.atual.invalida',
   'Você não tem permissão para acessar este recurso': 'servidor.permissao',
   'Ocorreu um erro inesperado. Tente novamente mais tarde.': 'servidor.erro.inesperado',
 };

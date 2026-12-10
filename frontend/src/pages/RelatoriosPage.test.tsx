@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../preferences';
 import { RelatoriosPage } from './RelatoriosPage';
@@ -67,5 +67,23 @@ describe('Exportação dos relatórios', () => {
     await waitFor(() => expect(pdf.toast).toHaveBeenCalledWith(expect.any(String), 'error'));
     expect(pdf.save).not.toHaveBeenCalled();
     expect(button).toBeEnabled();
+  });
+
+  it('exibe meses com estorno líquido do lado negativo do gráfico', async () => {
+    get.mockResolvedValueOnce({ data: {
+      valorRecebido: 30, valorPendente: 10, pagamentosRegistrados: 2,
+      entregas: { total: 4, entregues: 2, canceladas: 1 },
+      meses: [{ mes: '2026-09', valor: 40 }, { mes: '2026-10', valor: -10 }],
+      formas: [{ forma: 'PIX', quantidade: 1 }, { forma: 'DINHEIRO', quantidade: 1 }],
+      clientes: [{ id: 'cliente-1', nome: 'Maria', quantidade: 2 }],
+    } });
+    render(<RelatoriosPage />);
+
+    const chart = await screen.findByRole('region', { name: 'Recebimento líquido por mês' });
+    expect(get).toHaveBeenCalledExactlyOnceWith('/pagamentos/relatorio/resumo');
+    expect(within(chart).getByText(/-R\$\s*10,00/)).toBeInTheDocument();
+    expect(chart.querySelector('.revenueBarTrack .negative')).toHaveStyle({ width: '12.5%' });
+    expect(screen.getAllByText('50%')).toHaveLength(3);
+    expect(screen.getByText('Maria')).toBeInTheDocument();
   });
 });

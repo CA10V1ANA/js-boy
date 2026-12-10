@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, Check, KeyRound, MessageCircle, Pencil, Plus, Search, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ConfirmDialog, EmptyState, ErrorState, LoadingState } from '../components/AsyncState';
+import { ConfirmDialog, EmptyState, ErrorState, FeedbackMessage, LoadingState } from '../components/AsyncState';
 import { Modal } from '../components/Modal';
 import { TableActions } from '../components/TableActions';
 import { useToast } from '../contexts/ToastContext';
@@ -28,6 +28,7 @@ export function ClientesPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalError, setModalError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [modalStep, setModalStep] = useState(1);
   const [editing, setEditing] = useState<Cliente | null>(null);
@@ -53,10 +54,12 @@ export function ClientesPage() {
   useEffect(() => { void load(); }, [load]);
 
   function openNew() {
+    setModalError('');
     setEditing(null); reset(emptyForm); setModalStep(1); setModalOpen(true);
   }
 
   function openEdit(client: Cliente) {
+    setModalError('');
     setEditing(client);
     reset({
       nome: client.nome, telefone: formatPhone(client.telefone), whatsapp: formatPhone(client.whatsapp || ''), email: formatEmailInput(client.email || ''),
@@ -76,7 +79,7 @@ export function ClientesPage() {
 
   async function save(data: ClienteFormData) {
     if (busy) return;
-    setBusy(true); setError('');
+    setBusy(true); setModalError('');
     const payload = {
       ...data,
       nome: data.nome.trim(), telefone: onlyDigits(data.telefone), whatsapp: onlyDigits(data.whatsapp),
@@ -94,30 +97,30 @@ export function ClientesPage() {
         showToast(message("clientes.cliente.cadastrado.com.sucesso"), 'success');
       }
       setModalOpen(false); reset(emptyForm); await load();
-    } catch (reason) { setError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.salvar.o.cliente"))); }
+    } catch (reason) { setModalError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.salvar.o.cliente"))); }
     finally { setBusy(false); }
   }
 
   async function toggleStatus() {
     if (!statusPending || busy) return;
-    setBusy(true); setError('');
+    setBusy(true); setModalError('');
     try {
       await api.patch(`/clientes/${statusPending.id}/status`, { ativo: !statusPending.ativo }, {
         headers: { 'If-Match': String(statusPending.versao) },
       });
       showToast(statusPending.ativo ? message("clientes.cliente.desativado") : message("clientes.cliente.ativado"), 'success');
       setStatusPending(null); await load();
-    } catch (reason) { setError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.alterar.o.cliente"))); }
+    } catch (reason) { setModalError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.alterar.o.cliente"))); }
     finally { setBusy(false); }
   }
 
   async function createAccess() {
     if (!access || busy) return;
-    setBusy(true); setError('');
+    setBusy(true); setModalError('');
     try {
       await api.post(`/clientes/${access.client.id}/acesso`, { email: formatEmailInput(access.email), senha: access.password });
       showToast(message("clientes.acesso.do.cliente.criado"), 'success'); setAccess(null); await load();
-    } catch (reason) { setError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.criar.o.acesso"))); }
+    } catch (reason) { setModalError(apiErrorMessage(reason, message("clientes.nao.foi.possivel.criar.o.acesso"))); }
     finally { setBusy(false); }
   }
 
@@ -168,7 +171,7 @@ export function ClientesPage() {
 
       <Modal
         open={modalOpen}
-        onClose={() => !busy && setModalOpen(false)}
+        onClose={() => { if (!busy) { setModalOpen(false); setModalError(''); } }}
         eyebrow={message("clientes.value.etapa.value.3", { value1: editing ? 'EDITAR CLIENTE' : 'NOVO CLIENTE', value2: modalStep })}
         title={getStepLabels()[modalStep - 1]}
         maxWidth={720}
@@ -182,6 +185,7 @@ export function ClientesPage() {
           </div>
         </>}
       >
+        {modalError && <FeedbackMessage tone="error">{modalError}</FeedbackMessage>}
         <div className="wizardStepper">{[1, 2, 3].map((step) => <span key={step} className={modalStep >= step ? 'wizardStepBar done' : 'wizardStepBar'} />)}</div>
         <div className="wizardStepLabels">{getStepLabels().map((label, index) => <span key={label} className={modalStep >= index + 1 ? 'done' : undefined}>{label}</span>)}</div>
         <form id="client-form" onSubmit={handleSubmit(save)} className="clientWizardForm">
@@ -209,8 +213,9 @@ export function ClientesPage() {
         </form>
       </Modal>
 
-      <ConfirmDialog open={statusPending !== null} title={message("clientes.value.cliente", { value1: message(statusPending?.ativo ? 'comum.deactivate' : 'comum.activate') })} description={message("clientes.a.mudanca.afeta.novas.operacoes.e.o.acesso.vinculado")} confirmLabel={message(statusPending?.ativo ? 'comum.deactivate' : 'comum.activate')} danger={statusPending?.ativo} busy={busy} onCancel={() => setStatusPending(null)} onConfirm={() => void toggleStatus()} />
-      <Modal open={access !== null} onClose={() => !busy && setAccess(null)} title={message("clientes.criar.acesso.do.cliente")} eyebrow={message("clientes.acesso.do.cliente")} maxWidth={480}>
+      <ConfirmDialog open={statusPending !== null} title={message("clientes.value.cliente", { value1: message(statusPending?.ativo ? 'comum.deactivate' : 'comum.activate') })} description={message("clientes.a.mudanca.afeta.novas.operacoes.e.o.acesso.vinculado")} confirmLabel={message(statusPending?.ativo ? 'comum.deactivate' : 'comum.activate')} danger={statusPending?.ativo} busy={busy} error={modalError} onCancel={() => { setStatusPending(null); setModalError(''); }} onConfirm={() => void toggleStatus()} />
+      <Modal open={access !== null} onClose={() => { if (!busy) { setAccess(null); setModalError(''); } }} title={message("clientes.criar.acesso.do.cliente")} eyebrow={message("clientes.acesso.do.cliente")} maxWidth={480}>
+        {modalError && <FeedbackMessage tone="error">{modalError}</FeedbackMessage>}
         {access ? <form className="settingsForm compactForm" onSubmit={(event) => { event.preventDefault(); void createAccess(); }}><label>{message("clientes.e.mail")}<input type="email" inputMode="email" autoComplete="email" placeholder={message("comum.email.exemplo")} value={access.email} onChange={(event) => setAccess({ ...access, email: formatEmailInput(event.target.value) })} required /></label><label>{message("clientes.senha.temporaria")}<input type="password" minLength={12} autoComplete="new-password" placeholder={message("clientes.minimo.de.12.caracteres")} value={access.password} onChange={(event) => setAccess({ ...access, password: event.target.value })} required /></label><p className="formHelp">{message("clientes.por.seguranca.a.senha.nao.podera.ser.consultada.depois")}</p><button className="primaryButton" type="submit" disabled={busy}><KeyRound size={16} /> {busy ? message("comum.criando") : message("clientes.criar.acesso")}</button></form> : null}
       </Modal>
     </main>

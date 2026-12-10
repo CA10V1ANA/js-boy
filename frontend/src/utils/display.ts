@@ -7,3 +7,8 @@ export function sentenceCase(value?: string | null) {
 export function titleCase(value?: string | null) {
   return (value || '').trim().toLocaleLowerCase('pt-BR').replace(/(^|\s)\p{L}/gu, (letter) => letter.toLocaleUpperCase('pt-BR'));
 }
+
+export function iniciais(nome?: string | null) {
+  const partes = (nome ?? '').trim().split(/\s+/, 2);
+  return partes.map(parte => parte.charAt(0).toUpperCase()).join('');
+}

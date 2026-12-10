@@ -5,7 +5,6 @@ import com.ravtec.delivery.security.IdentidadeAtual;
 import com.ravtec.delivery.service.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import java.time.OffsetDateTime;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +20,7 @@ public class ContaController {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final CadastroClienteService cadastro;
-    private final RefreshTokenRepository refresh;
+    private final RefreshTokenService refresh;
     private final AuditoriaService auditoria;
 
     public record Senha(
@@ -34,15 +33,14 @@ public class ContaController {
     @PostMapping("/senha")
     @Transactional
     public void senha(@Valid @RequestBody Senha request) {
-        var u = usuarios.buscarParaAtualizacao(identidade.principal().getId()).orElseThrow();
-        if (
-            !u.isSenhaLocal() || !encoder.matches(request.senhaAtual(), u.getSenhaHash())
-        ) throw new org.springframework.security.authentication.BadCredentialsException(
-            "Senha atual inválida"
-        );
+        var principal = identidade.principal();
+        var u = usuarios.buscarParaAtualizacao(principal.getId()).orElseThrow();
+        if (!u.isSenhaLocal() || !encoder.matches(request.senhaAtual(), u.getSenhaHash())) {
+            throw new IllegalArgumentException("Senha atual inválida");
+        }
         cadastro.validarSenha(request.novaSenha());
         u.setSenhaHash(encoder.encode(request.novaSenha()));
-        refresh.revogarAtivosDoUsuario(u.getId(), OffsetDateTime.now());
+        refresh.revogarOutrasSessoes(u.getId(), principal.getFamiliaSessao());
         auditoria.registrar("SENHA_ALTERADA", "USUARIO", u.getId(), null, null, null);
     }
 

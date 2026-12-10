@@ -1,18 +1,15 @@
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { CalendarDays, Search, WalletCards } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FeedbackMessage } from '../components/AsyncState';
+import { FeedbackMessage, LoadingState } from '../components/AsyncState';
 import { api } from '../services/api';
 import { apiErrorMessage } from '../services/apiError';
 import type { ExtratoMensalEntregador } from '../types/p3';
 import { businessDate } from '../utils/businessDate';
 
-const money = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-
 const dateTime = (value: string) =>
-  new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
+  new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Fortaleza' }).format(new Date(value));
 
 export function MeuFaturamentoPage() {
   useLocale();
@@ -21,8 +18,11 @@ export function MeuFaturamentoPage() {
   const [fim, setFim] = useState(today);
   const [extrato, setExtrato] = useState<ExtratoMensalEntregador | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [loading, setLoading] = useState(true);
 
   async function load() {
+    setLoading(true);
+    setExtrato(null);
     setFeedback('');
     try {
       const response = await api.get<ExtratoMensalEntregador>('/operacao-entregador/financeiro/extrato', {
@@ -31,6 +31,8 @@ export function MeuFaturamentoPage() {
       setExtrato(response.data);
     } catch (reason) {
       setFeedback(apiErrorMessage(reason, message("entregador.faturamento.nao.foi.possivel.carregar.seu.extrato")));
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -39,7 +41,7 @@ export function MeuFaturamentoPage() {
   return (
     <main className="page">
       <div className="pageHeader">
-        <div><h1>{message("entregador.faturamento.meu.faturamento")}</h1><p>{message("entregador.faturamento.valores.movimentados.nas.suas.entregas.concluidas.nao.representam.co")}</p></div>
+        <div><h2>{message("entregador.faturamento.meu.faturamento")}</h2><p>{message("entregador.faturamento.valores.movimentados.nas.suas.entregas.concluidas.nao.representam.co")}</p></div>
       </div>
       {feedback ? <FeedbackMessage tone="error">{feedback}</FeedbackMessage> : null}
       <section className="panelCard financePanel">
@@ -48,13 +50,14 @@ export function MeuFaturamentoPage() {
             <div><h2>{message("entregador.faturamento.periodo")}</h2><p>{message("entregador.faturamento.consulte.somente.as.entregas.vinculadas.ao.seu.usuario")}</p></div>
           </div>
         </div>
-        <div className="financeForm">
-          <label>{message("entregador.faturamento.inicio")}<input type="date" value={inicio} onChange={(event) => setInicio(event.target.value)} /></label>
-          <label>{message("entregador.faturamento.fim")}<input type="date" value={fim} onChange={(event) => setFim(event.target.value)} /></label>
-          <button className="secondaryButton" type="button" onClick={() => void load()}>
+        <form className="financeForm" onSubmit={event => { event.preventDefault(); if (!loading) void load(); }}>
+          <label>{message("entregador.faturamento.inicio")}<input type="date" required max={fim || undefined} disabled={loading} value={inicio} onChange={(event) => setInicio(event.target.value)} /></label>
+          <label>{message("entregador.faturamento.fim")}<input type="date" required min={inicio || undefined} disabled={loading} value={fim} onChange={(event) => setFim(event.target.value)} /></label>
+          <button className="secondaryButton" type="submit" disabled={loading}>
             <Search size={17} /> {message("entregador.faturamento.consultar")} </button>
-        </div>
+        </form>
       </section>
+      {loading ? <LoadingState /> : null}
       {extrato ? <>
         <section className="financeSummary">
           <article><span>{message("entregador.faturamento.entregas.concluidas")}</span><strong>{extrato.entregasConcluidas}</strong></article>

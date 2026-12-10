@@ -10,6 +10,8 @@ import { apiErrorMessage } from '../services/apiError';
 import { Auditoria } from '../types';
 import { sentenceCase, titleCase } from '../utils/display';
 
+const outrasEntidades = ['CONFIGURACAO_EMPRESA', 'PARADA', 'CONVERSA', 'LANCAMENTO_RAZAO', 'FECHAMENTO'];
+
 export function AuditoriaPage() {
   useLocale();
   const [items, setItems] = useState<Auditoria[]>([]);
@@ -37,10 +39,10 @@ export function AuditoriaPage() {
 
   return (
     <main className="page">
-      <div className="pageHeader"><div><h1>{message("auditoria.auditoria")}</h1><p>{message("auditoria.historico.seguro.das.acoes.realizadas.no.sistema.sem.expor.senhas.ou")}</p></div></div>
+      <div className="pageHeader"><div><h2>{message("auditoria.auditoria")}</h2><p>{message("auditoria.historico.seguro.das.acoes.realizadas.no.sistema.sem.expor.senhas.ou")}</p></div></div>
       <section className="infoBanner"><span className="infoBannerIcon"><ShieldCheck size={20} /></span><div><strong>{message("auditoria.para.que.serve")}</strong><p>{message("auditoria.esta.area.ajuda.a.identificar.quem.realizou.uma.alteracao.e.quando.e")}</p></div></section>
       <div className="filterBar compactFilterBar">
-        <label className="filterSelect"><Filter size={17} /><span>{message("auditoria.filtrar.por")}</span><select value={entidade} onChange={(event) => { setEntidade(event.target.value); setPage(1); }}><option value="">{message("auditoria.todas.as.areas")}</option><option value="ENTREGA">{message("auditoria.entregas")}</option><option value="CLIENTE">{message("auditoria.clientes")}</option><option value="ENTREGADOR">{message("auditoria.entregadores")}</option><option value="PAGAMENTO">{message("auditoria.pagamentos")}</option><option value="USUARIO">{message("auditoria.usuarios")}</option><option value="CONFIGURACAO_PRECO">{message("auditoria.precos")}</option></select></label>
+        <label className="filterSelect"><Filter size={17} /><span>{message("auditoria.filtrar.por")}</span><select value={entidade} onChange={(event) => { setEntidade(event.target.value); setPage(1); }}><option value="">{message("auditoria.todas.as.areas")}</option><option value="ENTREGA">{message("auditoria.entregas")}</option><option value="CLIENTE">{message("auditoria.clientes")}</option><option value="ENTREGADOR">{message("auditoria.entregadores")}</option><option value="PAGAMENTO">{message("auditoria.pagamentos")}</option><option value="USUARIO">{message("auditoria.usuarios")}</option><option value="CONFIGURACAO_PRECO">{message("auditoria.precos")}</option>{outrasEntidades.map(item => <option value={item} key={item}>{domainLabel(item)}</option>)}</select></label>
       </div>
       {loading ? <LoadingState label={message("auditoria.carregando.auditoria")} /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={() => setRetry(n => n + 1)} /> : null}

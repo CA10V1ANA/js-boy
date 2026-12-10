@@ -1,7 +1,7 @@
 import { ErrorState, LoadingState } from '../components/AsyncState';
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useToast } from '../contexts/ToastContext';
 import { api } from '../services/api';
@@ -20,15 +20,11 @@ interface Resumo {
 const coresForma: Record<string, string> = {
   PIX: '#2E8B57',
   DINHEIRO: '#E9A81C',
-  CARTAO: '#6E58C8',
+  CARTAO: 'var(--theme-fg-4b4b84, #4b4b84)',
   BOLETO: '#3E6EA8',
   TRANSFERENCIA: '#1B8079',
   OUTRO: '#8A8578',
 };
-
-function money(value: number) {
-  return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-}
 
 function labelForma(forma: FormaPagamento) {
   return domainLabel(forma);
@@ -80,6 +76,7 @@ export function RelatoriosPage() {
       .format(new Date(mes + '-01T00:00:00Z')),
     valor,
   }));
+  const maiorValorMensal = Math.max(1, ...faturamentoMensal.map(item => Math.abs(item.valor)));
 
   async function exportarPdf() {
     if (exportando || status !== 'ready') return;
@@ -91,7 +88,7 @@ export function RelatoriosPage() {
         title: message('pdf.financeiro.titulo'), scope: message('pdf.financeiro.escopo'),
         generated: message('relatorios.gerado.em.value', { value1: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(generatedAt) }),
         footer: message('pdf.rodape'), pages: message('pdf.paginacao'),
-        monthly: message('pdf.financeiro.recebimentos.mensais'),
+          monthly: message('relatorios.recebimento.liquido.mensal'),
         monthlyNote: message('pdf.financeiro.meses.nota'),
         emptyMonths: message('relatorios.os.pagamentos.recebidos.aparecerao.aqui.por.mes'),
         methods: message('relatorios.formas.de.pagamento'), method: message('pdf.financeiro.forma'),
@@ -120,7 +117,7 @@ export function RelatoriosPage() {
 
   return (
     <main className="page">
-      <div className="reportToolbar"><div><h1>{message("relatorios.relatorios")}</h1><p>{message("relatorios.visao.consolidada.da.operacao.e.do.faturamento")}</p></div><button className="primaryButton" type="button" disabled={exportando} aria-busy={exportando} onClick={() => void exportarPdf()}>{message(exportando ? 'pdf.gerando' : 'relatorios.baixar.relatorio.em.pdf')}</button></div>
+      <div className="reportToolbar"><div><h2>{message("relatorios.relatorios")}</h2><p>{message("relatorios.visao.consolidada.da.operacao.e.do.faturamento")}</p></div><button className="primaryButton" type="button" disabled={exportando} aria-busy={exportando} onClick={() => void exportarPdf()}>{message(exportando ? 'pdf.gerando' : 'relatorios.baixar.relatorio.em.pdf')}</button></div>
       <section className="metricGrid">
         {metricas.map((metrica) => (
           <article className="metricCard" key={metrica.label}>
@@ -134,11 +131,22 @@ export function RelatoriosPage() {
       </section>
 
       <section className="panelCard revenueChart" aria-labelledby="revenue-chart-title">
-        <h2 id="revenue-chart-title">{message("relatorios.faturamento.dos.ultimos.meses")}</h2>
-        {faturamentoMensal.length ? <div className="revenueBars">{faturamentoMensal.map((item) => <div className="revenueBarItem" key={item.mes}><strong>{money(item.valor)}</strong><div className="revenueBarTrack"><span style={{ width: `${Math.max(4, (item.valor / Math.max(...faturamentoMensal.map((entry) => entry.valor), 1)) * 100)}%` }} /></div><span>{item.mes}</span></div>)}</div> : <p className="emptyChart">{message("relatorios.os.pagamentos.recebidos.aparecerao.aqui.por.mes")}</p>}
+        <h2 id="revenue-chart-title">{message('relatorios.recebimento.liquido.mensal')}</h2>
+        {faturamentoMensal.length ? (
+          <div className="revenueBars">{faturamentoMensal.map(item => (
+            <div className="revenueBarItem" key={item.mes}>
+              <strong>{money(item.valor)}</strong>
+              <div className="revenueBarTrack" aria-hidden="true">
+                <span className={item.valor < 0 ? 'negative' : undefined}
+                  style={{ width: `${Math.abs(item.valor) / maiorValorMensal * 50}%` }} />
+              </div>
+              <span>{item.mes}</span>
+            </div>
+          ))}</div>
+        ) : <p className="emptyChart">{message('relatorios.os.pagamentos.recebidos.aparecerao.aqui.por.mes')}</p>}
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }} className="reportGrid">
+      <div className="reportGrid">
         <div className="panelCard" style={{ padding: 20 }}>
           <h2 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700 }}>{message("relatorios.formas.de.pagamento")}</h2>
           {formasPagamento.map((item) => (

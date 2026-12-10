@@ -367,7 +367,7 @@ public class EntregaService {
             paradaService.exigirColetaNaoIniciada(entrega.getId());
         }
         if (destino == StatusEntrega.ENTREGUE) recebimentoService.validarFinalizacao(entrega);
-        if (entregaStatusPolicy.exigeEntregador(destino) && entrega.getEntregador() == null) {
+        if (EntregaStatusPolicy.exigeEntregador(destino) && entrega.getEntregador() == null) {
             throw new IllegalStateException("Status exige um entregador designado");
         }
         if (destino == StatusEntrega.AGUARDANDO_ENTREGADOR) {

@@ -11,7 +11,7 @@ export function SegurancaConta() {
   const [feedback, setFeedback] = useState("");
   const [feedbackErro, setFeedbackErro] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [local, setLocal] = useState(true);
+  const [local, setLocal] = useState<boolean | null>(null);
   const [mostrarAtual, setMostrarAtual] = useState(false);
   const [mostrarNova, setMostrarNova] = useState(false);
 
@@ -31,6 +31,15 @@ export function SegurancaConta() {
     { texto: message("conta.seguranca.um.numero"), valido: /\d/.test(novaSenha) },
   ];
   const novaSenhaValida = requisitos.every((item) => item.valido);
+
+  if (local === null) {
+    return (
+      <section className="accountSecurity" aria-labelledby="security-heading">
+        <h2 id="security-heading">{message("conta.seguranca.seguranca.da.conta")}</h2>
+        {feedback ? <p className="error" role="alert">{feedback}</p> : <p role="status">{message("estado.carregando")}</p>}
+      </section>
+    );
+  }
 
   if (!local) {
     return (

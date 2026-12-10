@@ -75,11 +75,13 @@ export function ContaClienteEdicao({ cliente, onChange }: { cliente: Cliente; on
         onCredential={(credencial) => {
           if (busy) return;
           setBusy(true);
+          setError('');
+          setFeedback('');
           void api
             .post("/conta/google", { credencial })
             .then(() => setFeedback(message("cliente.conta.google.vinculado.a.sua.conta")))
             .catch((r) =>
-              setFeedback(
+              setError(
                 apiErrorMessage(r, message("cliente.conta.nao.foi.possivel.vincular.google")),
               ),
             )
@@ -115,6 +117,8 @@ export function ContaClienteEdicao({ cliente, onChange }: { cliente: Cliente; on
           e.preventDefault();
           if (busy) return;
           setBusy(true);
+          setError('');
+          setFeedback('');
           try {
             await api.post("/cliente/privacidade/solicitacoes", {
               tipo: "ANONIMIZACAO",
@@ -125,7 +129,7 @@ export function ContaClienteEdicao({ cliente, onChange }: { cliente: Cliente; on
             );
             setJustificativa("");
           } catch (r) {
-            setFeedback(
+            setError(
               apiErrorMessage(r, message("cliente.conta.nao.foi.possivel.registrar.o.pedido")),
             );
           } finally {

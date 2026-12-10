@@ -144,13 +144,23 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse alterarStatus(UUID id, StatusRequest request, Long versao) {
-        var cliente = buscarEntidade(id);
+        var cliente = clienteRepository.buscarParaAtualizacao(id)
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado"));
         versionamento.validar(versao, cliente.getVersion());
         var anterior = cliente.isAtivo();
+        if (request.ativo() && !anterior && clienteRepository.foiAnonimizado(id)) {
+            throw new ConflitoException("Um cliente anonimizado não pode ser reativado");
+        }
         cliente.setAtivo(request.ativo());
-        if (cliente.getUsuario() != null && !request.ativo()) {
-            cliente.getUsuario().setAtivo(false);
-            refreshTokenRepository.revogarAtivosDoUsuario(cliente.getUsuario().getId(), OffsetDateTime.now());
+        var usuario = cliente.getUsuario();
+        if (usuario != null && (!request.ativo() || !anterior)) {
+            usuario = usuarioRepository.buscarParaAtualizacao(usuario.getId()).orElseThrow();
+        }
+        if (usuario != null && !request.ativo()) {
+            usuario.setAtivo(false);
+            refreshTokenRepository.revogarAtivosDoUsuario(usuario.getId(), OffsetDateTime.now());
+        } else if (usuario != null && !anterior) {
+            usuario.setAtivo(true);
         }
         auditar(
             request.ativo() ? "CLIENTE_ATIVADO" : "CLIENTE_DESATIVADO",

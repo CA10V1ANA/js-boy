@@ -29,12 +29,15 @@ describe('Catálogos .properties', () => {
     expect(message('pagamento.aba.esquerda')).toBe('Payments');
     expect(domainLabel('ENTREGADOR')).toBe('Courier');
     expect(domainLabel('ESTORNO')).toBe('Refund');
+    expect(domainLabel('EM_ROTA')).toBe('On the way');
     expect(message('entregador.faturamento.valores.movimentados.nas.suas.entregas.concluidas.nao.representam.co')).toContain('not commission');
     expect(formatMoney(1250.5)).toContain('1,250.50');
     setLocale('es');
     expect(message('pagamento.aba.esquerda')).toBe('Pagos');
     expect(domainLabel('ENTREGADOR')).toBe('Repartidor');
     expect(domainLabel('COLETADA')).toBe('Recogida');
+    expect(domainLabel('AGUARDANDO_ENTREGADOR')).toBe('Pendiente de repartidor');
+    expect(domainLabel('ENTREGA_ATUALIZADA')).toBe('Entrega actualizada');
     expect(message('contato.formulario.solicitacao.recebida.protocolo.value', { value1: 'JS-123' })).toContain('JS-123');
   });
 

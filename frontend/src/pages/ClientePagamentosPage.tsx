@@ -1,5 +1,7 @@
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney, message, useLocale } from '../i18n';
+import { domainLabel } from '../i18n/domain';
+import { operationalDay } from '../components/PortalOverview';
 import { useEffect, useState } from "react";
 import { OperacaoEntrega } from "../components/OperacaoEntrega";
 import { api } from "../services/api";
@@ -40,13 +42,8 @@ export function ClientePagamentosPage() {
       active = false;
     };
   }, []);
-  const money = (v: number) =>
-    new Intl.NumberFormat(getLocale(), {
-      style: "currency",
-      currency: "BRL",
-    }).format(v);
   const items = entregas
-    .filter((e) => e.status !== "CANCELADA")
+    .filter((e) => e.status !== "CANCELADA" && e.status !== "SOLICITADA")
     .map((e) => {
       const registros = pagamentos.filter((p) => p.entregaId === e.id);
       const recebido = registros.reduce(
@@ -66,13 +63,13 @@ export function ClientePagamentosPage() {
           (situacao === "PENDENTES" && saldo === 0) ||
           (situacao === "QUITADAS" && saldo > 0)
         ) &&
-        (!inicio || e.criadoEm.slice(0, 10) >= inicio) &&
-        (!fim || e.criadoEm.slice(0, 10) <= fim),
+        (!inicio || operationalDay(e.criadoEm) >= inicio) &&
+        (!fim || operationalDay(e.criadoEm) <= fim),
     );
   return (
     <main className="page">
       <section className="panelCard notificationPanel">
-        <h1>{message("cliente.pagamentos.pagamentos")}</h1>
+        <h2>{message("cliente.pagamentos.pagamentos")}</h2>
         <p>
           {message("cliente.pagamentos.recebimentos.confirmados.pela.js.boy.pix.e.destinado.ao.entregador.r")} </p>
         <div className="deliveryFilters">
@@ -117,9 +114,9 @@ export function ClientePagamentosPage() {
                 onClick={() => setAberta(aberta === e.id ? null : e.id)}
               >
                 <strong>{e.codigo}</strong>
-                <span>{message("cliente.pagamentos.devido")} {money(e.valorFinal)}</span>
-                <span>{message("cliente.pagamentos.recebido")} {money(recebido)}</span>
-                <span>{message("cliente.pagamentos.saldo")} {money(saldo)}</span>
+                <span>{message("cliente.pagamentos.devido")} {formatMoney(e.valorFinal)}</span>
+                <span>{message("cliente.pagamentos.recebido")} {formatMoney(recebido)}</span>
+                <span>{message("cliente.pagamentos.saldo")} {formatMoney(saldo)}</span>
               </button>
               {aberta === e.id ? (
                 <>
@@ -128,7 +125,7 @@ export function ClientePagamentosPage() {
                     {registros.map((p) => (
                       <li key={p.id}>
                         {p.tipo === "ESTORNO" ? (message("cliente.pagamentos.estorno") + " ") : ""}
-                        {p.formaPagamento} · {money(p.valor)} ·{" "}
+                        {domainLabel(p.formaPagamento)} · {formatMoney(p.valor)} ·{" "}
                         {new Date(p.pagoEm).toLocaleString(getLocale())}
                       </li>
                     ))}

@@ -6,11 +6,12 @@ import { AppLayout } from "../layouts/AppLayout";
 import { api } from "../services/api";
 import { ClientePortalPage } from "./ClientePortalPage";
 import { EntregadorOverviewPage } from "./EntregadorOverviewPage";
+import { MinhasEntregasPage } from "./MinhasEntregasPage";
 
 let perfil = "ENTREGADOR";
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({
-    usuario: { nome: "Pessoa teste", perfil },
+    usuario: { nome: "Pessoa teste", perfil, vinculoOperacionalAtivo: true },
     logout: vi.fn(),
   }),
 }));
@@ -106,6 +107,65 @@ describe("Visões gerais por perfil", () => {
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(await screen.findByRole('link', { name: 'Receber e finalizar' })).toBeInTheDocument();
+  });
+
+  it.each(["ENTREGUE", "CANCELADA"])("abre uma entrega %s por link mesmo no filtro de ativas", async (status) => {
+    vi.mocked(api.get).mockImplementation(async (url) => {
+      if (url === "/entregas/minhas-entregas") return { data: [
+        delivery,
+        { ...delivery, id: "encerrada", codigo: "TESTE-ENCERRADA", status },
+      ] };
+      if (url === "/operacao-entregador/recebimentos/encerrada") return { data: {
+        statusEntrega: status,
+        saldo: 0,
+        valorTotal: 41,
+        valorRecebido: 41,
+        recebidoConfirmado: true,
+        formaPagamento: "PIX",
+      } };
+      return { data: [] };
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/minhas-entregas?entrega=encerrada"]}>
+        <MinhasEntregasPage />
+      </MemoryRouter>,
+    );
+
+    const accordion = (await screen.findByText("TESTE-ENCERRADA")).closest("details");
+    expect(accordion).toHaveAttribute("open");
+    expect(screen.getByText("TESTE-2048")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Conversar" })).toHaveAttribute("href", "/operacional/conversas?entrega=encerrada");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Ativas" }));
+    expect(screen.queryByText("TESTE-ENCERRADA")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["ENTREGADOR", "/operacional/notificacoes", "Notificações"],
+    ["FUNCIONARIO", "/operacional/conversas", "Conversas"],
+    ["PROPRIETARIO", "/operacional/conversas", "Conversas"],
+    ["PROPRIETARIO", "/notificacoes", "Notificações"],
+    ["CLIENTE", "/conversas", "Conversas"],
+  ])("marca a navegação de %s em %s", async (perfilAtual, path, label) => {
+    perfil = perfilAtual;
+    render(<MemoryRouter initialEntries={[path]}><AppLayout /></MemoryRouter>);
+    const menu = screen.getByRole("navigation", { name: "Menu principal" });
+    expect(await within(menu).findByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+    expect(document.title).toBe(`${label} | JS Boy`);
+  });
+
+  it("fecha o menu da conta por clique externo ou Escape", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/operacional/notificacoes"]}><AppLayout /></MemoryRouter>);
+    const trigger = screen.getByRole("button", { name: "Menu da conta" });
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    await user.click(screen.getByRole("heading", { level: 1, name: "Notificações" }));
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("conta conclusões somente no mês atual e abre a solicitação pelo cabeçalho", async () => {

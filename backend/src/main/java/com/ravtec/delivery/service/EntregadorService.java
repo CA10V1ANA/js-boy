@@ -97,16 +97,17 @@ public class EntregadorService {
         versionamento.validar(versao, entregador.getVersion());
         var anterior = entregador.isAtivo();
         entregador.setAtivo(request.ativo());
-        if (
-            entregador.getUsuario() != null &&
-            !request.ativo() &&
-            entregador.getUsuario().getPerfilEfetivo() != PerfilAcesso.PROPRIETARIO
-        ) {
-            entregador.getUsuario().setAtivo(false);
-            refreshTokenRepository.revogarAtivosDoUsuario(
-                entregador.getUsuario().getId(),
-                OffsetDateTime.now()
-            );
+        var usuario = entregador.getUsuario();
+        if (usuario != null && usuario.getPerfilEfetivo() != PerfilAcesso.PROPRIETARIO) {
+            if (!request.ativo() || !anterior) {
+                usuario = usuarioRepository.buscarParaAtualizacao(usuario.getId()).orElseThrow();
+            }
+            if (!request.ativo()) {
+                usuario.setAtivo(false);
+                refreshTokenRepository.revogarAtivosDoUsuario(usuario.getId(), OffsetDateTime.now());
+            } else if (!anterior) {
+                usuario.setAtivo(true);
+            }
         }
         auditar(
             request.ativo() ? "ENTREGADOR_ATIVADO" : "ENTREGADOR_DESATIVADO",

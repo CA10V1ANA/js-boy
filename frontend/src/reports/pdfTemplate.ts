@@ -16,7 +16,7 @@ interface ReportOptions {
 }
 
 const palette = {
-  ink: '#222225', muted: '#62636A', accent: '#FFD000',
+  ink: '#222225', muted: '#62636A', accent: '#FFD000', negative: '#A92D23',
   line: '#E2E3E7', surface: '#F5F6F8', white: '#FFFFFF',
 };
 
@@ -123,16 +123,23 @@ export class PdfReport {
       this.paragraph(empty);
       return;
     }
-    const maximum = Math.max(...items.map(item => item.value), 1);
+    const maximum = Math.max(...items.map(item => Math.abs(item.value)), 1);
+    const hasNegative = items.some(item => item.value < 0);
+    const origin = this.margin + (hasNegative ? this.width / 2 : 0);
     for (const item of items) {
       if (this.ensureSpace(18)) this.section(title);
       this.text(item.label, this.margin, this.y, 10);
       this.text(item.formatted, 193, this.y, 10, true, palette.ink, 'right');
       this.doc.setFillColor(palette.surface);
       this.doc.roundedRect(this.margin, this.y + 3, this.width, 4, 1, 1, 'F');
-      if (item.value > 0) {
-        this.doc.setFillColor(palette.accent);
-        this.doc.rect(this.margin, this.y + 3, this.width * item.value / maximum, 4, 'F');
+      if (item.value !== 0) {
+        const barWidth = (hasNegative ? this.width / 2 : this.width) * Math.abs(item.value) / maximum;
+        this.doc.setFillColor(item.value < 0 ? palette.negative : palette.accent);
+        this.doc.rect(item.value < 0 ? origin - barWidth : origin, this.y + 3, barWidth, 4, 'F');
+      }
+      if (hasNegative) {
+        this.doc.setDrawColor(palette.muted);
+        this.doc.line(origin, this.y + 3, origin, this.y + 7);
       }
       this.y += 17;
     }

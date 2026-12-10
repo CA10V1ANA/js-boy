@@ -1,6 +1,8 @@
 package com.ravtec.delivery.service;
 
+import com.ravtec.delivery.dto.SolicitacaoTitularResponse;
 import com.ravtec.delivery.entity.*;
+import com.ravtec.delivery.exception.ConflitoException;
 import com.ravtec.delivery.exception.RecursoNaoEncontradoException;
 import com.ravtec.delivery.repository.*;
 import com.ravtec.delivery.security.IdentidadeAtual;
@@ -21,6 +23,7 @@ public class LgpdService {
     private final IdentidadeAtual identidadeAtual;
     private final AuditoriaService auditoria;
     private final RefreshTokenRepository refreshTokens;
+    private final UsuarioRepository usuarios;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.jdbc.core.JdbcTemplate jdbc;
@@ -121,18 +124,59 @@ public class LgpdService {
         return item.getId();
     }
 
+    @Transactional(readOnly = true)
+    public List<SolicitacaoTitularResponse> listar(boolean encerradas) {
+        var status = encerradas
+            ? List.of(StatusSolicitacaoTitular.CONCLUIDA, StatusSolicitacaoTitular.RECUSADA)
+            : List.of(StatusSolicitacaoTitular.REGISTRADA, StatusSolicitacaoTitular.EM_ANALISE);
+        return solicitacoes.findTop200ByStatusInOrderBySolicitadaEmDesc(status)
+            .stream().map(this::resposta).toList();
+    }
+
+    @Transactional
+    public SolicitacaoTitularResponse alterarStatus(UUID id, StatusSolicitacaoTitular status) {
+        var pedido = buscarSolicitacao(id);
+        exigirAberta(pedido);
+        if (status == StatusSolicitacaoTitular.REGISTRADA ||
+            (status == StatusSolicitacaoTitular.CONCLUIDA && pedido.getTipo() == TipoSolicitacaoTitular.ANONIMIZACAO)) {
+            throw new ConflitoException("Transição inválida para a solicitação de privacidade");
+        }
+        if (status == pedido.getStatus()) return resposta(pedido);
+        var anterior = pedido.getStatus();
+        pedido.setStatus(status);
+        pedido.setUsuarioResponsavel(identidadeAtual.usuario());
+        if (status != StatusSolicitacaoTitular.EM_ANALISE) pedido.setConcluidaEm(OffsetDateTime.now());
+        auditoria.registrar("SOLICITACAO_TITULAR_STATUS_ALTERADO", "CLIENTE", pedido.getCliente().getId(),
+            Map.of("status", anterior), Map.of("solicitacaoId", id, "status", status), null);
+        return resposta(pedido);
+    }
+
     @Transactional
     public void anonimizar(UUID clienteId, String justificativa) {
-        if (justificativa == null || justificativa.isBlank()) {
-            throw new IllegalArgumentException("Justificativa obrigatoria");
+        anonimizar(clienteId, justificativa, null);
+    }
+
+    @Transactional
+    public void anonimizar(UUID clienteId, String justificativa, UUID solicitacaoId) {
+        if (justificativa == null || justificativa.isBlank() || justificativa.strip().length() > 500) {
+            throw new IllegalArgumentException("Informe uma justificativa de até 500 caracteres");
         }
-        var cliente = buscar(clienteId);
-        var pedido = new SolicitacaoTitular();
-        pedido.setCliente(cliente);
-        pedido.setTipo(TipoSolicitacaoTitular.ANONIMIZACAO);
+        var cliente = clientes.buscarParaAtualizacao(clienteId)
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado"));
+        if (clientes.foiAnonimizado(clienteId)) throw new ConflitoException("O cliente já foi anonimizado");
+        var pedido = solicitacaoId == null ? new SolicitacaoTitular() : buscarSolicitacao(solicitacaoId);
+        if (solicitacaoId == null) {
+            pedido.setCliente(cliente);
+            pedido.setTipo(TipoSolicitacaoTitular.ANONIMIZACAO);
+            pedido.setJustificativa(justificativa.strip());
+        } else {
+            exigirAberta(pedido);
+            if (!clienteId.equals(pedido.getCliente().getId()) || pedido.getTipo() != TipoSolicitacaoTitular.ANONIMIZACAO) {
+                throw new ConflitoException("A solicitação não corresponde à anonimização deste cliente");
+            }
+        }
         pedido.setStatus(StatusSolicitacaoTitular.CONCLUIDA);
         pedido.setConcluidaEm(OffsetDateTime.now());
-        pedido.setJustificativa(justificativa.trim());
         pedido.setUsuarioResponsavel(identidadeAtual.usuario());
         solicitacoes.save(pedido);
         String sufixo = cliente.getId().toString().substring(0, 8);
@@ -152,13 +196,16 @@ public class LgpdService {
         cliente.setCep(null);
         cliente.setObservacoes(null);
         cliente.setAtivo(false);
-        if (cliente.getUsuario() != null) {
-            cliente.getUsuario().setNome(cliente.getNome());
-            cliente.getUsuario().setEmail("anon-" + cliente.getId() + "@invalid.local");
-            cliente.getUsuario().setAtivo(false);
-            cliente.getUsuario().setGoogleSub(null);
+        var usuarioVinculado = cliente.getUsuario();
+        if (usuarioVinculado != null) {
+            var usuarioId = usuarioVinculado.getId();
+            var usuario = usuarios.buscarParaAtualizacao(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
+            usuario.setNome(cliente.getNome());
+            usuario.setEmail("anon-" + cliente.getId() + "@invalid.local");
+            usuario.setAtivo(false);
+            usuario.setGoogleSub(null);
             if (jdbc != null) {
-                var usuarioId = cliente.getUsuario().getId();
                 jdbc.update(
                     "update mensagens_conversa set autor_nome=?,conteudo=? where autor_id=?",
                     cliente.getNome(),
@@ -169,7 +216,7 @@ public class LgpdService {
                 jdbc.update("delete from notificacoes_internas where usuario_id=?", usuarioId);
                 jdbc.update("delete from verificacoes_email where usuario_id=?", usuarioId);
             }
-            refreshTokens.revogarAtivosDoUsuario(cliente.getUsuario().getId(), OffsetDateTime.now());
+            refreshTokens.revogarAtivosDoUsuario(usuarioId, OffsetDateTime.now());
         }
         if (jdbc != null) jdbc.update("delete from enderecos_cliente where cliente_id=?", clienteId);
         auditoria.registrar(
@@ -186,6 +233,24 @@ public class LgpdService {
         return clientes
             .findById(id)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado"));
+    }
+
+    private SolicitacaoTitular buscarSolicitacao(UUID id) {
+        return solicitacoes.buscarParaAtualizacao(id)
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Solicitação de privacidade não encontrada"));
+    }
+
+    private void exigirAberta(SolicitacaoTitular pedido) {
+        if (pedido.getConcluidaEm() != null || pedido.getStatus() == StatusSolicitacaoTitular.CONCLUIDA ||
+            pedido.getStatus() == StatusSolicitacaoTitular.RECUSADA) {
+            throw new ConflitoException("A solicitação de privacidade já foi encerrada");
+        }
+    }
+
+    private SolicitacaoTitularResponse resposta(SolicitacaoTitular pedido) {
+        var cliente = pedido.getCliente();
+        return new SolicitacaoTitularResponse(pedido.getId(), cliente.getId(), cliente.getNome(), pedido.getTipo(),
+            pedido.getStatus(), pedido.getSolicitadaEm(), pedido.getConcluidaEm(), pedido.getJustificativa());
     }
 
     private String valor(Object value) {

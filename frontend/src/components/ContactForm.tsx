@@ -2,6 +2,7 @@ import { message, useLocale } from '../i18n';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { api } from '../services/api';
 import { formatEmailInput, formatPhone, onlyDigits } from '../utils/inputMasks';
@@ -9,8 +10,8 @@ import { formatEmailInput, formatPhone, onlyDigits } from '../utils/inputMasks';
 const getContactSchema = () => (z.object({
   nome: z.string().trim().min(2, message("contato.formulario.informe.seu.nome")).max(120, message("contato.formulario.use.no.maximo.120.caracteres")),
   empresa: z.string().trim().max(120, message("contato.formulario.use.no.maximo.120.caracteres")).optional(),
-  email: z.string().trim().email(message("contato.formulario.informe.um.e.mail.valido")).max(254),
-  telefone: z.string().trim().min(8, message("contato.formulario.informe.um.telefone.valido")).max(30),
+  email: z.string().trim().email(message("contato.formulario.informe.um.e.mail.valido")).max(180),
+  telefone: z.string().trim().refine(value => /^\d{10,15}$/.test(onlyDigits(value)), message("contato.formulario.informe.um.telefone.valido")),
   mensagem: z.string().trim().min(10, message("contato.formulario.conte.um.pouco.mais.sobre.a.necessidade")).max(2000, message("contato.formulario.use.no.maximo.2.000.caracteres")),
   website: z.string().max(0),
 }));
@@ -103,7 +104,7 @@ export function ContactForm() {
 
       {submitError ? <p className="errorMessage" role="alert">{submitError}</p> : null}
       {confirmation ? <p className="successMessage" role="status">{confirmation}</p> : null}
-      <p className="contactPrivacy">{message('site.publico.contato.privacidade')} <a href="/politica-de-privacidade">{message('site.politica.de.privacidade')}</a></p>
+      <p className="contactPrivacy">{message('site.publico.contato.privacidade')} <Link to="/politica-de-privacidade">{message('site.politica.de.privacidade')}</Link></p>
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? message("comum.enviando") : message("contato.formulario.enviar.solicitacao")}
       </button>

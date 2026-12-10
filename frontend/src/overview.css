@@ -103,7 +103,7 @@
 .roleShell .roleSideUser .sideUserAvatar {
   width: 46px;
   height: 46px;
-  color: var(--theme-fg-171208, #171208);
+  color: var(--amber-ink);
   font-size: 16px;
   font-weight: 700;
   background: #ffbc09;
@@ -178,12 +178,13 @@
   padding: 0 4px;
   border-radius: 50%;
   background: #ffbd09;
+  color: var(--amber-ink);
   font-size: 13px;
 }
 .roleProfileMenu {
   position: relative;
 }
-.roleProfileMenu summary {
+.roleProfileTrigger {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -194,10 +195,6 @@
   border-radius: 14px;
   color: var(--theme-fg-545565, #545565);
   cursor: pointer;
-  list-style: none;
-}
-.roleProfileMenu summary::-webkit-details-marker {
-  display: none;
 }
 .roleShell .roleHeaderAvatar {
   display: grid;
@@ -206,12 +203,12 @@
   height: 40px;
   margin: 0;
   background: #ffbb05;
-  color: var(--theme-fg-17130a, #17130a);
+  color: var(--amber-ink);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 750;
 }
-.roleProfileMenu > div {
+.roleProfilePanel {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
@@ -222,9 +219,22 @@
   border: 1px solid var(--card-border);
   border-radius: 12px;
   box-shadow: 0 8px 24px #00000015;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px) scale(.96);
+  transform-origin: top right;
+  transition: opacity 130ms ease-out, transform 130ms ease-out, visibility 0s 130ms;
 }
-.roleProfileMenu > div a,
-.roleProfileMenu > div button {
+.roleProfileMenu.open .roleProfilePanel {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 180ms var(--ease-out, ease-out), transform 180ms var(--ease-out, ease-out), visibility 0s;
+}
+.roleProfilePanel a,
+.roleProfilePanel button {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -238,9 +248,18 @@
   text-align: left;
   cursor: pointer;
 }
-.roleProfileMenu > div a:hover,
-.roleProfileMenu > div button:hover {
+.roleProfilePanel a:hover,
+.roleProfilePanel button:hover {
   background: var(--theme-bg-fff4dc, #fff4dc);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roleProfileMenu .roleProfilePanel {
+    transform: none;
+    transition: opacity 140ms ease, visibility 0s 140ms;
+  }
+  .roleProfileMenu.open .roleProfilePanel {
+    transition: opacity 140ms ease, visibility 0s;
+  }
 }
 .roleShell .page {
   padding: 0 28px 28px;
@@ -291,8 +310,8 @@
   color: var(--theme-fg-0067e1, #0067e1);
 }
 .portalIcon.violet {
-  background: var(--theme-bg-f0e9ff, #f0e9ff);
-  color: var(--theme-fg-8046f4, #8046f4);
+  background: var(--theme-bg-e6f0ff, #e6f0ff);
+  color: var(--theme-fg-0067e1, #0067e1);
 }
 .portalIcon.neutral {
   background: var(--theme-bg-f1f5f7, #f1f5f7);
@@ -397,6 +416,7 @@
   padding: 13px 23px;
   background: #ffb800;
   border-color: #ffb800;
+  color: var(--amber-ink);
 }
 .portalPrimaryButton:hover {
   background: #f5ab00;
@@ -554,6 +574,7 @@
 }
 .routeNode.pickup {
   background: #ffbe14;
+  color: var(--amber-ink);
 }
 .routeNode.done {
   background: var(--theme-bg-d9f6e8, #d9f6e8);
@@ -1005,7 +1026,7 @@
   .roleShell {
     grid-template-columns: minmax(0, 1fr);
   }
-  .roleShell .sidebar.open {
+  .roleShell .sidebar {
     position: fixed;
     height: 100dvh;
   }
@@ -1170,7 +1191,7 @@
     width: 39px;
     height: 45px;
   }
-  .roleProfileMenu summary {
+  .roleProfileTrigger {
     height: 45px;
     gap: 7px;
     padding: 5px 8px;

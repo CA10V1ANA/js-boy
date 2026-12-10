@@ -77,7 +77,7 @@ export function NotificacoesPage() {
             <span className="notificationTitleIcon"><Bell size={20} /></span>
             <div>
               <span className="notificationEyebrow">{message("notificacoes.central.de.avisos")}</span>
-              <h1>{message("notificacoes.notificacoes")}</h1>
+              <h2>{message("notificacoes.notificacoes")}</h2>
               <p>{message("notificacoes.acompanhe.atualizacoes.importantes.das.suas.entregas.e.conversas")}</p>
             </div>
           </div>

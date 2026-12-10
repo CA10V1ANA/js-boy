@@ -39,6 +39,7 @@ export type Entrega = {
   areaPrecoCodigo?: string; areaPrecoNome?: string; tarifaBairro: number; possuiRetorno: boolean;
   taxaRetornoAplicada: number; tempoEsperaMinutos: number; taxaEsperaAplicada: number; valorNegociado?: number;
   historico: HistoricoEntrega[]; versao: number; formaPagamento?: FormaPagamento;
+  editavel?: boolean; designavel?: boolean; transicoesPermitidas?: StatusEntrega[];
 };
 export type EntregaOperacional = {
   id: string; codigo: string; clienteNome: string; enderecoOrigem: string; bairroOrigem: string;
@@ -63,7 +64,7 @@ export type EntregaForm = {
   clienteId: string; entregadorId: string; enderecoOrigem: string; bairroOrigem: string;
   enderecoDestino: string; bairroDestino: string; destinatarioNome: string; destinatarioTelefone: string;
   descricaoMercadoria: string; observacoes: string; distanciaKm: string; valorFinal: string; observacaoValorManual: string;
-  tipoVeiculo: 'MOTO' | 'CARRO'; tempoEsperaMinutos: string; possuiRetorno: boolean; valorNegociado: string; formaPagamento: 'PIX' | 'DINHEIRO';
+  tipoVeiculo: 'MOTO' | 'CARRO'; tempoEsperaMinutos: string; possuiRetorno: boolean; valorNegociado: string; formaPagamento: FormaPagamento | '';
 };
 export type ConfiguracaoPreco = {
   id: string; taxaInicial: number; valorPorKm: number; valorMinimo: number; versao: number;
@@ -90,6 +91,7 @@ export type SimulacaoPreco = {
 
 export type DashboardResumo = {
   totalEntregas: number; solicitadas: number; emAndamento: number; entregues: number; canceladas: number;
+  aguardando?: number;
   valorTotal: number; clientes: number; entregadoresAtivos: number;
 };
 export type FormaPagamento = 'DINHEIRO' | 'PIX' | 'CARTAO' | 'BOLETO' | 'TRANSFERENCIA' | 'OUTRO';
@@ -142,4 +144,5 @@ export type Recebimento = {
   recebedorNome?: string; chavePix?: string; titularPix?: string; referenciaRecebedor: string;
   recebidoConfirmado: boolean; podeConfirmar: boolean; podeFinalizar: boolean; pendencia?: string;
   confirmadoPor?: string; confirmadoEm?: string; cobrancaLegadaId?: string; transacaoLegadaId?: number;
+  statusEntrega?: StatusEntrega;
 };

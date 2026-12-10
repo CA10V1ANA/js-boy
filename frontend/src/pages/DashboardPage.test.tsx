@@ -31,7 +31,8 @@ describe("Prioridade diária do proprietário", () => {
         return {
           data: {
             totalEntregas: 4,
-            solicitadas: 2,
+            solicitadas: 1,
+            aguardando: 2,
             emAndamento: 1,
             entregues: 1,
             canceladas: 0,

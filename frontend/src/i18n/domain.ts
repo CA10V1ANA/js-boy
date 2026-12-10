@@ -5,5 +5,11 @@ export function domainLabel(value?: string | null): string {
   if (!value) return message('exibicao.nao.informado');
   const key = `dominio.${value}`;
   const translated = message(key);
-  return translated === key ? value.replace(/_/g, ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase()) : translated;
+  if (translated !== key) return translated;
+
+  const dottedKey = `dominio.${value.replace(/_/g, '.')}`;
+  const dottedLabel = message(dottedKey);
+  return dottedLabel === dottedKey
+    ? value.replace(/_/g, ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase())
+    : dottedLabel;
 }

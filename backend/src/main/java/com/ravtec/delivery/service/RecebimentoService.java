@@ -188,7 +188,8 @@ public class RecebimentoService {
             ultimo == null ? null : ultimo.getUsuarioResponsavel().getNome(),
             ultimo == null ? null : ultimo.getPagoEm(),
             legada == null ? null : legada.getId(),
-            legada == null ? null : legada.getMercadoPagoId()
+            legada == null ? null : legada.getMercadoPagoId(),
+            e.getStatus()
         );
     }
 

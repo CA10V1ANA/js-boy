@@ -10,6 +10,7 @@ public record DashboardResumoResponse(
     long canceladas,
     BigDecimal valorTotal,
     long clientes,
-    long entregadoresAtivos
+    long entregadoresAtivos,
+    long aguardando
 ) {
 }

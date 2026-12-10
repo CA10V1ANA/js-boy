@@ -117,16 +117,34 @@ public class RazaoFinanceiraService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public List<FechamentoFinanceiroResponse> listarFechamentos(LocalDate inicio, LocalDate fim) {
+        validarPeriodo(inicio, fim);
+        return fechamentos.findByInicioLessThanEqualAndFimGreaterThanEqualOrderByInicioDesc(fim, inicio)
+            .stream()
+            .map(item -> new FechamentoFinanceiroResponse(
+                item.getId(), item.getInicio(), item.getFim(), item.getFechadoEm(), item.getReabertoEm(),
+                item.getMotivoReabertura(), item.getVersion()
+            ))
+            .toList();
+    }
+
     @Transactional
-    public void reabrir(UUID id, String motivo) {
-        if (motivo == null || motivo.isBlank()) throw new IllegalArgumentException("Motivo obrigatorio");
+    public void reabrir(UUID id, String motivo, Long versao) {
+        var justificativa = limpar(motivo);
+        if (justificativa == null || justificativa.length() > 500) {
+            throw new IllegalArgumentException("Informe um motivo com até 500 caracteres para reabrir");
+        }
         coordenacao.bloquear();
         var item = fechamentos
             .findById(id)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Fechamento não encontrado"));
         if (!item.fechado()) throw new ConflitoException("Periodo ja reaberto");
+        if (versao != null && !versao.equals(item.getVersion())) {
+            throw new ConflitoException("O fechamento foi alterado. Atualize os dados antes de reabrir");
+        }
         item.setReabertoEm(OffsetDateTime.now(ZoneId.of(zona)));
-        item.setMotivoReabertura(motivo.trim());
+        item.setMotivoReabertura(justificativa);
         item.setUsuarioReabertura(identidade.usuario());
         auditoria.registrar(
             "PERIODO_FINANCEIRO_REABERTO",
@@ -134,7 +152,7 @@ public class RazaoFinanceiraService {
             id,
             null,
             Map.of("inicio", item.getInicio(), "fim", item.getFim()),
-            motivo
+            justificativa
         );
     }
 

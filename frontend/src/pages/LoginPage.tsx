@@ -35,7 +35,7 @@ export function LoginPage() {
   const email = watch('email');
 
   if (autenticado) {
-    return <Navigate to="/app" replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   async function onSubmit(data: LoginFormData) {
@@ -51,9 +51,9 @@ export function LoginPage() {
   }
 
   return (
-    <main className="sitePage">
+    <div className="sitePage">
       <PublicHeader />
-      <section className="clientArea">
+      <main className="clientArea" id="conteudo-principal">
         <div className="siteContainer">
           <h1>{message("login.acesso.a.js.boy")}</h1>
           <section className="clientLoginCard">
@@ -82,7 +82,7 @@ export function LoginPage() {
                 {errors.senha ? <span className="fieldError">{message(errors.senha.message || "")}</span> : null}
                 <Link className="forgotPasswordLink" to="/esqueci-senha">{message("login.esqueci.minha.senha")}</Link>
               </div>
-              {erro ? <p className="errorMessage">{erro}</p> : null}
+              {erro ? <p className="errorMessage" role="alert">{erro}</p> : null}
               <button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? message("comum.entrando") : message("login.entrar")}
               </button>
@@ -90,13 +90,13 @@ export function LoginPage() {
             {import.meta.env.VITE_GOOGLE_CLIENT_ID && <div className="loginAlternatives">
               <div className="loginDivider" aria-hidden="true"><span>{message("login.ou")}</span></div>
               <div className="googleLoginSlot">
-                <GoogleLoginButton onCredential={credencial => { void entrarGoogle(credencial).then(() => navigate('/portal', { replace: true })).catch(r => { if (r?.response?.data?.code === 'GOOGLE_CADASTRO_NECESSARIO') navigate('/cadastro', { state: { credencial } }); else setErro(apiErrorMessage(r, message("login.nao.foi.possivel.entrar.com.google"))); }); }} />
+                <GoogleLoginButton onCredential={credencial => { void entrarGoogle(credencial).then(() => navigate(redirectTo, { replace: true })).catch(r => { if (r?.response?.data?.code === 'GOOGLE_CADASTRO_NECESSARIO') navigate('/cadastro', { state: { credencial } }); else setErro(apiErrorMessage(r, message("login.nao.foi.possivel.entrar.com.google"))); }); }} />
               </div>
             </div>}
           </section>
         </div>
-      </section>
+      </main>
       <SiteFooter />
-    </main>
+    </div>
   );
 }

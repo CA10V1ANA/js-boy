@@ -79,23 +79,21 @@
 .tableActionButton {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  min-height: 34px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   color: var(--body-2);
   background: var(--theme-bg-fff, #fff);
   border: 1px solid var(--input-border);
   border-radius: 9px;
   cursor: pointer;
-  transition: color .15s ease, background .15s ease, border-color .15s ease, transform .15s ease;
 }
 .tableActionButton:hover {
   color: var(--amber-text);
   background: var(--theme-bg-fcf6e7, #fcf6e7);
   border-color: var(--theme-border-e7ca82, #e7ca82);
-  transform: translateY(-1px);
 }
 .tableActionButton.danger { color: var(--theme-fg-b73b31, #b73b31); }
 .tableActionButton.danger:hover { background: var(--theme-bg-fff0ee, #fff0ee); border-color: var(--theme-border-efb7b1, #efb7b1); }
@@ -216,6 +214,52 @@ td .cellSub { display: block; margin-top: 3px; color: var(--faint); font-size: 1
 .financePanel .panelCardHeader h2 { margin: 0; }
 .financePanel .panelCardHeader p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 .financeForm { display: grid; gap: 13px; padding: 0 18px 18px; }
+.financeForm textarea { width: 100%; resize: vertical; }
+.financeClosings { margin-top: 16px; }
+.financeClosingActions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.financeClosingList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.financeClosingList > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--row-divider);
+  padding-block: 12px;
+}
+.financeClosingList p { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+
+:is(.siteHero, .siteSectionTitle, .pageHeader, .reportToolbar, .paymentsToolbar, .profilePageIntro) :is(h1, h2) {
+  letter-spacing: -0.02em;
+}
+
+:where(.metricCard, .portalMetric, .paymentMetricCard, .paymentPendingAmounts, .paymentHistoryValue,
+  .paymentAmounts, .financeSummary, .revenueBarItem, .portalRowMoney, table.responsiveTable) {
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.primaryButton, .secondaryButton, .smallButton, .darkButton, .dangerButton, .quickTile,
+  .portalPrimaryButton, .portalOutlineButton, .tableActionButton, .paymentRefundButton) {
+  transition: transform 140ms var(--ease-out), color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+:is(.primaryButton, .secondaryButton, .smallButton, .darkButton, .dangerButton, .quickTile,
+  .portalPrimaryButton, .portalOutlineButton, .tableActionButton, .paymentRefundButton):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.primaryButton, .secondaryButton, .smallButton, .darkButton, .dangerButton, .quickTile,
+    .portalPrimaryButton, .portalOutlineButton, .tableActionButton, .paymentRefundButton) {
+    transition-property: color, background-color, border-color;
+  }
+
+  :is(.primaryButton, .secondaryButton, .smallButton, .darkButton, .dangerButton, .quickTile,
+    .portalPrimaryButton, .portalOutlineButton, .tableActionButton, .paymentRefundButton):active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+    filter: brightness(0.92);
+  }
+}
 .financeSummary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
 .financeSummary article { display: grid; gap: 8px; padding: 17px; background: var(--theme-bg-fff, #fff); border: 1px solid var(--card-border); border-radius: 13px; }
 .financeSummary span { color: var(--muted); font-size: 12px; }

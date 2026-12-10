@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
+import { storeUser } from '../services/authStorage';
 import { PagamentosPage } from './PagamentosPage';
 
-vi.mock('../services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('../services/api', () => ({ api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
 vi.mock('../contexts/AuthContext', () => ({ useAuth: vi.fn() }));
 
 const mockedApi = vi.mocked(api, true);
@@ -51,6 +52,63 @@ describe('PagamentosPage: resposta perdida e reenvio', () => {
     expect(within(history).getByRole('heading', { name: 'Recebimento · ENT-1' })).toBeInTheDocument();
     expect(within(history).getByText('Pix')).toBeInTheDocument();
     expect(within(history).getByText('R$ 25,50')).toBeInTheDocument();
+  });
+
+  it('carrega a operação sob demanda e permite finalizar com a versão atual após quitar o saldo', async () => {
+    const user = userEvent.setup();
+    const receiptPath = `/recebimentos/entregas/${entregaId}`;
+    let received = false;
+    let completed = false;
+    storeUser(usuario);
+    mockedApi.get.mockImplementation(async (url) => {
+      if (url === '/entregas') {
+        return { data: [{ id: entregaId, codigo: 'ENT-1', clienteNome: 'Maria', versao: completed ? 9 : received ? 8 : 7 }] };
+      }
+      if (url === '/pagamentos/relatorio') {
+        return { data: {
+          valorEntregas: 50, valorRecebido: received ? 50 : 0, valorPendente: received ? 0 : 50,
+          pagamentosRegistrados: Number(received),
+          pendencias: received ? [] : [{ entregaId, entregaCodigo: 'ENT-1', clienteNome: 'Maria', valorEntrega: 50, valorPago: 0, valorPendente: 50 }],
+        } };
+      }
+      if (url === receiptPath) {
+        return { data: {
+          formaPagamento: 'PIX', valorRecebido: received ? 50 : 0, saldo: received ? 0 : 50,
+          referenciaRecebedor: 'recebedor-ref', recebidoConfirmado: received, podeConfirmar: !received,
+          podeFinalizar: received && !completed,
+        } };
+      }
+      return { data: [] };
+    });
+    mockedApi.post.mockImplementation(async () => {
+      received = true;
+      return { data: {} };
+    });
+    mockedApi.patch.mockImplementation(async () => {
+      completed = true;
+      return { data: {} };
+    });
+
+    render(<PagamentosPage />);
+    const details = await screen.findByRole('button', { name: 'Ver detalhes' });
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+    expect(mockedApi.get.mock.calls.map(([url]) => url)).toEqual(['/pagamentos', '/entregas', '/pagamentos/relatorio']);
+
+    await user.click(details);
+    expect(details).toHaveAttribute('aria-expanded', 'true');
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Pix recebido' }));
+    expect(mockedApi.post).toHaveBeenCalledWith(
+      `${receiptPath}/confirmar`,
+      { valor: 50, formaPagamento: 'PIX', referenciaRecebedor: 'recebedor-ref' },
+      { headers: { 'Idempotency-Key': expect.any(String) } },
+    );
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Recebimentos pendentes' })).not.toBeInTheDocument());
+    const closeout = screen.getByRole('button', { name: 'Finalizar entrega' });
+    await waitFor(() => expect(closeout).toBeEnabled());
+    await user.click(closeout);
+    expect(mockedApi.patch).toHaveBeenCalledWith(
+      `/entregas/${entregaId}/status`, { status: 'ENTREGUE' }, { headers: { 'If-Match': '8' } },
+    );
   });
 
   it('reenvia o pagamento com mesma chave e mesmo payload após reload', async () => {

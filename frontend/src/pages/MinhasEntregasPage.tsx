@@ -1,70 +1,49 @@
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { message, useLocale } from '../i18n';
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MessageCircle, Phone, Search } from "lucide-react";
 import { OperacaoEntrega } from "../components/OperacaoEntrega";
 import { EmptyState, ErrorState, LoadingState } from "../components/AsyncState";
 import { useOperacao } from "../hooks/useOperacao";
-import { api } from "../services/api";
-import { apiErrorMessage } from "../services/apiError";
-import { EntregaOperacional, StatusEntrega } from "../types";
+import { entregaEncerrada } from "../utils/deliveryStatus";
 
-const finais = ["ENTREGUE", "CANCELADA", "DEVOLVIDA", "FALHA_OPERACIONAL"];
 export function MinhasEntregasPage() {
   useLocale();
   const { items, loading, error, load } = useOperacao();
   const [params, setParams] = useSearchParams();
   const busca = params.get("busca") || "";
   const filtro = params.get("filtro") || "ATIVAS";
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
-  const visible = useMemo(
-    () =>
-      items.filter(
-        (e) =>
-          (filtro === "TODAS" ||
-            (filtro === "CONCLUIDAS"
-              ? e.status === "ENTREGUE"
-              : !finais.includes(e.status))) &&
-          [
-            e.codigo,
-            e.clienteNome,
-            e.destinatarioNome,
-            e.bairroOrigem,
-            e.bairroDestino,
-            e.enderecoDestino,
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(busca.toLowerCase()),
-      ),
-    [items, busca, filtro],
-  );
+  const entregaAberta = params.get("entrega");
+  const visible = useMemo(() => {
+    const filtradas = items.filter(
+      (e) =>
+        (filtro === "TODAS" ||
+          (filtro === "CONCLUIDAS"
+            ? e.status === "ENTREGUE"
+            : !entregaEncerrada(e.status))) &&
+        [
+          e.codigo,
+          e.clienteNome,
+          e.destinatarioNome,
+          e.bairroOrigem,
+          e.bairroDestino,
+          e.enderecoDestino,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(busca.toLowerCase()),
+    );
+    const destino = items.find((entrega) => entrega.id === entregaAberta);
+    return destino && !filtradas.includes(destino) ? [destino, ...filtradas] : filtradas;
+  }, [items, busca, filtro, entregaAberta]);
   function atualizar(chave: string, valor: string) {
     const p = new URLSearchParams(params);
-    p.set(chave, valor);
+    if (chave !== "entrega") p.delete("entrega");
+    if (valor) p.set(chave, valor);
+    else p.delete(chave);
     setParams(p, { replace: true });
-  }
-  async function avancar(e: EntregaOperacional, status: StatusEntrega) {
-    if (busy) return;
-    setBusy(true);
-    setActionError("");
-    try {
-      await api.patch(
-        "/entregas/minhas-entregas/" + e.id + "/status",
-        { status },
-        { headers: { "If-Match": String(e.versao) } },
-      );
-      await load();
-    } catch (r) {
-      setActionError(
-        apiErrorMessage(r, message("entregador.entregas.nao.foi.possivel.atualizar.a.entrega")),
-      );
-    } finally {
-      setBusy(false);
-    }
   }
   if (loading)
     return (
@@ -77,7 +56,7 @@ export function MinhasEntregasPage() {
       <section className="panelCard">
         <div className="panelCardHeader">
           <div>
-            <h1>{message("entregador.entregas.minhas.entregas")}</h1>
+            <h2>{message("entregador.entregas.minhas.entregas")}</h2>
             <p>
               {message("entregador.entregas.execute.as.paradas.na.ordem.planejada.e.confira.o.recebimento")} </p>
           </div>
@@ -112,11 +91,6 @@ export function MinhasEntregasPage() {
         {error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : null}
-        {actionError ? (
-          <p role="alert" className="errorMessage">
-            {actionError}
-          </p>
-        ) : null}
         {!visible.length ? (
           <EmptyState
             title={message("entregador.entregas.nenhuma.entrega.encontrada")}
@@ -128,14 +102,14 @@ export function MinhasEntregasPage() {
             <details
               key={e.id}
               className="deliveryAccordion"
-              open={params.get("entrega") === e.id}
+              open={entregaAberta === e.id}
             >
               <summary
                 onClick={(event) => {
                   event.preventDefault();
                   atualizar(
                     "entrega",
-                    params.get("entrega") === e.id ? "" : e.id,
+                    entregaAberta === e.id ? "" : e.id,
                   );
                 }}
               >
@@ -158,7 +132,7 @@ export function MinhasEntregasPage() {
                   {domainLabel(e.status)}
                 </span>
               </summary>
-              {params.get("entrega") === e.id ? (
+              {entregaAberta === e.id ? (
                 <div className="deliveryExpanded">
                   <p>
                     {e.descricaoMercadoria}
@@ -181,29 +155,10 @@ export function MinhasEntregasPage() {
                   <OperacaoEntrega
                     entregaId={e.id}
                     versao={e.versao}
+                    status={e.status}
                     perfil="ENTREGADOR"
-                    onChange={() => void load()}
+                    onChange={load}
                   />
-                  {e.status === "ENTREGADOR_DESIGNADO" ? (
-                    <button
-                      className="darkButton"
-                      disabled={busy}
-                      onClick={() => void avancar(e, "COLETADA")}
-                    >
-                      {message("entregador.entregas.confirmar.etapa.de.coleta")} </button>
-                  ) : null}
-                  {e.status === "COLETADA" ||
-                  e.status === "TENTATIVA_FALHOU" ? (
-                    <button
-                      className="darkButton"
-                      disabled={busy}
-                      onClick={() => void avancar(e, "EM_ROTA")}
-                    >
-                      {e.status === "COLETADA"
-                        ? message("entregador.entregas.iniciar.rota")
-                        : message("entregador.entregas.retomar.rota")}
-                    </button>
-                  ) : null}
                 </div>
               ) : null}
             </details>

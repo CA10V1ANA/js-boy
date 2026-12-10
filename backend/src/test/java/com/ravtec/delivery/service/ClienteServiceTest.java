@@ -10,6 +10,7 @@ import com.ravtec.delivery.dto.ClienteRequest;
 import com.ravtec.delivery.dto.StatusRequest;
 import com.ravtec.delivery.entity.Cliente;
 import com.ravtec.delivery.entity.Usuario;
+import com.ravtec.delivery.exception.ConflitoException;
 import com.ravtec.delivery.entity.Entregador;
 import com.ravtec.delivery.entity.PerfilAcesso;
 import com.ravtec.delivery.exception.RecursoNaoEncontradoException;
@@ -110,7 +111,7 @@ class ClienteServiceTest {
     @Test
     void deveAlterarStatusDoCliente() {
         var cliente = criarCliente();
-        when(clienteRepository.findById(cliente.getId())).thenReturn(Optional.of(cliente));
+        when(clienteRepository.buscarParaAtualizacao(cliente.getId())).thenReturn(Optional.of(cliente));
 
         var response = clienteService.alterarStatus(cliente.getId(), new StatusRequest(false));
 
@@ -124,7 +125,8 @@ class ClienteServiceTest {
         usuario.setId(UUID.randomUUID());
         usuario.setAtivo(true);
         cliente.setUsuario(usuario);
-        when(clienteRepository.findById(cliente.getId())).thenReturn(Optional.of(cliente));
+        when(clienteRepository.buscarParaAtualizacao(cliente.getId())).thenReturn(Optional.of(cliente));
+        when(usuarioRepository.buscarParaAtualizacao(usuario.getId())).thenReturn(Optional.of(usuario));
 
         clienteService.alterarStatus(cliente.getId(), new StatusRequest(false));
 
@@ -132,6 +134,26 @@ class ClienteServiceTest {
         verify(refreshTokenRepository).revogarAtivosDoUsuario(
             org.mockito.ArgumentMatchers.eq(usuario.getId()), org.mockito.ArgumentMatchers.any()
         );
+    }
+
+    @Test
+    void reativarClienteReativaAcessoMasPreservaBloqueioDeClienteAnonimizado() {
+        var cliente = criarCliente();
+        cliente.setAtivo(false);
+        var usuario = new Usuario();
+        usuario.setId(UUID.randomUUID());
+        usuario.setAtivo(false);
+        cliente.setUsuario(usuario);
+        when(clienteRepository.buscarParaAtualizacao(cliente.getId())).thenReturn(Optional.of(cliente));
+        when(clienteRepository.foiAnonimizado(cliente.getId())).thenReturn(true, false);
+        when(usuarioRepository.buscarParaAtualizacao(usuario.getId())).thenReturn(Optional.of(usuario));
+
+        assertThatThrownBy(() -> clienteService.alterarStatus(cliente.getId(), new StatusRequest(true)))
+            .isInstanceOf(ConflitoException.class);
+        assertThat(usuario.isAtivo()).isFalse();
+
+        assertThat(clienteService.alterarStatus(cliente.getId(), new StatusRequest(true)).ativo()).isTrue();
+        assertThat(usuario.isAtivo()).isTrue();
     }
 
     @Test

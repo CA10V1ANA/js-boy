@@ -1,10 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { LoginPage } from '../pages/LoginPage';
 import { AppLayout } from '../layouts/AppLayout';
 import { AppearancePreferences } from './AppearancePreferences';
+import { PublicHeader } from '../pages/LandingPage';
 import { setLocale, setTheme } from '../preferences';
 
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: { id: 'owner', nome: 'Caio', perfil: 'PROPRIETARIO' }, login: vi.fn(), logout: vi.fn(), entrarGoogle: vi.fn() }) }));
@@ -41,6 +42,36 @@ describe('Preferências de aparência e idioma', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es');
     expect(screen.getByRole('link', { name: 'Pagos' })).toHaveAttribute('href', '/pagamentos');
     expect(screen.getByRole('link', { name: /Conversaciones/ })).toHaveTextContent('2');
+  });
+
+  it('fecha o menu lateral com Escape, devolve o foco e fecha ao navegar para ajuda', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/dashboard']}><AppLayout /></MemoryRouter>);
+    const trigger = screen.getByRole('button', { name: 'Abrir menu' });
+    await user.click(trigger);
+    const drawer = screen.getByRole('dialog', { name: 'Menu principal' });
+    expect(within(drawer).getByRole('button', { name: 'Fechar menu' })).toHaveFocus();
+    expect(within(drawer).getByRole('group', { name: 'Financeiro' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
+    await user.click(within(drawer).getByRole('link', { name: 'Ajuda e contato' }));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajuda e contato' })).toBeInTheDocument();
+  });
+
+  it('fecha o menu do site com Escape e com clique fora', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><PublicHeader /><button type="button">Fora do menu</button></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Abrir menu' }));
+    expect(screen.getByRole('link', { name: 'Início' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    const trigger = screen.getByRole('button', { name: 'Abrir menu' });
+    expect(trigger).toHaveFocus();
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Fora do menu' }));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('persiste o tema e sincroniza idioma e tema entre abas', async () => {

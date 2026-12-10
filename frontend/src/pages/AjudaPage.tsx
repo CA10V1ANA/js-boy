@@ -5,6 +5,7 @@ import { apiErrorMessage } from "../services/apiError";
 import { useAuth } from "../contexts/AuthContext";
 import { useAreaOperacional } from "../hooks/useAreaOperacional";
 import { ConfiguracaoEmpresa } from "../types";
+import { whatsappHref } from '../utils/whatsapp';
 
 export function AjudaPage() {
   useLocale();
@@ -12,6 +13,7 @@ export function AjudaPage() {
   const operacional = useAreaOperacional();
   const [contato, setContato] = useState<ConfiguracaoEmpresa | null>(null);
   const [error, setError] = useState("");
+  const whatsapp = whatsappHref(contato?.whatsapp, undefined, false);
   useEffect(() => {
     api
       .get<ConfiguracaoEmpresa>(
@@ -31,7 +33,7 @@ export function AjudaPage() {
   return (
     <main className="page">
       <section className="panelCard notificationPanel">
-        <h1>{message("ajuda.ajuda.e.contato")}</h1>
+        <h2>{message("ajuda.ajuda.e.contato")}</h2>
         <p>
           {message("ajuda.para.duvidas.sobre.uma.entrega.use.conversar.mensagens.nao.alteram.p")} </p>
         {error ? <p role="alert">{error}</p> : null}
@@ -45,12 +47,12 @@ export function AjudaPage() {
                   {message("ajuda.ligar.para")} {contato.telefone}
                 </a>
               ) : null}
-              {contato.whatsapp ? (
+              {whatsapp ? (
                 <a
                   className="secondaryButton"
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={`https://wa.me/${contato.whatsapp.replace(/\D/g, "")}`}
+                  href={whatsapp}
                 >
                   {message("ajuda.whatsapp.de.atendimento")} </a>
               ) : null}

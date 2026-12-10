@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '../components/AsyncState';
 import { api } from '../services/api';
 import { apiErrorMessage } from '../services/apiError';
 import { formatPhone } from '../utils/inputMasks';
+import { whatsappHref } from '../utils/whatsapp';
 import type { RastreamentoPublico } from '../types/p2';
 
 const label = domainLabel;
@@ -39,6 +40,7 @@ export function RastreamentoPage() {
   useEffect(() => { void load(); }, [load]);
   if (loading) return <main className="trackingPage"><AppearancePreferences /><LoadingState label={message("rastreamento.consultando.rastreamento")} /></main>;
   if (error || !data) return <main className="trackingPage"><AppearancePreferences /><ErrorState message={error || message("rastreamento.rastreamento.indisponivel")} onRetry={() => void load()} /></main>;
+  const whatsapp = whatsappHref(data.empresa.whatsapp, undefined, false);
 
   return (
     <main className="trackingPage">
@@ -59,7 +61,7 @@ export function RastreamentoPage() {
       <section className="panelCard trackingContact">
         <h2>{data.empresa.nome}</h2>
         {data.empresa.telefone ? <a href={`tel:${data.empresa.telefone}`}>{formatPhone(data.empresa.telefone)}</a> : null}
-        {data.empresa.whatsapp ? <a href={`https://wa.me/${data.empresa.whatsapp}`}>{message("rastreamento.whatsapp")}</a> : null}
+        {whatsapp ? <a href={whatsapp}>{message("rastreamento.whatsapp")}</a> : null}
         {data.empresa.email ? <a href={`mailto:${data.empresa.email}`}>{data.empresa.email}</a> : null}
         {data.empresa.horario ? <p>{data.empresa.horario}</p> : null}
       </section>

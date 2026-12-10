@@ -7,6 +7,7 @@ import com.ravtec.delivery.dto.HistoricoClienteResponse;
 import com.ravtec.delivery.dto.HistoricoEntregaResponse;
 import com.ravtec.delivery.dto.HistoricoOperacionalResponse;
 import com.ravtec.delivery.entity.Entrega;
+import com.ravtec.delivery.service.EntregaStatusPolicy;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,7 +30,10 @@ public class EntregaMapper {
             entrega.isPossuiRetorno(), entrega.getTaxaRetornoAplicada(), entrega.getTempoEsperaMinutos(),
             entrega.getTaxaEsperaAplicada(), entrega.getValorNegociado(), entrega.getStatus(),
             entrega.getConcluidaEm(), entrega.getCriadoEm(),
-            historico, entrega.getVersion(), entrega.getFormaPagamento()
+            historico, entrega.getVersion(), entrega.getFormaPagamento(),
+            EntregaStatusPolicy.podeEditar(entrega.getStatus()),
+            EntregaStatusPolicy.podeDesignar(entrega.getStatus()),
+            EntregaStatusPolicy.destinosPossiveis(entrega.getStatus(), entrega.getEntregador() != null)
         );
     }
 

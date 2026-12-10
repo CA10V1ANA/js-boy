@@ -2,7 +2,8 @@ import { CadastroClientePage } from './pages/CadastroClientePage';
 import './preferences';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
 import './styles.css';
 import './p1-vars.css';
 import './p1.css';
@@ -13,13 +14,13 @@ import './overview.css';
 import './themes.css';
 import './account.css';
 import './responsive.css';
-import './services/authToken';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './layouts/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ClientesPage } from './pages/ClientesPage';
+import { ContatosPage } from './pages/ContatosPage';
 import { EntregadoresPage } from './pages/EntregadoresPage';
 import { EntregasPage } from './pages/EntregasPage';
 import { EntregadorOverviewPage } from './pages/EntregadorOverviewPage';
@@ -27,6 +28,7 @@ import { ConversasPage } from './pages/ConversasPage';
 import { NotificacoesPage } from './pages/NotificacoesPage';
 import { EnderecosPage } from './pages/EnderecosPage';
 import { MeuPerfilPage } from './pages/MeuPerfilPage';
+import { SegurancaConta } from './components/SegurancaConta';
 import { ClientePagamentosPage } from './pages/ClientePagamentosPage';
 import { AjudaPage } from './pages/AjudaPage';
 import { MinhasEntregasPage } from './pages/MinhasEntregasPage';
@@ -46,14 +48,22 @@ import { EsqueciSenhaPage } from './pages/EsqueciSenhaPage';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { RoleRoute } from './routes/RoleRoute';
 import { roleHomePath } from './routes/roleHome';
-import { useAuth } from './contexts/AuthContext';
+import { useAreaOperacional } from './hooks/useAreaOperacional';
 import {
-  CompaniesPage, ContactPage, HowItWorksPage, LandingPage, PublicLayout, ServicesPage,
+  CompaniesPage, ContactPage, HowItWorksPage, LandingPage, NotFoundPage, PublicLayout, ServicesPage,
 } from './pages/LandingPage';
 
 function HomeRedirect() {
   const { usuario } = useAuth();
   return <Navigate to={usuario ? roleHomePath(usuario.perfil) : '/login'} replace />;
+}
+
+function CaixaDeEntrada({ children }: { children: ReactNode }) {
+  const operacional = useAreaOperacional();
+  const { pathname, search, hash } = useLocation();
+  return operacional
+    ? <Navigate to={{ pathname: '/operacional' + pathname.replace(/\/+$/, '').toLowerCase(), search, hash }} replace />
+    : children;
 }
 
 const router = createBrowserRouter([
@@ -65,6 +75,7 @@ const router = createBrowserRouter([
       { path: 'como-funciona', element: <HowItWorksPage /> }, { path: 'para-empresas', element: <CompaniesPage /> },
       { path: 'contato', element: <ContactPage /> },
       { path: 'politica-de-privacidade', element: <PoliticaPrivacidadePage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
   { path: '/cadastro', element: <CadastroClientePage /> },
@@ -79,13 +90,14 @@ const router = createBrowserRouter([
       element: <AppLayout />,
       children: [
         { path: '/app', element: <HomeRedirect /> },
-        { path: '/conversas', element: <ConversasPage /> },
-        { path: '/notificacoes', element: <NotificacoesPage /> },
+        { path: '/conversas', element: <CaixaDeEntrada><ConversasPage /></CaixaDeEntrada> },
+        { path: '/notificacoes', element: <CaixaDeEntrada><NotificacoesPage /></CaixaDeEntrada> },
         { path: '/ajuda', element: <AjudaPage /> },
         {
           element: <RoleRoute perfis={['PROPRIETARIO']} />,
           children: [
             { path: '/dashboard', element: <DashboardPage /> }, { path: '/clientes', element: <ClientesPage /> },
+            { path: '/contatos', element: <ContatosPage /> },
             { path: '/entregadores', element: <EntregadoresPage /> }, { path: '/entregas', element: <EntregasPage /> },
             { path: '/pagamentos', element: <PagamentosPage /> }, { path: '/relatorios', element: <RelatoriosPage /> },
             { path: '/auditoria', element: <AuditoriaPage /> }, { path: '/usuarios', element: <UsuariosPage /> },
@@ -93,6 +105,7 @@ const router = createBrowserRouter([
             { path: '/configuracoes/empresa', element: <ConfiguracaoEmpresaPage /> },
             { path: '/privacidade', element: <PrivacidadePage /> },
             { path: '/financeiro', element: <RazaoFinanceiraPage /> },
+            { path: '/conta', element: <main className="page profilePage"><div className="panelCard profileSecurityCard"><SegurancaConta /></div></main> },
           ],
         },
         {

@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../services/api';
 import { ContactForm } from './ContactForm';
@@ -17,7 +18,7 @@ describe('ContactForm', () => {
 
   it('valida os campos antes do envio', async () => {
     const user = userEvent.setup();
-    render(<ContactForm />);
+    render(<MemoryRouter><ContactForm /></MemoryRouter>);
 
     await user.click(screen.getByRole('button', { name: 'Enviar solicitação' }));
 
@@ -28,7 +29,7 @@ describe('ContactForm', () => {
   it('envia ao endpoint publico e mostra o protocolo', async () => {
     mockedPost.mockResolvedValue({ data: { protocolo: 'CONTATO-123' } } as never);
     const user = userEvent.setup();
-    render(<ContactForm />);
+    render(<MemoryRouter><ContactForm /></MemoryRouter>);
 
     await user.type(screen.getByLabelText('Nome'), 'Maria Souza');
     await user.type(screen.getByLabelText(/Empresa/), 'Loja Exemplo');

@@ -2,7 +2,7 @@ import { message } from '../i18n';
 import { serverMessage } from '../i18n/server';
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import {
-  clearStoredAuth, getStoredToken, getStoredUser, updateStoredTokens,
+  clearStoredAuth, getAuthSessionRevision, getStoredToken, getStoredUser, updateStoredTokens,
 } from './authStorage';
 import { emitToast } from './toastBus';
 
@@ -30,34 +30,44 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; suppressErrorToast?: boolean };
-let refreshPromise: Promise<string> | null = null;
-function authEndpoint(url?: string) {
-  // /auth/me requires the current session, including renewal after a page reload.
-  const path = url?.split('?')[0];
-  return Boolean(path?.includes('/auth/')) && !path?.endsWith('/auth/me');
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _sessionRevision?: number; suppressErrorToast?: boolean };
+let refresh: { revision: number; promise: Promise<string> } | null = null;
+
+function requestPath(url?: string) {
+  if (!url || !api.defaults.baseURL) return '';
+  const base = new URL(api.defaults.baseURL);
+  const target = new URL(url, base);
+  const prefix = base.pathname.replace(/\/$/, '');
+  return target.origin === base.origin && prefix && target.pathname.startsWith(`${prefix}/`)
+    ? target.pathname.slice(prefix.length)
+    : target.pathname;
 }
 
-async function refreshAccessToken() {
-  // If no user is stored, we don't have a session to refresh
-  if (!getStoredUser()) throw new Error(message("api.sessao.sem.renovacao"));
-  
+function publicEndpoint(path: string) {
+  return path.startsWith('/public/') || (path.startsWith('/auth/') && path !== '/auth/me');
+}
+
+async function refreshAccessToken(revision: number) {
   const response = await axios.post<{ token: string }>(
-    `${apiBaseUrl()}/auth/refresh`,
+    `${api.defaults.baseURL}/auth/refresh`,
     {},
     {
       withCredentials: true,
       headers: { 'X-Correlation-ID': crypto.randomUUID() },
     }
   );
-  
+  if (revision !== getAuthSessionRevision()) {
+    throw new Error(message("api.sessao.sem.renovacao"));
+  }
   updateStoredTokens(response.data.token);
   return response.data.token;
 }
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use((config: RetryConfig) => {
+  config._sessionRevision = getAuthSessionRevision();
+  config.headers['X-Correlation-ID'] ??= crypto.randomUUID();
   const token = getStoredToken();
-  if (token && !authEndpoint(config.url)) {
+  if (token && !publicEndpoint(requestPath(config.url))) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -67,30 +77,42 @@ api.interceptors.response.use((response) => response, async (reason: AxiosError<
   if (reason.code === 'ERR_CANCELED') return Promise.reject(reason);
   const status = reason.response?.status;
   const config = reason.config as RetryConfig | undefined;
-  
-  // Try to refresh if we get a 401, we haven't retried yet, and we are not an auth endpoint, and we think we have a session
-  if (status === 401 && config && !config._retry && !authEndpoint(config.url) && getStoredUser()) {
-    config._retry = true;
-    try {
-      refreshPromise ??= refreshAccessToken().finally(() => { refreshPromise = null; });
-      const token = await refreshPromise;
-      config.headers.Authorization = `Bearer ${token}`;
-      return api(config);
-    } catch {
-      clearStoredAuth();
-      if (window.location.pathname !== '/login') window.location.assign('/login');
-      return Promise.reject(reason);
+  const path = requestPath(config?.url);
+  const revision = getAuthSessionRevision();
+
+  if (status === 401 && config && !publicEndpoint(path)) {
+    if (config._sessionRevision !== revision) return Promise.reject(reason);
+    if (!config._retry && getStoredUser()) {
+      config._retry = true;
+      try {
+        const cachedToken = getStoredToken();
+        if (cachedToken && config.headers.Authorization !== `Bearer ${cachedToken}`) {
+          return api(config);
+        }
+        if (refresh?.revision !== revision) {
+          const promise = refreshAccessToken(revision).finally(() => {
+            if (refresh?.revision === revision) refresh = null;
+          });
+          refresh = { revision, promise };
+        }
+        const token = await refresh.promise;
+        if (revision !== getAuthSessionRevision()) return Promise.reject(reason);
+        config.headers.Authorization = `Bearer ${token}`;
+        return api(config);
+      } catch {
+        if (revision === getAuthSessionRevision()) clearStoredAuth();
+        return Promise.reject(reason);
+      }
     }
-  }
-  
-  if (status === 401 && !authEndpoint(config?.url)) {
     clearStoredAuth();
-    if (window.location.pathname !== '/login') window.location.assign('/login');
+    return Promise.reject(reason);
   }
-  
-  if (!config?.suppressErrorToast) {
-    const errorMessage = reason.response?.data?.message || reason.message || message("api.erro.inesperado.tente.novamente.mais.tarde");
-    emitToast(serverMessage(errorMessage, reason.response?.data?.code), 'error');
+
+  if (config?.suppressErrorToast || publicEndpoint(path) || path === '/auth/me' || path === '/conta' || path.startsWith('/conta/')) {
+    return Promise.reject(reason);
   }
+
+  const errorMessage = reason.response?.data?.message || reason.message || message("api.erro.inesperado.tente.novamente.mais.tarde");
+  emitToast(serverMessage(errorMessage, reason.response?.data?.code), 'error');
   return Promise.reject(reason);
 });

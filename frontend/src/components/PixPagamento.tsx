@@ -1,6 +1,7 @@
+import type { ComponentProps } from 'react';
 import { OperacaoEntrega } from './OperacaoEntrega';
 
 /** Compatibilidade para consumidores antigos: apresenta o Pix direto autorizado. */
-export function PixPagamento({ entregaId }: { entregaId: string }) {
-  return <OperacaoEntrega entregaId={entregaId} />;
+export function PixPagamento(props: ComponentProps<typeof OperacaoEntrega>) {
+  return <OperacaoEntrega {...props} />;
 }

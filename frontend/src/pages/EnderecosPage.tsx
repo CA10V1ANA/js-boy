@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { api } from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
 import { Modal } from "../components/Modal";
+import { ConfirmDialog, FeedbackMessage, LoadingState } from '../components/AsyncState';
 
 export type Endereco = {
   id: string;
@@ -37,12 +38,19 @@ export function EnderecosPage() {
   const [editing, setEditing] = useState<Endereco | null>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState('');
+  const [pending, setPending] = useState<Endereco | null>(null);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   async function load() {
+    setLoading(true);
+    setError('');
     try {
       setItems((await api.get<Endereco[]>("/cliente/enderecos")).data);
     } catch (r) {
       setError(apiErrorMessage(r, message("enderecos.nao.foi.possivel.carregar.enderecos")));
+    } finally {
+      setLoading(false);
     }
   }
   useEffect(() => {
@@ -52,7 +60,7 @@ export function EnderecosPage() {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    setError("");
+    setActionError('');
     try {
       if (editing)
         await api.put(`/cliente/enderecos/${editing.id}`, form, {
@@ -62,7 +70,24 @@ export function EnderecosPage() {
       setOpen(false);
       await load();
     } catch (r) {
-      setError(apiErrorMessage(r, message("enderecos.nao.foi.possivel.salvar.o.endereco")));
+      setActionError(apiErrorMessage(r, message("enderecos.nao.foi.possivel.salvar.o.endereco")));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remover() {
+    if (!pending || busy) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      await api.delete(`/cliente/enderecos/${pending.id}`, {
+        headers: { 'If-Match': String(pending.versao) },
+      });
+      setPending(null);
+      await load();
+    } catch (reason) {
+      setActionError(apiErrorMessage(reason, message('enderecos.nao.foi.possivel.remover')));
     } finally {
       setBusy(false);
     }
@@ -71,12 +96,13 @@ export function EnderecosPage() {
     <main className="page addressPage">
       <section className="panelCard notificationPanel">
         <div className="panelCardHeader">
-          <h1>{message("enderecos.enderecos.e.contatos")}</h1>
+          <h2>{message("enderecos.enderecos.e.contatos")}</h2>
           <button
             className="primaryButton"
             onClick={() => {
               setForm(empty);
               setEditing(null);
+              setActionError('');
               setOpen(true);
             }}
           >
@@ -85,7 +111,7 @@ export function EnderecosPage() {
         <p>
           {message("enderecos.locais.frequentes.para.novas.solicitacoes.alteracoes.aqui.preservam.")} </p>
         {error ? <p role="alert">{error}</p> : null}
-        {!items.length ? <p>{message("enderecos.nenhum.endereco.salvo")}</p> : null}
+        {loading ? <LoadingState /> : !items.length && !error ? <p>{message("enderecos.nenhum.endereco.salvo")}</p> : null}
         {items.map((item) => (
           <article key={item.id} className="notificationRow">
             <div>
@@ -101,8 +127,14 @@ export function EnderecosPage() {
               <button
                 className="secondaryButton"
                 onClick={() => {
-                  setForm({ ...empty, ...item });
+                  setForm({
+                    apelido: item.apelido ?? '', endereco: item.endereco ?? '', bairro: item.bairro ?? '',
+                    cidade: item.cidade ?? '', estado: item.estado ?? empty.estado, cep: item.cep ?? '',
+                    complemento: item.complemento ?? '', referencia: item.referencia ?? '',
+                    contatoNome: item.contatoNome ?? '', contatoTelefone: item.contatoTelefone ?? '',
+                  });
                   setEditing(item);
+                  setActionError('');
                   setOpen(true);
                 }}
               >
@@ -110,21 +142,7 @@ export function EnderecosPage() {
               <button
                 className="smallButton"
                 disabled={busy}
-                onClick={async () => {
-                  if (!window.confirm(message("enderecos.remover.o.endereco.value", { value1: item.apelido })))
-                    return;
-                  setBusy(true);
-                  try {
-                    await api.delete(`/cliente/enderecos/${item.id}`, {
-                      headers: { "If-Match": String(item.versao) },
-                    });
-                    await load();
-                  } catch (r) {
-                    setError(apiErrorMessage(r, message("enderecos.nao.foi.possivel.remover")));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
+                onClick={() => { setActionError(''); setPending(item); }}
               >
                 {message("enderecos.remover")} </button>
             </div>
@@ -191,12 +209,16 @@ export function EnderecosPage() {
               />
             </label>
           ))}
-          {error ? <p role="alert">{error}</p> : null}
+          {actionError && <FeedbackMessage tone="error">{actionError}</FeedbackMessage>}
           <button className="primaryButton" disabled={busy}>
             {busy ? message("comum.salvando") : message("enderecos.salvar")}
           </button>
         </form>
       </Modal>
+      <ConfirmDialog open={pending !== null} title={message('enderecos.remover')}
+        description={message('enderecos.remover.o.endereco.value', { value1: pending?.apelido })}
+        confirmLabel={message('enderecos.remover')} danger busy={busy} error={actionError}
+        onCancel={() => setPending(null)} onConfirm={() => void remover()} />
     </main>
   );
 }

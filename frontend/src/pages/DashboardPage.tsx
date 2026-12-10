@@ -1,18 +1,17 @@
 import { domainLabel } from '../i18n/domain';
-import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatDateTime, formatMoney as money, message, useLocale } from '../i18n';
 import {
   BarChart3,
   CheckCircle2,
   ChevronRight,
   Clock,
   DollarSign,
-  MapPin,
   Package,
+  Plus,
   Truck,
   UserPlus,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ErrorState, LoadingState } from '../components/AsyncState';
@@ -42,10 +41,6 @@ type EventoAtividade = {
   | { status: null; valor: number; formaPagamento: FormaPagamento; tipoLancamento: TipoLancamentoFinanceiro }
 );
 
-function money(value: number) {
-  return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-}
-
 function labelStatus(status: StatusEntrega) {
   return domainLabel(status);
 }
@@ -56,10 +51,6 @@ function toneStatus(status: StatusEntrega) {
   if (status === 'EM_ROTA' || status === 'COLETADA' || status === 'ENTREGADOR_DESIGNADO') return 'statusBadge progress';
   if (status === 'AGUARDANDO_ENTREGADOR' || status === 'SOLICITADA') return 'statusBadge pending';
   return 'statusBadge';
-}
-
-function horaCurta(iso: string) {
-  return new Date(iso).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 function apresentarEvento(evento: EventoAtividade) {
@@ -103,12 +94,7 @@ export function DashboardPage() {
   const atividadeConsulta = useApiResource<EventoAtividade[]>(ehProprietario ? '/dashboard/atividade' : null);
   const resumo = resumoConsulta.data;
   const relatorio = financeiroConsulta.data;
-  const [agora, setAgora] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setAgora(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
+  const aguardando = resumo?.aguardando ?? resumo?.solicitadas ?? 0;
 
   const timeline = useMemo(
     () => atividadeConsulta.data?.map((evento) => ({ ...evento, ...apresentarEvento(evento) })),
@@ -134,11 +120,11 @@ export function DashboardPage() {
     },
     {
       label: message("painel.aguardando"),
-      value: resumo ? String(resumo.solicitadas).padStart(2, '0') : '—',
+      value: resumo ? String(aguardando).padStart(2, '0') : '—',
       icon: Clock,
       tone: 'red',
-      delta: (resumo?.solicitadas ?? 0) > 0 ? message("painel.sem.entregador") : message("painel.em.dia"),
-      deltaTone: (resumo?.solicitadas ?? 0) > 0 ? 'warn' : 'vs',
+      delta: aguardando > 0 ? message("painel.sem.entregador") : message("painel.em.dia"),
+      deltaTone: aguardando > 0 ? 'warn' : 'vs',
     },
     {
       label: message("painel.recebido.acumulado"),
@@ -156,16 +142,17 @@ export function DashboardPage() {
   ] as const;
 
   const quickActions = [
+    { label: message('painel.nova.entrega'), sub: message('painel.cadastrar'), icon: Plus, tone: 'yellow', to: '/entregas?nova=1', perfil: 'PROPRIETARIO' },
     { label: message("painel.registrar.pagamento"), sub: message("painel.recebimento"), icon: DollarSign, tone: 'green', to: '/pagamentos', perfil: 'PROPRIETARIO' },
     { label: message("painel.novo.cliente"), sub: message("painel.cadastrar"), icon: UserPlus, tone: 'slate', to: '/clientes', perfil: 'TODOS' },
     { label: message("painel.relatorios"), sub: message("painel.visualizar"), icon: BarChart3, tone: 'navy', to: '/relatorios', perfil: 'PROPRIETARIO' },
   ].filter((acao) => acao.perfil === 'TODOS' || ehProprietario);
 
-  const prioridade = !resumo ? null : resumo.solicitadas > 0
+  const prioridade = !resumo ? null : aguardando > 0
     ? {
         icon: Clock,
         tone: 'warning',
-        title: message("painel.value.value.de.atencao", { value1: resumo.solicitadas, value2: message(resumo.solicitadas === 1 ? 'painel.solicitacao.precisa' : 'painel.solicitacoes.precisam') }),
+        title: message("painel.value.value.de.atencao", { value1: aguardando, value2: message(aguardando === 1 ? 'painel.solicitacao.precisa' : 'painel.solicitacoes.precisam') }),
         description: message("painel.revise.o.pedido.confirme.os.dados.e.designe.o.entregador.quando.esti"),
         action: message("painel.revisar.entregas"),
         to: '/entregas',
@@ -201,46 +188,6 @@ export function DashboardPage() {
 
   return (
     <main className="page">
-      <div className="statusRibbon">
-        <span className="ribbonLive">{message("painel.operacao.ativa")}</span>
-        <div className="ribbonItem">
-          <Package size={17} />
-          <div>
-            <small>{message("painel.entregas")}</small>
-            <strong>{resumo ? String(resumo.totalEntregas).padStart(2, '0') : '—'}</strong>
-          </div>
-        </div>
-        <div className="ribbonItem">
-          <Truck size={17} />
-          <div>
-            <small>{message("painel.em.andamento.2")}</small>
-            <strong className="green">{resumo ? String(resumo.emAndamento).padStart(2, '0') : '—'}</strong>
-          </div>
-        </div>
-        {ehProprietario ? (
-          <>
-            <div className="ribbonItem">
-              <Truck size={17} />
-              <div>
-                <small>{message("painel.em.transito")}</small>
-                <strong>{entregasConsulta.data ? money(entregasConsulta.data.valorEmTransito) : '—'}</strong>
-              </div>
-            </div>
-            <div className="ribbonItem">
-              <DollarSign size={17} />
-              <div>
-                <small>{message("painel.recebido.acumulado.2")}</small>
-                <strong className="amber">{relatorio ? money(relatorio.valorRecebido) : '—'}</strong>
-              </div>
-            </div>
-          </>
-        ) : null}
-        <div className="ribbonClock">
-          <MapPin size={15} />
-          <strong>{agora.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</strong>
-        </div>
-      </div>
-
       {ehProprietario && prioridade && PrioridadeIcon ? (
         <section className={`ownerDailyFocus ${prioridade.tone}`} aria-labelledby="owner-daily-focus-title">
           <span className="ownerDailyFocusIcon"><PrioridadeIcon size={22} /></span>
@@ -303,7 +250,10 @@ export function DashboardPage() {
           {ehProprietario ? (
             <div className="panelCard">
               <div className="panelCardHeader">
-                <h2>{message("painel.entregas.em.andamento")}</h2>
+                <div>
+                  <h2>{message("painel.entregas.em.andamento")}</h2>
+                  {entregasConsulta.data && <p>{message('painel.em.transito')} · {money(entregasConsulta.data.valorEmTransito)}</p>}
+                </div>
                 <button className="smallButton" type="button" onClick={() => navigate('/entregas')}>{message("painel.ver.todas")}</button>
               </div>
               <div className="ownerDeliveryList">
@@ -327,7 +277,7 @@ export function DashboardPage() {
             <div className="panelCard">
               <div className="panelCardHeader" style={{ paddingBottom: 6 }}>
                 <h2>{message("painel.atividade.recente")}</h2>
-                <button className="linkButton" type="button" onClick={() => navigate('/relatorios')}>{message("painel.ver.tudo")}</button>
+                <button className="linkButton" type="button" onClick={() => navigate('/auditoria')}>{message("painel.ver.tudo")}</button>
               </div>
               <div className="timeline">
                 {atividadeConsulta.status === 'loading' && <LoadingState />}
@@ -341,7 +291,7 @@ export function DashboardPage() {
                       <span className="timelineLine" />
                     </div>
                     <div className="timelineBody">
-                      <time dateTime={evento.quando}>{horaCurta(evento.quando)}</time>
+                      <time dateTime={evento.quando}>{formatDateTime(evento.quando, { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Fortaleza' })}</time>
                       <p>{evento.texto}</p>
                       <small>{evento.clienteNome}</small>
                     </div>

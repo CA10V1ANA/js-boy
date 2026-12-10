@@ -1,15 +1,13 @@
-import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { CalendarDays, Landmark, PlusCircle, Search } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { FeedbackMessage } from '../components/AsyncState';
+import { FechamentosFinanceiros } from '../components/FechamentosFinanceiros';
 import { api } from '../services/api';
 import { apiErrorMessage, idempotencyKey } from '../services/apiError';
+import type { Entregador } from '../types';
 import type { RelatorioRazao, ResumoFaturamentoAgrupado, TipoRazao } from '../types/p3';
 import { businessDate } from '../utils/businessDate';
-
-const money = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
 
 const getOptions = (): Array<{ value: TipoRazao; label: string }> => ([
   { value: 'DESPESA', label: message("financeiro.razao.despesa") },
@@ -68,15 +66,30 @@ export function RazaoFinanceiraPage() {
   const [type, setType] = useState<TipoRazao>('DESPESA');
   const [description, setDescription] = useState('');
   const [value, setValue] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [competencia, setCompetencia] = useState(today);
+  const [observacao, setObservacao] = useState('');
+  const [entregadorId, setEntregadorId] = useState('');
+  const [entregadores, setEntregadores] = useState<Entregador[] | null>(null);
+  const [erroEntregadores, setErroEntregadores] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const sending = useRef(false);
+  const reportRequest = useRef(0);
+  const intent = useRef<{ payload: string; key: string } | null>(null);
 
   async function load() {
-    setFeedback('');
+    const request = ++reportRequest.current;
+    setLoading(true);
     try {
       const response = await api.get<RelatorioRazao>('/financeiro/relatorio', { params: { inicio, fim } });
-      setReport(response.data);
+      if (request === reportRequest.current) setReport(response.data);
     } catch (reason) {
-      setFeedback(apiErrorMessage(reason, message("financeiro.razao.nao.foi.possivel.gerar.o.relatorio")));
+      if (request === reportRequest.current) {
+        setFeedback({ tone: 'error', text: apiErrorMessage(reason, message("financeiro.razao.nao.foi.possivel.gerar.o.relatorio")) });
+      }
+    } finally {
+      if (request === reportRequest.current) setLoading(false);
     }
   }
 
@@ -84,22 +97,54 @@ export function RazaoFinanceiraPage() {
     void load();
   }, []);
 
+  useEffect(() => {
+    if (type !== 'REPASSE_ENTREGADOR' || entregadores) return;
+    const controller = new AbortController();
+    setErroEntregadores('');
+    api.get<Entregador[]>('/entregadores', { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setEntregadores(data);
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) {
+          setErroEntregadores(apiErrorMessage(reason, message("financeiro.razao.erro.entregadores")));
+        }
+      });
+    return () => controller.abort();
+  }, [type, entregadores]);
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setFeedback('');
+    if (sending.current || !description.trim()) return;
+    const payload = {
+      tipo: type,
+      descricao: description.trim(),
+      valor: Number(value),
+      competencia,
+      entregadorId: type === 'REPASSE_ENTREGADOR' ? entregadorId || null : null,
+      observacao: observacao.trim() || null,
+    };
+    const fingerprint = JSON.stringify(payload);
+    if (intent.current?.payload !== fingerprint) {
+      intent.current = { payload: fingerprint, key: idempotencyKey('razao') };
+    }
+    sending.current = true;
+    setBusy(true);
+    setFeedback(null);
     try {
-      await api.post('/financeiro/lancamentos', {
-        tipo: type,
-        descricao: description,
-        valor: Number(value),
-        competencia: fim,
-      }, { headers: { 'Idempotency-Key': idempotencyKey('razao') } });
+      await api.post('/financeiro/lancamentos', payload, { headers: { 'Idempotency-Key': intent.current.key } });
+      intent.current = null;
       setDescription('');
       setValue('');
-      setFeedback(message("financeiro.razao.lancamento.registrado.com.sucesso"));
+      setObservacao('');
+      setEntregadorId('');
+      setFeedback({ tone: 'success', text: message("financeiro.razao.lancamento.registrado.com.sucesso") });
       await load();
     } catch (reason) {
-      setFeedback(apiErrorMessage(reason, message("financeiro.razao.nao.foi.possivel.registrar")));
+      setFeedback({ tone: 'error', text: apiErrorMessage(reason, message("financeiro.razao.nao.foi.possivel.registrar")) });
+    } finally {
+      sending.current = false;
+      setBusy(false);
     }
   }
 
@@ -107,7 +152,7 @@ export function RazaoFinanceiraPage() {
     <main className="page">
       <div className="pageHeader">
         <div>
-          <h1>{message("financeiro.razao.faturamento.mensal")}</h1>
+          <h2>{message("financeiro.razao.faturamento.mensal")}</h2>
           <p>{message("financeiro.razao.competencia.por.entrega.concluida.recebimentos.de.caixa.e.resultado.")}</p>
         </div>
       </div>
@@ -119,8 +164,8 @@ export function RazaoFinanceiraPage() {
         </div>
       </section>
       {feedback ? (
-        <FeedbackMessage tone={feedback.startsWith('Não') ? 'error' : 'success'}>
-          {feedback}
+        <FeedbackMessage tone={feedback.tone}>
+          {feedback.text}
         </FeedbackMessage>
       ) : null}
       <div className="financeGrid">
@@ -132,20 +177,35 @@ export function RazaoFinanceiraPage() {
             </div>
           </div>
           <form className="financeForm" onSubmit={submit}>
-            <label>{message("financeiro.razao.tipo")} <select value={type} onChange={(event) => setType(event.target.value as TipoRazao)}>
+            <label>{message("financeiro.razao.tipo")} <select value={type} disabled={busy} onChange={(event) => setType(event.target.value as TipoRazao)}>
                 {getOptions().map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
             </label>
-            <label>{message("financeiro.razao.descricao")} <input required placeholder={message("financeiro.razao.ex.combustivel.da.semana")} value={description}
+            <label>{message("financeiro.razao.descricao")} <input required maxLength={180} disabled={busy} placeholder={message("financeiro.razao.ex.combustivel.da.semana")} value={description}
                 onChange={(event) => setDescription(event.target.value)} />
             </label>
-            <label>{message("financeiro.razao.valor")} <input required min="0.01" step="0.01" type="number" placeholder="0,00" value={value}
+            <label>{message("financeiro.razao.valor")} <input required min="0.01" step="0.01" type="number" disabled={busy} placeholder="0,00" value={value}
                 onChange={(event) => setValue(event.target.value)} />
             </label>
-            <button className="primaryButton" type="submit">
-              <PlusCircle size={17} /> {message("financeiro.razao.registrar.lancamento")} </button>
+            <label>{message("financeiro.razao.competencia")}
+              <input required type="date" value={competencia} disabled={busy} onChange={(event) => setCompetencia(event.target.value)} />
+            </label>
+            {type === 'REPASSE_ENTREGADOR' ? (
+              <label>{message("painel.entregador")}
+                <select value={entregadorId} disabled={busy || !entregadores} onChange={(event) => setEntregadorId(event.target.value)}>
+                  <option value="">{message("financeiro.razao.sem.entregador")}</option>
+                  {entregadores?.map((entregador) => <option key={entregador.id} value={entregador.id}>{entregador.nome}</option>)}
+                </select>
+              </label>
+            ) : null}
+            {type === 'REPASSE_ENTREGADOR' && erroEntregadores ? <FeedbackMessage tone="error">{erroEntregadores}</FeedbackMessage> : null}
+            <label>{message("pagamento.observacao")}
+              <textarea rows={2} value={observacao} maxLength={500} disabled={busy} onChange={(event) => setObservacao(event.target.value)} />
+            </label>
+            <button className="primaryButton" type="submit" disabled={busy || !description.trim()}>
+              <PlusCircle size={17} /> {busy ? message("comum.processando") : message("financeiro.razao.registrar.lancamento")} </button>
           </form>
         </section>
         <section className="panelCard financePanel">
@@ -158,8 +218,9 @@ export function RazaoFinanceiraPage() {
           <div className="financeForm">
             <label>{message("financeiro.razao.inicio")}<input type="date" value={inicio} onChange={(event) => setInicio(event.target.value)} /></label>
             <label>{message("financeiro.razao.fim")}<input type="date" value={fim} onChange={(event) => setFim(event.target.value)} /></label>
-            <button className="secondaryButton" type="button" onClick={() => void load()}>
-              <Search size={17} /> {message("financeiro.razao.gerar.relatorio")} </button>
+            <button className="secondaryButton" type="button" disabled={loading || busy || !inicio || !fim || fim < inicio}
+              onClick={() => { setFeedback(null); void load(); }}>
+              <Search size={17} /> {loading ? message("comum.processando") : message("financeiro.razao.gerar.relatorio")} </button>
           </div>
         </section>
       </div>
@@ -187,6 +248,7 @@ export function RazaoFinanceiraPage() {
           <span>{message("financeiro.razao.selecione.o.periodo.e.clique.em.gerar.relatorio")}</span>
         </section>
       )}
+      <FechamentosFinanceiros />
     </main>
   );
 }

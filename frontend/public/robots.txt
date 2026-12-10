@@ -3,6 +3,7 @@ Allow: /
 Disallow: /app
 Disallow: /dashboard
 Disallow: /clientes
+Disallow: /contatos
 Disallow: /entregadores
 Disallow: /entregas
 Disallow: /pagamentos
@@ -11,6 +12,16 @@ Disallow: /auditoria
 Disallow: /usuarios
 Disallow: /configuracoes/
 Disallow: /financeiro
+Disallow: /privacidade
+Disallow: /conta
+Disallow: /conversas
+Disallow: /notificacoes
+Disallow: /ajuda
 Disallow: /portal
+Disallow: /operacional
 Disallow: /minhas-entregas
 Disallow: /meu-faturamento
+Disallow: /meu-perfil
+Disallow: /rastrear/
+Disallow: /verificar-email
+Disallow: /redefinir-senha

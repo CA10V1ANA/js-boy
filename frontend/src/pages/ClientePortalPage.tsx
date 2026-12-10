@@ -1,6 +1,6 @@
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney, message, useLocale } from '../i18n';
 import {
   AcompanhamentoResumo,
   PortalMetric,
@@ -47,6 +47,7 @@ import {
 } from "../components/AsyncState";
 import { Modal } from "../components/Modal";
 import { OperacaoEntrega } from "../components/OperacaoEntrega";
+import { whatsappHref } from '../utils/whatsapp';
 import { api } from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
 import {
@@ -56,7 +57,7 @@ import {
   Pagamento,
   StatusEntrega,
 } from "../types";
-import type { Comprovante, Parada, SolicitacaoEntrega } from "../types/p2";
+import type { Comprovante, SolicitacaoEntrega } from "../types/p2";
 import { titleCase } from "../utils/display";
 import { formatPhone } from "../utils/inputMasks";
 
@@ -66,7 +67,8 @@ type PortalData = {
   pagamentos: Pagamento[];
   contato: ConfiguracaoEmpresa;
 };
-type Detail = { paradas: Parada[]; comprovantes: Comprovante[] };
+type Ocorrencia = { id: string; tipo: string; motivo: string; proximaAcao: string; ocorridaEm: string };
+type Detail = { ocorrencias: Ocorrencia[] | null; comprovantes: Comprovante[] };
 type Tab = "RESUMO" | "ENTREGAS" | "CONTA";
 const emptyRequest: SolicitacaoEntrega = {
   enderecoOrigem: "",
@@ -86,10 +88,7 @@ const finalStatuses: StatusEntrega[] = [
   "FALHA_OPERACIONAL",
   "CANCELADA",
 ];
-const money = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { style: "currency", currency: "BRL" }).format(
-    value || 0,
-  );
+const money = (value: number) => formatMoney(value || 0);
 const date = (value: string) =>
   new Intl.DateTimeFormat(getLocale(), {
     dateStyle: "short",
@@ -117,7 +116,8 @@ export function ClientePortalPage() {
   const [data, setData] = useState<PortalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const showError = (text: string) => setFeedback({ tone: "error", text });
   const location = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -184,9 +184,13 @@ export function ClientePortalPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (requestStep < 3) {
+      advanceRequest();
+      return;
+    }
     if (sending) return;
     setSending(true);
-    setFeedback("");
+    setFeedback(null);
     try {
       const payload = {
         ...request,
@@ -210,12 +214,13 @@ export function ClientePortalPage() {
       setRequest(emptyRequest);
       setRequestOpen(false);
       setRequestStep(1);
-      setFeedback(
-        message("portal.cliente.solicitacao.recebida.a.js.boy.fara.a.analise.antes.de.confirmar.a.en"),
-      );
+      setFeedback({
+        tone: "success",
+        text: message("portal.cliente.solicitacao.recebida.a.js.boy.fara.a.analise.antes.de.confirmar.a.en"),
+      });
       await load();
     } catch (reason) {
-      setFeedback(
+      showError(
         apiErrorMessage(reason, message("portal.cliente.nao.foi.possivel.enviar.a.solicitacao")),
       );
     } finally {
@@ -227,7 +232,7 @@ export function ClientePortalPage() {
     setEditing(null);
     setRequest(emptyRequest);
     setRequestStep(1);
-    setFeedback("");
+    setFeedback(null);
     setRequestOpen(true);
   }
 
@@ -241,7 +246,7 @@ export function ClientePortalPage() {
       })
       .catch((r) => {
         if (active)
-          setFeedback(
+          showError(
             apiErrorMessage(
               r,
               message("portal.cliente.nao.foi.possivel.carregar.enderecos.frequentes"),
@@ -264,6 +269,7 @@ export function ClientePortalPage() {
   }, [params, navigate, location.pathname]);
 
   function repetirPedido(delivery: EntregaCliente) {
+    setFeedback(null);
     setEditing(null);
     setRequest({
       ...emptyRequest,
@@ -286,7 +292,7 @@ export function ClientePortalPage() {
         !request.enderecoDestino.trim() ||
         !request.bairroDestino.trim())
     ) {
-      setFeedback(
+      showError(
         message("portal.cliente.preencha.os.enderecos.e.bairros.da.rota.antes.de.continuar"),
       );
       return;
@@ -297,12 +303,12 @@ export function ClientePortalPage() {
         request.destinatarioTelefone.replace(/\D/g, "").length < 10 ||
         !request.descricaoMercadoria.trim())
     ) {
-      setFeedback(
+      showError(
         message("portal.cliente.preencha.o.destinatario.um.telefone.valido.e.a.mercadoria.antes.de.c"),
       );
       return;
     }
-    setFeedback("");
+    setFeedback(null);
     setRequestStep((step) => Math.min(3, step + 1));
   }
   async function editarPedido(id: string) {
@@ -319,9 +325,10 @@ export function ClientePortalPage() {
         agendadaFim: localDatetime(r.data.solicitacao.agendadaFim),
       });
       setRequestStep(1);
+      setFeedback(null);
       setRequestOpen(true);
     } catch (e) {
-      setFeedback(apiErrorMessage(e, message("portal.cliente.nao.foi.possivel.editar")));
+      showError(apiErrorMessage(e, message("portal.cliente.nao.foi.possivel.editar")));
     }
   }
   async function cancelarPedido(id: string) {
@@ -330,9 +337,10 @@ export function ClientePortalPage() {
         `/cliente/entregas/${id}/cancelamento`,
       );
       setCancelamento({ id, versao: r.data.versao });
+      setFeedback(null);
       setMotivoCancelamento("");
     } catch (e) {
-      setFeedback(
+      showError(
         apiErrorMessage(e, message("portal.cliente.nao.foi.possivel.consultar.a.solicitacao")),
       );
     }
@@ -349,16 +357,16 @@ export function ClientePortalPage() {
     }
     setDetailLoading(deliveryId);
     try {
-      const [stops, proofs] = await Promise.all([
-        api.get<Parada[]>(`/cliente/entregas/${deliveryId}/paradas`),
+      const [proofs, occurrences] = await Promise.all([
         api.get<Comprovante[]>(`/cliente/entregas/${deliveryId}/comprovantes`),
+        api.get<Ocorrencia[]>(`/cliente/entregas/${deliveryId}/ocorrencias`).then(({ data }) => data, () => null),
       ]);
       setDetail((current) => ({
         ...current,
-        [deliveryId]: { paradas: stops.data, comprovantes: proofs.data },
+        [deliveryId]: { ocorrencias: occurrences, comprovantes: proofs.data },
       }));
     } catch (reason) {
-      setFeedback(
+      showError(
         apiErrorMessage(reason, message("portal.cliente.nao.foi.possivel.carregar.os.detalhes")),
       );
     } finally {
@@ -522,20 +530,7 @@ export function ClientePortalPage() {
                 {message("portal.cliente.conversar")} </Link>
               <button
                 className="smallButton"
-                onClick={() => {
-                  setEditing(null);
-                  setRequest({
-                    ...emptyRequest,
-                    enderecoOrigem: delivery.enderecoOrigem,
-                    bairroOrigem: delivery.bairroOrigem,
-                    enderecoDestino: delivery.enderecoDestino,
-                    bairroDestino: delivery.bairroDestino,
-                    destinatarioNome: delivery.destinatarioNome,
-                    descricaoMercadoria: delivery.descricaoMercadoria,
-                  });
-                  setRequestStep(1);
-                  setRequestOpen(true);
-                }}
+                onClick={() => repetirPedido(delivery)}
               >
                 {message("portal.cliente.repetir.solicitacao")} </button>
 
@@ -568,6 +563,22 @@ export function ClientePortalPage() {
                       </div>
                     ))}
                   </div>
+                  {detail[delivery.id].ocorrencias === null ? (
+                    <p role="status">{message('portal.cliente.ocorrencias.erro')}</p>
+                  ) : detail[delivery.id].ocorrencias?.length ? (
+                    <section aria-label={message('portal.cliente.ocorrencias')}>
+                      <h3>{message('portal.cliente.ocorrencias')}</h3>
+                      <ul>
+                        {detail[delivery.id].ocorrencias?.map(item => (
+                          <li key={item.id}>
+                            <strong>{domainLabel(item.tipo)}</strong> · <time dateTime={item.ocorridaEm}>{date(item.ocorridaEm)}</time>
+                            <p>{item.motivo}</p>
+                            <p>{item.proximaAcao}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null}
                   <div className="proofLinks">
                     {detail[delivery.id].comprovantes.length
                       ? detail[delivery.id].comprovantes.map((proof) => (
@@ -593,12 +604,8 @@ export function ClientePortalPage() {
 
   return (
     <main className="page rolePortal clientPortalV2 portalOverview">
-      {feedback ? (
-        <FeedbackMessage
-          tone={feedback.startsWith("Solicitação") ? "success" : "error"}
-        >
-          {feedback}
-        </FeedbackMessage>
+      {feedback && !requestOpen && !cancelamento ? (
+        <FeedbackMessage tone={feedback.tone}>{feedback.text}</FeedbackMessage>
       ) : null}
       {tab === "RESUMO" ? (
         <>
@@ -797,7 +804,7 @@ export function ClientePortalPage() {
               {data.contato.whatsapp ? (
                 <li>
                   <Phone size={17} />
-                  <a href={`https://wa.me/${data.contato.whatsapp}`}>
+                  <a href={whatsappHref(data.contato.whatsapp, undefined, false)}>
                     {message("portal.cliente.whatsapp")} </a>
                 </li>
               ) : null}
@@ -831,6 +838,7 @@ export function ClientePortalPage() {
             e.preventDefault();
             if (!cancelamento || sending) return;
             setSending(true);
+            setFeedback(null);
             try {
               await api.post(
                 "/cliente/entregas/" + cancelamento.id + "/cancelar",
@@ -840,12 +848,13 @@ export function ClientePortalPage() {
               setCancelamento(null);
               await load();
             } catch (r) {
-              setFeedback(apiErrorMessage(r, message("portal.cliente.nao.foi.possivel.cancelar")));
+              showError(apiErrorMessage(r, message("portal.cliente.nao.foi.possivel.cancelar")));
             } finally {
               setSending(false);
             }
           }}
         >
+          {feedback?.tone === "error" ? <FeedbackMessage tone="error">{feedback.text}</FeedbackMessage> : null}
           <p>
             {message("portal.cliente.o.cancelamento.depende.do.estado.atual.e.da.ausencia.de.recebimento")} </p>
           <label>
@@ -863,7 +872,7 @@ export function ClientePortalPage() {
       <Modal
         open={requestOpen}
         onClose={() => !sending && setRequestOpen(false)}
-        eyebrow={message("portal.cliente.value.etapa.value.3", { value1: editing ? "EDITAR SOLICITAÇÃO" : "SOLICITAR ENTREGA", value2: requestStep })}
+        eyebrow={message("portal.cliente.value.etapa.value.3", { value1: message(editing ? 'portal.cliente.editar.solicitacao' : 'portal.cliente.solicitar.entrega'), value2: requestStep })}
         title={
           requestStep === 1
             ? message("portal.cliente.rota.da.entrega")
@@ -906,9 +915,9 @@ export function ClientePortalPage() {
           </>
         }
       >
-        {feedback && !feedback.startsWith("Solicitação") ? (
+        {feedback?.tone === "error" ? (
           <div className="portalInlineError" role="alert">
-            {feedback}
+            {feedback.text}
           </div>
         ) : null}
         <div className="wizardStepper">
@@ -918,7 +927,7 @@ export function ClientePortalPage() {
             className={`wizardStepBar ${requestStep === 3 ? "done" : ""}`}
           />
         </div>
-        <div className="quickLinks">
+        {requestStep === 1 && <div className="quickLinks">
           <label>
             {message("portal.cliente.origem.frequente")} <select
               defaultValue=""
@@ -952,7 +961,7 @@ export function ClientePortalPage() {
                     bairroDestino: a.bairro,
                     destinatarioNome: a.contatoNome || "",
                     destinatarioTelefone: a.contatoTelefone || "",
-                    observacoes: a.referencia || "",
+                    observacoes: request.observacoes || a.referencia || "",
                   });
               }}
             >
@@ -964,7 +973,7 @@ export function ClientePortalPage() {
               ))}
             </select>
           </label>
-        </div>
+        </div>}
         <form
           id="client-request-form"
           className="clientWizardForm"

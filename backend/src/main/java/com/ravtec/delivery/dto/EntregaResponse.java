@@ -44,6 +44,9 @@ public record EntregaResponse(
     OffsetDateTime criadoEm,
     List<HistoricoEntregaResponse> historico,
     Long versao,
-    com.ravtec.delivery.entity.FormaPagamento formaPagamento
+    com.ravtec.delivery.entity.FormaPagamento formaPagamento,
+    boolean editavel,
+    boolean designavel,
+    List<StatusEntrega> transicoesPermitidas
 ) {
 }

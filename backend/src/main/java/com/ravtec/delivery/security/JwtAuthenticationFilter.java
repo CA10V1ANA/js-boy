@@ -34,38 +34,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         var token = authorization.substring(7);
-        String email;
+        JwtService.Identidade identidade;
 
         try {
-            email = jwtService.extrairEmail(token);
+            identidade = jwtService.identificar(token);
         } catch (RuntimeException exception) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            org.springframework.security.core.userdetails.UserDetails userDetails;
-            try {
-                userDetails = usuarioDetailsService.loadUserByUsername(email);
-            } catch (org.springframework.security.core.userdetails.UsernameNotFoundException exception) {
-                // An anonymized/renamed account invalidates the old identity without producing HTTP 500.
-                filterChain.doFilter(request, response);
-                return;
-            }
-
-            if (userDetails.isEnabled()
-                && userDetails.isAccountNonExpired()
-                && userDetails.isAccountNonLocked()
-                && userDetails.isCredentialsNonExpired()
-                && jwtService.tokenValido(token, userDetails)) {
+        if (identidade.email() != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            usuarioDetailsService.buscarPrincipal(identidade).filter(UsuarioPrincipal::isEnabled).ifPresent(principal -> {
                 var authentication = new UsernamePasswordAuthenticationToken(
-                    userDetails,
+                    principal,
                     null,
-                    userDetails.getAuthorities()
+                    principal.getAuthorities()
                 );
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
+            });
         }
 
         var authentication = SecurityContextHolder.getContext().getAuthentication();

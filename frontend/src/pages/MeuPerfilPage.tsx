@@ -37,7 +37,7 @@ export function MeuPerfilPage() {
   };
   return (
     <main className="page profilePage">
-      <header className="profilePageIntro"><div><span className="profileEyebrow">{message('entregador.perfil.conta.do.entregador')}</span><h1>{message('entregador.perfil.meu.perfil')}</h1><p>{message('conta.edicao.descricao.entregador')}</p></div>
+      <header className="profilePageIntro"><div><span className="profileEyebrow">{message('entregador.perfil.conta.do.entregador')}</span><h2>{message('entregador.perfil.meu.perfil')}</h2><p>{message('conta.edicao.descricao.entregador')}</p></div>
         <span className={`profileAvailability ${perfil.disponivel ? 'isAvailable' : ''}`}><span />{message(perfil.disponivel ? 'entregador.perfil.disponivel.para.entregas' : 'entregador.perfil.indisponivel.no.momento')}</span></header>
       <section className="panelCard profileIdentityCard"><div className="profileAvatar" aria-hidden="true">{perfil.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(name => name[0]).join('').toUpperCase()}</div>
         <div className="profileIdentityText"><div className="profileRole"><BadgeCheck size={15} />{message('entregador.perfil.entregador')}</div><h2>{titleCase(perfil.nome)}</h2><p><Mail size={16} />{perfil.email}</p></div></section>

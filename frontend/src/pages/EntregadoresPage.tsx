@@ -3,12 +3,14 @@ import { message, useLocale } from '../i18n';
 import { KeyRound, Pencil, Plus, Search, ToggleLeft, ToggleRight, UserPlus } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Modal } from '../components/Modal';
+import { ConfirmDialog } from '../components/AsyncState';
 import { TableAction, TableActions } from '../components/TableActions';
 import { useToast } from '../contexts/ToastContext';
+import { useAuth } from '../contexts/AuthContext';
 import { apiErrorMessage } from '../services/apiError';
 import { api } from '../services/api';
 import { Entregador, EntregadorForm, TipoVeiculo, TipoChavePix } from '../types';
-import { sentenceCase, titleCase } from '../utils/display';
+import { iniciais, sentenceCase, titleCase } from '../utils/display';
 import { formatCpf, formatEmailInput, formatPhone, formatVehiclePlate, normalizeVehiclePlate, onlyDigits } from '../utils/inputMasks';
 
 const emptyForm: EntregadorForm = {
@@ -23,14 +25,10 @@ const emptyForm: EntregadorForm = {
 
 const vehicleOptions: TipoVeiculo[] = ['MOTO', 'CARRO'];
 
-function iniciais(nome: string) {
-  const partes = nome.trim().split(/\s+/);
-  return ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase();
-}
-
 export function EntregadoresPage() {
   useLocale();
   const { showToast } = useToast();
+  const { atualizarPerfil } = useAuth();
   const [entregadores, setEntregadores] = useState<Entregador[]>([]);
   const [form, setForm] = useState<EntregadorForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -40,6 +38,8 @@ export function EntregadoresPage() {
   const [accessForm, setAccessForm] = useState({ entregadorId: '', email: '', senha: '' });
   const [accessBusy, setAccessBusy] = useState(false);
   const [accessModalOpen, setAccessModalOpen] = useState(false);
+  const [pendente, setPendente] = useState<{ acao: 'status' | 'vincular'; entregador: Entregador } | null>(null);
+  const [erroConfirmacao, setErroConfirmacao] = useState('');
 
   useEffect(() => {
     carregarEntregadores();
@@ -84,6 +84,8 @@ export function EntregadoresPage() {
     setCarregando(true);
     const payload = {
       ...form, tipoChavePix: form.tipoChavePix || null,
+      chavePix: form.tipoChavePix ? form.chavePix : '',
+      titularPix: form.tipoChavePix ? form.titularPix : '',
       cpf: onlyDigits(form.cpf),
       telefone: onlyDigits(form.telefone),
       email: formatEmailInput(form.email),
@@ -110,14 +112,27 @@ export function EntregadoresPage() {
     }
   }
 
-  async function alterarStatus(entregador: Entregador) {
-    if (!window.confirm((message("entregadores.confirma.a.alteracao.de.status.de") + " ") + entregador.nome + '?')) return;
+  async function confirmarAcao() {
+    if (!pendente || carregando) return;
+    const { acao, entregador } = pendente;
+    setErroConfirmacao('');
+    setCarregando(true);
     try {
-      await api.patch(`/entregadores/${entregador.id}/status`, { ativo: !entregador.ativo }, { headers: { 'If-Match': String(entregador.versao) } });
-      showToast(entregador.ativo ? message("entregadores.entregador.desativado") : message("entregadores.entregador.ativado"), 'success');
+      if (acao === 'vincular') {
+        const { data } = await api.post<Entregador>(`/entregadores/${entregador.id}/vincular-proprietario`);
+        atualizarPerfil({ vinculoOperacionalAtivo: data.ativo });
+        showToast(message('entregadores.vinculo.criado'), 'success');
+      } else {
+        await api.patch(`/entregadores/${entregador.id}/status`, { ativo: !entregador.ativo }, { headers: { 'If-Match': String(entregador.versao) } });
+        showToast(entregador.ativo ? message("entregadores.entregador.desativado") : message("entregadores.entregador.ativado"), 'success');
+      }
+      setPendente(null);
       await carregarEntregadores();
-    } catch {
-      showToast(message("entregadores.nao.foi.possivel.alterar.o.status.do.entregador"), 'error');
+    } catch (reason) {
+      setErroConfirmacao(apiErrorMessage(reason, message(acao === 'vincular'
+        ? 'entregadores.nao.foi.possivel.vincular' : 'entregadores.nao.foi.possivel.alterar.o.status.do.entregador')));
+    } finally {
+      setCarregando(false);
     }
   }
 
@@ -188,13 +203,13 @@ export function EntregadoresPage() {
                   { label: message("entregadores.editar.entregador"), icon: <Pencil size={16} />, onClick: () => editar(entregador) },
                 ];
                 if (!entregador.possuiAcesso) {
-                  menuItems.push({ label: message("entregadores.vincular.minha.conta.de.proprietario"), icon: <UserPlus size={16} />, onClick: () => { if (!window.confirm(message("entregadores.vincular.este.cadastro.a.sua.conta.de.proprietario"))) return; void api.post(`/entregadores/${entregador.id}/vincular-proprietario`).then(() => { showToast(message("entregadores.vinculo.criado.recarregue.a.pagina.para.alternar.o.modo"), 'success'); void carregarEntregadores(); }).catch(r => showToast(apiErrorMessage(r, message("entregadores.nao.foi.possivel.vincular")), 'error')); } });
+                  menuItems.push({ label: message("entregadores.vincular.minha.conta.de.proprietario"), icon: <UserPlus size={16} />, onClick: () => setPendente({ acao: 'vincular', entregador }) });
                   menuItems.push({ label: message("entregadores.criar.acesso"), icon: <UserPlus size={16} />, onClick: () => prepararAcesso(entregador) });
                 }
                 menuItems.push({
                   label: entregador.ativo ? message("entregadores.desativar") : message("entregadores.ativar"),
                   icon: entregador.ativo ? <ToggleLeft size={16} /> : <ToggleRight size={16} />,
-                  onClick: () => alterarStatus(entregador),
+                  onClick: () => setPendente({ acao: 'status', entregador }),
                   danger: entregador.ativo,
                 });
 
@@ -292,6 +307,13 @@ export function EntregadoresPage() {
           <button className="primaryButton" disabled={carregando} type="submit">{editingId ? message("entregadores.salvar") : message("entregadores.cadastrar")}</button>
         </form>
       </Modal>
+      <ConfirmDialog open={pendente !== null} title={pendente?.acao === 'vincular'
+        ? message('entregadores.vincular.minha.conta.de.proprietario')
+        : message(pendente?.entregador.ativo ? 'entregadores.desativar' : 'entregadores.ativar')}
+        description={pendente?.acao === 'vincular' ? message('entregadores.vincular.este.cadastro.a.sua.conta.de.proprietario')
+          : `${message('entregadores.confirma.a.alteracao.de.status.de')} ${pendente?.entregador.nome ?? ''}?`}
+        busy={carregando} danger={pendente?.acao === 'status' && pendente.entregador.ativo} error={erroConfirmacao}
+        onCancel={() => { setPendente(null); setErroConfirmacao(''); }} onConfirm={() => void confirmarAcao()} />
     </main>
   );
 }

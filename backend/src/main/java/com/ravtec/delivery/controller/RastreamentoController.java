@@ -4,6 +4,7 @@ import com.ravtec.delivery.dto.*;
 import com.ravtec.delivery.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,6 +15,12 @@ import org.springframework.web.bind.annotation.*;
 public class RastreamentoController {
     private final RastreamentoService service;
     private final RastreamentoRateLimitService rateLimitService;
+
+    @GetMapping("/entregas/{entregaId}/rastreamentos")
+    @PreAuthorize("hasRole('PROPRIETARIO')")
+    public List<LinkRastreamentoResumoResponse> listar(@PathVariable UUID entregaId) {
+        return service.listar(entregaId);
+    }
 
     @PostMapping("/entregas/{entregaId}/rastreamentos")
     @PreAuthorize("hasRole('PROPRIETARIO')")

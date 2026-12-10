@@ -31,12 +31,27 @@ public class EntregaStatusPolicy {
     }
 
     public void validarEdicaoAntesDaColeta(StatusEntrega status) {
-        if (!ESTADOS_ANTES_DA_COLETA.contains(status)) {
+        if (!podeEditar(status)) {
             throw new IllegalStateException("A entrega não pode ser editada ou redesignada após a coleta");
         }
     }
 
-    public boolean exigeEntregador(StatusEntrega status) {
+    public static boolean podeEditar(StatusEntrega status) {
+        return ESTADOS_ANTES_DA_COLETA.contains(status);
+    }
+
+    public static boolean podeDesignar(StatusEntrega status) {
+        return status == StatusEntrega.ENTREGADOR_DESIGNADO ||
+            TRANSICOES.getOrDefault(status, Set.of()).contains(StatusEntrega.ENTREGADOR_DESIGNADO);
+    }
+
+    public static List<StatusEntrega> destinosPossiveis(StatusEntrega status, boolean temEntregador) {
+        return TRANSICOES.getOrDefault(status, Set.of()).stream()
+            .filter(destino -> temEntregador || !exigeEntregador(destino))
+            .toList();
+    }
+
+    public static boolean exigeEntregador(StatusEntrega status) {
         return EnumSet.of(
             StatusEntrega.ENTREGADOR_DESIGNADO, StatusEntrega.COLETADA, StatusEntrega.EM_ROTA,
             StatusEntrega.TENTATIVA_FALHOU, StatusEntrega.EM_DEVOLUCAO, StatusEntrega.ENTREGUE,

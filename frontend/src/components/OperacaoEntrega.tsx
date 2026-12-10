@@ -1,6 +1,7 @@
 import { getLocale } from '../preferences';
+import { domainLabel } from '../i18n/domain';
 import { completionMessage } from '../i18n/server';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -20,25 +21,32 @@ import {
   pendingReceipt,
   PendingReceipt,
 } from "../services/financialIntent";
-import { FormaPagamento, Parada, Recebimento } from "../types";
+import { FormaPagamento, Parada, Recebimento, StatusEntrega } from "../types";
+import { entregaEncerrada } from "../utils/deliveryStatus";
 import { ConfirmDialog } from "./AsyncState";
 import { Modal } from "./Modal";
 
-const money = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { style: "currency", currency: "BRL" }).format(
-    value,
-  );
+const ocorrenciaVazia = { paradaId: "", motivo: "", proximaAcao: "" };
+const statusComParadas: StatusEntrega[] = ["ENTREGADOR_DESIGNADO", "COLETADA", "EM_ROTA", "TENTATIVA_FALHOU"];
+const transicoesEntregador: Partial<Record<StatusEntrega, { status: StatusEntrega; label: string }>> = {
+  ENTREGADOR_DESIGNADO: { status: "COLETADA", label: "entregador.entregas.confirmar.etapa.de.coleta" },
+  COLETADA: { status: "EM_ROTA", label: "entregador.entregas.iniciar.rota" },
+  TENTATIVA_FALHOU: { status: "EM_ROTA", label: "entregador.entregas.retomar.rota" },
+  EM_DEVOLUCAO: { status: "DEVOLVIDA", label: "entregador.entregas.confirmar.devolucao" },
+};
 
 export function OperacaoEntrega({
   entregaId,
   versao,
+  status,
   perfil = "CLIENTE",
   onChange,
 }: {
   entregaId: string;
   versao?: number;
+  status?: StatusEntrega;
   perfil?: "CLIENTE" | "ENTREGADOR" | "PROPRIETARIO";
-  onChange?: () => void;
+  onChange?: () => void | Promise<void>;
 }) {
   useLocale();
   const [financeiro, setFinanceiro] = useState<Recebimento | null>(null);
@@ -49,11 +57,7 @@ export function OperacaoEntrega({
   const [feedback, setFeedback] = useState("");
   const [valor, setValor] = useState("");
   const [transacaoLegada, setTransacaoLegada] = useState("");
-  const [ocorrencia, setOcorrencia] = useState({
-    paradaId: "",
-    motivo: "",
-    proximaAcao: "",
-  });
+  const [ocorrencia, setOcorrencia] = useState(ocorrenciaVazia);
   const [occurrenceOpen, setOccurrenceOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [conclusao, setConclusao] = useState({
@@ -65,8 +69,10 @@ export function OperacaoEntrega({
 
   const intent = useRef<PendingReceipt | null>(null);
   const sending = useRef(false);
+  const leitura = useRef(0);
 
   const load = useCallback(async () => {
+    const request = ++leitura.current;
     setLoading(true);
     setError("");
     try {
@@ -83,8 +89,9 @@ export function OperacaoEntrega({
             : `/rotas/entregas/${entregaId}`,
         ),
       ]);
+      if (request !== leitura.current) return;
       setFinanceiro(financial.data);
-      setParadas(route.data);
+      setParadas(route.data.slice().sort((a, b) => a.ordem - b.ordem));
       setValor(
         String(
           intent.current ? intent.current.payload.valor : financial.data.saldo,
@@ -96,6 +103,7 @@ export function OperacaoEntrega({
           : "",
       );
     } catch (reason) {
+      if (request !== leitura.current) return;
       setFinanceiro(null);
       setError(
         apiErrorMessage(
@@ -104,7 +112,7 @@ export function OperacaoEntrega({
         ),
       );
     } finally {
-      setLoading(false);
+      if (request === leitura.current) setLoading(false);
     }
   }, [entregaId, perfil]);
   useEffect(() => {
@@ -112,6 +120,7 @@ export function OperacaoEntrega({
     intent.current =
       user && perfil !== "CLIENTE" ? pendingReceipt(user.id, entregaId) : null;
     void load();
+    return () => { leitura.current += 1; };
   }, [load, versao, perfil, entregaId]);
   async function confirmar() {
     if (!financeiro || sending.current) return;
@@ -166,7 +175,7 @@ export function OperacaoEntrega({
       clearReceiptIntent(entregaId);
       intent.current = null;
       await load();
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setError(
         apiErrorMessage(
@@ -174,7 +183,6 @@ export function OperacaoEntrega({
           message("operacao.entrega.recebimento.ainda.nao.confirmado.nesta.tela.atualize.os.dados.ou.rep"),
         ),
       );
-      setFinanceiro(null);
     } finally {
       sending.current = false;
       setBusy(false);
@@ -241,7 +249,7 @@ export function OperacaoEntrega({
         transacaoId: Number(transacaoLegada),
       });
       await load();
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setError(
         apiErrorMessage(
@@ -272,7 +280,7 @@ export function OperacaoEntrega({
           ? message("operacao.entrega.pix.selecionado.confira.os.dados.e.confirme.o.recebimento")
           : message("operacao.entrega.dinheiro.selecionado.confirme.o.valor.recebido.para.liberar.a.finali"),
       );
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setError(
         apiErrorMessage(
@@ -308,7 +316,7 @@ export function OperacaoEntrega({
       setConclusao({ recebedorNome: "", observacao: "" });
       setParadaConclusao(null);
       await load();
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setConclusaoError(
         apiErrorMessage(reason, message("operacao.entrega.nao.foi.possivel.concluir.a.parada")),
@@ -319,8 +327,9 @@ export function OperacaoEntrega({
     }
   }
 
-  async function finalizar() {
-    if (!financeiro?.podeFinalizar || sending.current) return;
+  async function avancarStatus(destino: StatusEntrega) {
+    if (versao == null || sending.current) return;
+    if (destino === "ENTREGUE" && (!financeiro?.podeFinalizar || intent.current)) return;
     sending.current = true;
     setBusy(true);
     setError("");
@@ -331,17 +340,19 @@ export function OperacaoEntrega({
           : `/entregas/${entregaId}/status`;
       await api.patch(
         path,
-        { status: "ENTREGUE" },
+        { status: destino },
         { headers: { "If-Match": String(versao) } },
       );
       await load();
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setFinanceiro(null);
       setError(
         apiErrorMessage(
           reason,
-          message("operacao.entrega.nao.foi.possivel.finalizar.a.entrega.confira.o.estado.no.servidor"),
+          message(destino === "ENTREGUE"
+            ? "operacao.entrega.nao.foi.possivel.finalizar.a.entrega.confira.o.estado.no.servidor"
+            : "entregador.entregas.nao.foi.possivel.atualizar.a.entrega"),
         ),
       );
     } finally {
@@ -358,12 +369,13 @@ export function OperacaoEntrega({
     try {
       await api.post(`/operacao-entregador/entregas/${entregaId}/ocorrencias`, {
         ...ocorrencia,
-        paradaId: ocorrencia.paradaId || null,
+        paradaId: ocorrencia.paradaId === proxima?.id ? proxima.id : null,
         tipo: "TENTATIVA_SEM_SUCESSO",
       });
+      setOcorrencia(ocorrenciaVazia);
       setOccurrenceOpen(false);
       await load();
-      onChange?.();
+      await onChange?.();
     } catch (reason) {
       setError(
         apiErrorMessage(reason, message("operacao.entrega.nao.foi.possivel.registrar.a.ocorrencia")),
@@ -374,7 +386,29 @@ export function OperacaoEntrega({
     }
   }
 
+  async function atualizarDados() {
+    setBusy(true);
+    try {
+      await Promise.all([load(), onChange?.()]);
+    } catch (reason) {
+      setError(apiErrorMessage(reason, message("entregador.entregas.nao.foi.possivel.atualizar.a.entrega")));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const proxima = paradas.find((p) => p.status !== "CONCLUIDA");
+  const statusAtual = financeiro?.statusEntrega ?? status;
+  const encerrada = entregaEncerrada(statusAtual);
+  const faltaColetaInicial = paradas[0]?.tipo === "COLETA" && paradas[0].status !== "CONCLUIDA";
+  const aguardaColeta = faltaColetaInicial && (statusAtual === "ENTREGADOR_DESIGNADO" || statusAtual === "COLETADA");
+  const proximoStatus = perfil === "ENTREGADOR" && statusAtual && !aguardaColeta
+    ? transicoesEntregador[statusAtual]
+    : undefined;
+  const podeConcluirParada = perfil !== "CLIENTE" && Boolean(proxima) &&
+    statusAtual !== undefined && statusComParadas.includes(statusAtual) &&
+    !proximoStatus &&
+    (proxima?.tipo !== "ENTREGA" || statusAtual === "EM_ROTA");
   const rotaConcluida =
     paradas.length > 0 && paradas.every((p) => p.status === "CONCLUIDA");
   const pagamentoRegularizado = Boolean(financeiro?.recebidoConfirmado);
@@ -385,6 +419,7 @@ export function OperacaoEntrega({
   );
   const podeEscolherForma = Boolean(
     perfil === "ENTREGADOR" &&
+      !encerrada &&
       financeiro &&
       financeiro.saldo > 0 &&
       financeiro.valorRecebido === 0 &&
@@ -392,8 +427,9 @@ export function OperacaoEntrega({
       !financeiro.cobrancaLegadaId &&
       !intent.current,
   );
+  const podeFinalizar = Boolean(financeiro?.podeFinalizar && !intent.current);
   return (
-    <section className="deliveryOperation" aria-label={message("operacao.entrega.rota.e.recebimento")}>
+    <section className={`deliveryOperation${perfil === "ENTREGADOR" ? " courierOperation" : ""}`} aria-label={message("operacao.entrega.rota.e.recebimento")}>
       {loading ? <p role="status">{message("operacao.entrega.conferindo.rota.e.pagamento")}</p> : null}
       {error ? (
         <p role="alert" className="errorMessage">
@@ -405,13 +441,13 @@ export function OperacaoEntrega({
         <div>
           <span className="operationEyebrow">{message("operacao.entrega.acompanhamento")}</span>
           <h3>{message("operacao.entrega.rota.e.recebimento")}</h3>
-          <p>{message("operacao.entrega.confira.as.etapas.necessarias.antes.de.encerrar.a.entrega")}</p>
+          {!encerrada ? <p>{message("operacao.entrega.confira.as.etapas.necessarias.antes.de.encerrar.a.entrega")}</p> : null}
         </div>
         <button
           className="secondaryButton operationRefreshButton"
           type="button"
           disabled={busy || loading}
-          onClick={() => void load()}
+          onClick={() => void atualizarDados()}
         >
           <RefreshCw size={15} aria-hidden="true" />
           {perfil === "CLIENTE" ? message("operacao.entrega.atualizar") : message("operacao.entrega.atualizar.dados")}
@@ -419,17 +455,33 @@ export function OperacaoEntrega({
       </div>
       {financeiro && !loading ? (
         <>
+          {encerrada ? (
+            <section className="completionPanel" aria-labelledby={`completion-title-${entregaId}`}>
+              <div className="completionHeading">
+                <span className="operationIcon" aria-hidden="true"><CheckCircle2 size={20} /></span>
+                <div>
+                  <h4 id={`completion-title-${entregaId}`}>{message(statusAtual === "ENTREGUE"
+                    ? "operacao.entrega.historico.concluida" : "operacao.entrega.historico.encerrada")}</h4>
+                  <p>{domainLabel(statusAtual)}</p>
+                </div>
+              </div>
+            </section>
+          ) : null}
+          {proximoStatus ? (
+            <button type="button" className="primaryButton operationNextAction" disabled={busy || versao == null}
+              onClick={() => void avancarStatus(proximoStatus.status)}>{message(proximoStatus.label)}</button>
+          ) : null}
           {intent.current && perfil !== "CLIENTE" ? (
             <div className="manualReceipt">
               <p>
                 {message("operacao.entrega.ha.uma.confirmacao.anterior.sem.resposta.confira.essa.tentativa.ante")} </p>
-              <button
+              {!encerrada ? <button
                 className="secondaryButton"
                 type="button"
                 disabled={busy}
                 onClick={() => void confirmar()}
               >
-                {message("operacao.entrega.conferir.tentativa.anterior")} </button>
+                {message("operacao.entrega.conferir.tentativa.anterior")} </button> : null}
               <button
                 className="secondaryButton"
                 type="button"
@@ -558,7 +610,7 @@ export function OperacaoEntrega({
                   {new Date(financeiro.confirmadoEm).toLocaleString(getLocale())}
                 </small>
               ) : null}
-              {financeiro.formaPagamento === "PIX" && financeiro.saldo > 0 ? (
+              {!encerrada && financeiro.formaPagamento === "PIX" && financeiro.saldo > 0 ? (
                 financeiro.chavePix ? (
                   <>
                     <p>{message("operacao.entrega.titular")} {financeiro.titularPix}</p>
@@ -602,7 +654,7 @@ export function OperacaoEntrega({
                     {message("operacao.entrega.a.consulta.nao.emite.cobranca.sem.id.conhecido.localize.a.transacao.")} </small>
                 </div>
               ) : null}
-              {financeiro.podeConfirmar && perfil !== "CLIENTE" ? (
+              {!encerrada && financeiro.podeConfirmar && perfil !== "CLIENTE" && !intent.current ? (
                 <div className="manualReceipt">
                   <label>
                     {message("operacao.entrega.valor.conferido.na.conta.ou.recebido.em.dinheiro")} <input
@@ -611,12 +663,12 @@ export function OperacaoEntrega({
                       max={financeiro.saldo}
                       step="0.01"
                       value={valor}
-                      disabled={busy || !!intent.current}
+                    disabled={busy}
                       onChange={(event) => setValor(event.target.value)}
                     />
                   </label>
                   <button
-                    className="primaryButton"
+                    className={perfil === "ENTREGADOR" && (podeConcluirParada || proximoStatus) ? "secondaryButton" : "primaryButton"}
                     type="button"
                     disabled={busy}
                     onClick={() => void confirmar()}
@@ -673,11 +725,9 @@ export function OperacaoEntrega({
                   {parada.observacaoConclusao ? (
                     <p>{message("operacao.entrega.observacao")} {parada.observacaoConclusao}</p>
                   ) : null}
-                  {perfil !== "CLIENTE" &&
-                  proxima?.id === parada.id &&
-                  !financeiro.pendencia?.startsWith("Entrega encerrada") ? (
+                  {podeConcluirParada && proxima?.id === parada.id ? (
                     <button
-                      className="secondaryButton"
+                      className={perfil === "ENTREGADOR" ? "primaryButton operationNextAction" : "secondaryButton"}
                       type="button"
                       disabled={busy}
                       onClick={() => {
@@ -698,13 +748,13 @@ export function OperacaoEntrega({
           {paradas.length === 0 ? (
             <p>{message("operacao.entrega.rota.ainda.nao.cadastrada.procure.o.proprietario")}</p>
           ) : null}
-          <section
-            className={`completionPanel ${financeiro.podeFinalizar ? "ready" : "blocked"}`}
+          {!encerrada && statusAtual !== "EM_DEVOLUCAO" ? <section
+            className={`completionPanel ${podeFinalizar ? "ready" : "blocked"}`}
             aria-labelledby={`completion-title-${entregaId}`}
           >
             <div className="completionHeading">
               <span className="operationIcon" aria-hidden="true">
-                {financeiro.podeFinalizar ? (
+                {podeFinalizar ? (
                   <CheckCircle2 size={20} />
                 ) : (
                   <LockKeyhole size={20} />
@@ -712,12 +762,14 @@ export function OperacaoEntrega({
               </span>
               <div>
                 <h4 id={`completion-title-${entregaId}`}>
-                  {financeiro.podeFinalizar
+                  {podeFinalizar
                     ? message("operacao.entrega.entrega.pronta.para.finalizar")
                     : message("operacao.entrega.finalizacao.bloqueada")}
                 </h4>
                 <p role="status">
-                  {completionMessage(financeiro.pendencia, perfil === 'CLIENTE')}
+                  {intent.current
+                    ? message("operacao.entrega.conferir.tentativa.anterior")
+                    : completionMessage(financeiro.pendencia, perfil === 'CLIENTE')}
                 </p>
               </div>
             </div>
@@ -768,18 +820,18 @@ export function OperacaoEntrega({
               <button
                 className="darkButton completionButton"
                 type="button"
-                disabled={busy || !financeiro.podeFinalizar}
-                onClick={() => void finalizar()}
+                disabled={busy || versao == null || !podeFinalizar}
+                onClick={() => void avancarStatus("ENTREGUE")}
               >
-                {financeiro.podeFinalizar ? (
+                {podeFinalizar ? (
                   <CheckCircle2 size={17} aria-hidden="true" />
                 ) : (
                   <LockKeyhole size={16} aria-hidden="true" />
                 )}
                 {message("operacao.entrega.finalizar.entrega")} </button>
             ) : null}
-          </section>
-          {perfil === "ENTREGADOR" && proxima ? (
+          </section> : null}
+          {perfil === "ENTREGADOR" && statusAtual === "EM_ROTA" && proxima ? (
             <>
               <button
                 className="secondaryButton"
@@ -801,11 +853,7 @@ export function OperacaoEntrega({
                       }
                     >
                       <option value="">{message("operacao.entrega.entrega.inteira")}</option>
-                      {paradas.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.ordem}. {p.endereco}
-                        </option>
-                      ))}
+                      <option value={proxima.id}>{proxima.ordem}. {proxima.endereco}</option>
                     </select>
                   </label>
                   <label>

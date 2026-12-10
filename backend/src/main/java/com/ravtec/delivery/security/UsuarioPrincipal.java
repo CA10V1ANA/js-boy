@@ -11,9 +11,19 @@ import org.springframework.security.core.userdetails.UserDetails;
 public class UsuarioPrincipal implements UserDetails {
 
     private final Usuario usuario;
+    private final UUID familiaSessao;
 
     public UsuarioPrincipal(Usuario usuario) {
+        this(usuario, null);
+    }
+
+    public UsuarioPrincipal(Usuario usuario, UUID familiaSessao) {
         this.usuario = usuario;
+        this.familiaSessao = familiaSessao;
+    }
+
+    public UUID getFamiliaSessao() {
+        return familiaSessao;
     }
 
     public UUID getId() {

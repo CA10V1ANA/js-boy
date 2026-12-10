@@ -17,7 +17,7 @@ describe('Operação e confirmação financeira', () => {
     vi.clearAllMocks();
     state = { formaPagamento: 'DINHEIRO', valorRecebido: 0, saldo: 80, recebedorNome: 'Jean',
       referenciaRecebedor: 'ref-recebedor', recebidoConfirmado: false, podeConfirmar: true,
-      podeFinalizar: false, pendencia: 'Confirme o recebimento em dinheiro para finalizar' };
+      podeFinalizar: false, pendencia: 'Confirme o recebimento em dinheiro para finalizar', statusEntrega: 'EM_ROTA' };
     vi.mocked(api.get).mockImplementation(async url => ({ data: String(url).includes('/recebimentos/') ? { ...state } : stops }));
   });
   it('dinheiro não mostra chave Pix e finalização espera a confirmação do servidor', async () => {
@@ -46,10 +46,9 @@ describe('Operação e confirmação financeira', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByText('Recebimento regularizado')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Finalizar entrega' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finalizar entrega' })).toBeDisabled();
     const attempt = vi.mocked(api.post).mock.calls[0];
-    await user.click(screen.getByRole('button', { name: 'Atualizar dados' }));
-    await user.click(await screen.findByRole('button', { name: 'Confirmar dinheiro recebido' }));
+    await user.click(await screen.findByRole('button', { name: 'Conferir tentativa anterior' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(2));
     expect(vi.mocked(api.post).mock.calls[1]).toEqual(attempt);
   });
@@ -57,6 +56,69 @@ describe('Operação e confirmação financeira', () => {
     render(<OperacaoEntrega entregaId="entrega-1" versao={2} perfil="ENTREGADOR" />);
     expect(await screen.findByRole('button', { name: 'Concluir coleta' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Concluir parada' })).not.toBeInTheDocument();
+  });
+  it('pede conclusão da coleta inicial antes da mudança de etapa e início da rota antes da entrega', async () => {
+    const user = userEvent.setup();
+    state.statusEntrega = 'ENTREGADOR_DESIGNADO';
+    let rota = stops;
+    vi.mocked(api.get).mockImplementation(async url => ({ data: String(url).includes('/recebimentos/') ? { ...state } : rota }));
+    vi.mocked(api.post).mockImplementation(async () => {
+      rota = [{ ...stops[0], status: 'CONCLUIDA' }, stops[1]];
+      return { data: {} };
+    });
+    vi.mocked(api.patch).mockImplementation(async () => {
+      state.statusEntrega = 'COLETADA';
+      return { data: {} };
+    });
+
+    render(<OperacaoEntrega entregaId="entrega-1" versao={2} perfil="ENTREGADOR" />);
+    await user.click(await screen.findByRole('button', { name: 'Concluir coleta' }));
+    expect(screen.queryByRole('button', { name: 'Confirmar etapa de coleta' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirmar conclusão' }));
+    const coleta = await screen.findByRole('button', { name: 'Confirmar etapa de coleta' });
+    expect(screen.queryByRole('button', { name: 'Concluir parada' })).not.toBeInTheDocument();
+    await user.click(coleta);
+    expect(api.patch).toHaveBeenCalledWith('/entregas/minhas-entregas/entrega-1/status',
+      { status: 'COLETADA' }, { headers: { 'If-Match': '2' } });
+    expect(await screen.findByRole('button', { name: 'Iniciar rota' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Registrar tentativa frustrada' })).not.toBeInTheDocument();
+  });
+  it('confirma uma devolução com a versão da entrega e mostra o histórico final', async () => {
+    const user = userEvent.setup();
+    state.statusEntrega = 'EM_DEVOLUCAO';
+    vi.mocked(api.patch).mockImplementation(async () => {
+      state.statusEntrega = 'DEVOLVIDA';
+      return { data: {} };
+    });
+
+    render(<OperacaoEntrega entregaId="entrega-1" versao={2} perfil="ENTREGADOR" />);
+    await user.click(await screen.findByRole('button', { name: 'Confirmar devolução' }));
+    expect(api.patch).toHaveBeenCalledWith('/entregas/minhas-entregas/entrega-1/status',
+      { status: 'DEVOLVIDA' }, { headers: { 'If-Match': '2' } });
+    expect(await screen.findByRole('heading', { name: 'Entrega encerrada' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Finalização bloqueada' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Usar Pix' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Concluir coleta' })).not.toBeInTheDocument();
+  });
+  it('registra tentativa somente na próxima parada e limpa o formulário após salvar', async () => {
+    const user = userEvent.setup();
+    const rota = [{ ...stops[0], status: 'CONCLUIDA', realizadaEm: '2026-10-08T12:00:00Z' }, stops[1]];
+    vi.mocked(api.get).mockImplementation(async url => ({ data: String(url).includes('/recebimentos/') ? { ...state } : rota }));
+    vi.mocked(api.post).mockResolvedValue({ data: {} });
+
+    render(<OperacaoEntrega entregaId="entrega-1" versao={2} perfil="ENTREGADOR" />);
+    const toggle = await screen.findByRole('button', { name: 'Registrar tentativa frustrada' });
+    await user.click(toggle);
+    expect(screen.queryByRole('option', { name: '1. Rua A' })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Local'), 'stop-2');
+    await user.type(screen.getByLabelText('Motivo'), 'Ninguém no endereço');
+    await user.type(screen.getByLabelText('Próxima ação'), 'Tentar novamente amanhã');
+    await user.click(screen.getByRole('button', { name: 'Registrar ocorrência' }));
+    expect(api.post).toHaveBeenCalledWith('/operacao-entregador/entregas/entrega-1/ocorrencias',
+      expect.objectContaining({ paradaId: 'stop-2', tipo: 'TENTATIVA_SEM_SUCESSO' }));
+    await user.click(await screen.findByRole('button', { name: 'Registrar tentativa frustrada' }));
+    expect(screen.getByLabelText('Motivo')).toHaveValue('');
+    expect(screen.getByLabelText('Próxima ação')).toHaveValue('');
   });
   it('conclui a entrega com quem recebeu, observação opcional e sem foto ou código', async () => {
     const user = userEvent.setup();

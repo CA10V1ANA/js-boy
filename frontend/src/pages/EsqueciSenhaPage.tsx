@@ -44,9 +44,9 @@ export function EsqueciSenhaPage() {
   }
 
   return (
-    <main className="sitePage">
+    <div className="sitePage">
       <PublicHeader />
-      <section className="clientArea">
+      <main className="clientArea" id="conteudo-principal">
         <div className="siteContainer">
           <h1>{message("senha.recuperar.recuperar.senha")}</h1>
           <section className="clientLoginCard passwordRecoveryCard">
@@ -94,8 +94,8 @@ export function EsqueciSenhaPage() {
             )}
           </section>
         </div>
-      </section>
+      </main>
       <SiteFooter />
-    </main>
+    </div>
   );
 }

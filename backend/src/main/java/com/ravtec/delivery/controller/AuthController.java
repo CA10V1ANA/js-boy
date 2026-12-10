@@ -60,6 +60,7 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(email, request.senha())
             );
             var principal = (UsuarioPrincipal) authentication.getPrincipal();
+            var fullResponse = refreshTokenService.emitir(principal.getUsuario());
             tentativaLoginService.sucesso(email);
             meterRegistry.counter("jsboy.auth.login", "result", "success").increment();
             log.info(
@@ -67,7 +68,6 @@ public class AuthController {
                 principal.getId(),
                 principal.getUsuario().getPerfilEfetivo()
             );
-            var fullResponse = refreshTokenService.emitir(principal.getUsuario());
             var cookie = createRefreshCookie(fullResponse.refreshToken(), refreshDays * 24 * 60 * 60);
             return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())

@@ -104,3 +104,15 @@ it('preserva o número ao alternar endereço sem número e mantém a edição qu
   expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar');
   expect(screen.getByLabelText('Telefone')).toHaveValue('(85) 98888-7777');
 });
+
+it('anuncia a falha de exportação de dados como erro', async () => {
+  vi.mocked(api.get).mockImplementation(async (url) => {
+    if (url === '/cliente/notificacoes/preferencias') return { data: { emailAtivo: true } };
+    throw new Error('exportação indisponível');
+  });
+  render(<ContaClienteEdicao cliente={cliente} onChange={vi.fn()} />);
+
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Exportar meus dados' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível exportar');
+});

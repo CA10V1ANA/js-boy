@@ -1,8 +1,10 @@
 import { getLocale } from '../preferences';
-import { message, useLocale } from '../i18n';
+import { formatMoney as money, message, useLocale } from '../i18n';
 import { Bike, Calculator, Car, Clock3, MapPinned, RotateCcw, Save } from 'lucide-react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api';
+import { apiErrorMessage } from '../services/apiError';
+import { LoadingState } from '../components/AsyncState';
 import { ConfiguracaoPreco, ConfiguracaoPrecoForm, TabelaPreco } from '../types';
 
 const emptyFallback: ConfiguracaoPrecoForm = {
@@ -10,10 +12,6 @@ const emptyFallback: ConfiguracaoPrecoForm = {
   valorPorKm: '',
   valorMinimo: '',
 };
-
-function money(value: number) {
-  return new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'BRL' }).format(value);
-}
 
 function normalize(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
@@ -31,6 +29,8 @@ export function ConfiguracaoPrecoPage() {
   const [distanciaFallback, setDistanciaFallback] = useState('8');
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     carregarConfiguracao();
@@ -48,14 +48,17 @@ export function ConfiguracaoPrecoPage() {
         valorMinimo: String(configResponse.data.valorMinimo),
       });
       setTabela(tabelaResponse.data);
-    } catch {
-      setErro(message("preco.nao.foi.possivel.carregar.a.tabela.de.precos"));
+    } catch (reason) {
+      setErro(apiErrorMessage(reason, message("preco.nao.foi.possivel.carregar.a.tabela.de.precos")));
+    } finally {
+      setCarregando(false);
     }
   }
 
   async function salvar(event: FormEvent) {
     event.preventDefault();
-    if (!tabela) return;
+    if (!tabela || salvando) return;
+    setSalvando(true);
     setErro('');
     setMensagem('');
 
@@ -72,11 +75,13 @@ export function ConfiguracaoPrecoPage() {
           valorCarro: area.valorNegociado ? null : area.valorCarro,
           versao: area.versao,
         })),
-      });
+      }, { headers: { 'If-Match': String(tabela.versao) } });
       setTabela(response.data);
       setMensagem(message("preco.tabela.de.precos.atualizada"));
-    } catch {
-      setErro(message("preco.revise.os.valores.e.tente.novamente"));
+    } catch (reason) {
+      setErro(apiErrorMessage(reason, message("preco.revise.os.valores.e.tente.novamente")));
+    } finally {
+      setSalvando(false);
     }
   }
 
@@ -127,7 +132,8 @@ export function ConfiguracaoPrecoPage() {
         {tabela ? <span className="priceTableStatus">{message("preco.vigente.desde")} {new Date(`${tabela.vigenteDesde}T12:00:00`).toLocaleDateString(getLocale())}</span> : null}
       </div>
 
-      <form className="settingsSections" onSubmit={salvar}>
+      {carregando && <LoadingState />}
+      <form className="settingsSections" onSubmit={salvar} aria-busy={salvando}>
         <section className="settingsSection">
           <div className="settingsSectionTitle">
             <Clock3 size={19} />
@@ -210,9 +216,9 @@ export function ConfiguracaoPrecoPage() {
           </section>
         </div>
 
-        {mensagem ? <p className="successMessage">{mensagem}</p> : null}
-        {erro ? <p className="errorMessage">{erro}</p> : null}
-        <div className="settingsSubmit"><button className="primaryButton" type="submit" disabled={!tabela}><Save size={16} /> {message("preco.salvar.tabela")}</button></div>
+        {mensagem ? <p className="successMessage" role="status">{mensagem}</p> : null}
+        {erro ? <p className="errorMessage" role="alert">{erro}</p> : null}
+        <div className="settingsSubmit"><button className="primaryButton" type="submit" disabled={!tabela || salvando}><Save size={16} /> {message(salvando ? 'comum.salvando' : 'preco.salvar.tabela')}</button></div>
       </form>
     </main>
   );

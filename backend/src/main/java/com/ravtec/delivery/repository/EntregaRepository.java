@@ -45,10 +45,15 @@ public interface EntregaRepository extends JpaRepository<Entrega, UUID> {
 
     long countByStatus(StatusEntrega status);
 
+    long countByStatusAndEntregadorIsNull(StatusEntrega status);
+
     @Query("select coalesce(sum(e.valorFinal), 0) from Entrega e where e.status <> com.ravtec.delivery.entity.StatusEntrega.CANCELADA")
     BigDecimal somarValorTotal();
 
-    @Query("select coalesce(sum(e.valorFinal), 0) from Entrega e where e.status in :status")
+    @Query("""
+        select coalesce(sum(e.valorFinal), 0) from Entrega e where e.status in :status
+        and (e.status <> com.ravtec.delivery.entity.StatusEntrega.AGUARDANDO_ENTREGADOR or e.entregador is not null)
+        """)
     BigDecimal somarValorPorStatus(@Param("status") List<StatusEntrega> status);
 
     @Query("""
@@ -56,6 +61,7 @@ public interface EntregaRepository extends JpaRepository<Entrega, UUID> {
             e.id, e.codigo, e.destinatarioNome, e.bairroOrigem, e.bairroDestino, entregador.nome, e.status, e.valorFinal)
         from Entrega e left join e.entregador entregador
         where e.status in :status
+        and (e.status <> com.ravtec.delivery.entity.StatusEntrega.AGUARDANDO_ENTREGADOR or entregador.id is not null)
         order by e.criadoEm desc, e.id desc
         """)
     List<DashboardEntregaResponse> consultarEntregasRecentesPorStatus(@Param("status") List<StatusEntrega> status, Pageable pagina);

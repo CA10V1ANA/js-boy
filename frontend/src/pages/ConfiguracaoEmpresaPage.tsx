@@ -53,7 +53,7 @@ export function ConfiguracaoEmpresaPage() {
   const field = (key: keyof ConfiguracaoEmpresa, label: string, required = false) => <label>{label}<input required={required} type={key === 'email' ? 'email' : key === 'telefone' || key === 'whatsapp' ? 'tel' : 'text'} inputMode={key === 'telefone' || key === 'whatsapp' ? 'tel' : key === 'email' ? 'email' : key === 'cep' ? 'numeric' : undefined} autoComplete={key === 'email' ? 'email' : key === 'telefone' ? 'tel' : key === 'cep' ? 'postal-code' : undefined} maxLength={key === 'telefone' || key === 'whatsapp' ? 15 : key === 'cep' ? 9 : key === 'estado' ? 2 : undefined} placeholder={getPlaceholders()[key]} value={String(form[key] ?? '')} onChange={(event) => setForm({ ...form, [key]: formatCompanyField(key, event.target.value) })} /></label>;
 
   return <main className="page">
-    <div className="pageHeader"><div><h1>{message("empresa.configuracao.empresa")}</h1><p>{message("empresa.configuracao.identidade.e.dados.de.contato.exibidos.aos.clientes.nos.canais.da.js")}</p></div></div>
+    <div className="pageHeader"><div><h2>{message("empresa.configuracao.empresa")}</h2><p>{message("empresa.configuracao.identidade.e.dados.de.contato.exibidos.aos.clientes.nos.canais.da.js")}</p></div></div>
     <section className="infoBanner"><span className="infoBannerIcon"><Building2 size={20} /></span><div><strong>{message("empresa.configuracao.o.que.esta.configuracao.controla")}</strong><p>{message("empresa.configuracao.estes.dados.identificam.a.js.boy.no.portal.do.cliente.comprovantes.c")}</p></div></section>
     {success ? <FeedbackMessage tone="success">{success}</FeedbackMessage> : null}{error ? <FeedbackMessage tone="error">{error}</FeedbackMessage> : null}
     <form className="settingsSections" onSubmit={save}>

@@ -35,15 +35,22 @@ public class ResumoRelatorioService {
             """, (rs, i) -> new Entregas(rs.getLong(1), rs.getLong(2), rs.getLong(3)));
         var clientes = jdbc.query("""
             select c.id, c.nome, count(*) as quantidade from entregas e join clientes c on c.id=e.cliente_id
+            where e.status <> 'CANCELADA'
             group by c.id, c.nome order by quantidade desc, c.nome, c.id limit 4
             """, (rs, i) -> new Cliente(rs.getObject(1, UUID.class), rs.getString(2), rs.getLong(3)));
         var formas = jdbc.query("""
-            select forma_pagamento, count(*) as quantidade from pagamentos
-            group by forma_pagamento order by quantidade desc, forma_pagamento
+            select p.forma_pagamento, count(*) as quantidade
+            from pagamentos p join entregas e on e.id = p.entrega_id
+            where p.tipo = 'RECEBIMENTO' and e.status <> 'CANCELADA'
+            group by p.forma_pagamento order by quantidade desc, p.forma_pagamento
             """, (rs, i) -> new Forma(rs.getString(1), rs.getLong(2)));
         var meses = jdbc.query("""
-            select * from (select to_char(timezone(?, pago_em), 'YYYY-MM') as mes, sum(valor) as valor
-                from pagamentos where tipo='RECEBIMENTO' group by 1 order by 1 desc limit 6) ultimos order by mes
+            select * from (
+                select to_char(timezone(?, pago_em), 'YYYY-MM') as mes,
+                    sum(case when tipo = 'ESTORNO' then -valor else valor end) as valor
+                from pagamentos where tipo in ('RECEBIMENTO', 'ESTORNO')
+                group by 1 order by 1 desc limit 6
+            ) ultimos order by mes
             """, (rs, i) -> new Mes(rs.getString(1), rs.getBigDecimal(2)), zona);
         return new Resumo(financeiro.valorRecebido(), financeiro.valorPendente(), financeiro.pagamentosRegistrados(),
             entregas, clientes, formas, meses);

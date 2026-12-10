@@ -31,10 +31,10 @@ it('mantém o filtro de status ao trocar inglês por espanhol sem traduzir os c�
   expect(screen.getByText('ENT-0')).toBeInTheDocument();
   expect(screen.queryByText('ENT-1')).not.toBeInTheDocument();
   act(() => setLocale('es'));
-  expect(screen.getByRole('button', { name: 'Entregada' })).toHaveClass('active');
+  expect(screen.getByRole('button', { name: 'Entregadas' })).toHaveClass('active');
   expect(screen.getByText('ENT-0')).toBeInTheDocument();
   expect(screen.queryByText('ENT-1')).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'En camino' }));
+  await user.click(screen.getByRole('button', { name: 'En curso' }));
   await waitFor(() => expect(screen.getByText('ENT-1')).toBeInTheDocument());
   expect(screen.queryByText('ENT-0')).not.toBeInTheDocument();
   expect(deliveries.map(delivery => delivery.status)).toEqual(['ENTREGUE', 'EM_ROTA']);
