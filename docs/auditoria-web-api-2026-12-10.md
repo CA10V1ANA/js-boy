@@ -50,3 +50,5 @@ A validação integrada dos novos fluxos, os ajustes finais de bloqueio LGPD e a
 ## Integração com a main
 
 A auditoria foi reaplicada sobre `755b093`. A versão integrada usa a logo `js-boy-logo-oficial-2026.jpg` trazida pela `main` no site, no rastreamento e nos PDFs. A lateral do painel usa a imagem de motoboy publicada no mesmo conjunto de alterações. Foram incorporadas a paginação, a consulta agregada de relatórios, a recuperação de acesso por solicitação e as migrations V23 a V26 já presentes no remoto.
+
+A primeira implantação da integração, a partir de `628aa26`, falhou na compilação por uma importação duplicada em `api.test.ts`. A duplicata foi removida e o comando da Vercel (`VITE_API_URL=/backend npm run build`) passou localmente. A suíte de testes não foi executada nesta correção.

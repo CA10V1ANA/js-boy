@@ -18,7 +18,6 @@ vi.mock('./authStorage', () => ({
 vi.mock('./toastBus', () => ({ emitToast: vi.fn() }));
 import { emitToast } from './toastBus';
 import './api';
-import { emitToast } from './toastBus';
 
 const onRequest = mocks.request.mock.calls[0][0];
 const onFailure = mocks.rejected.mock.calls[0][1];
