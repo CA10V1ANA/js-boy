@@ -1,6 +1,6 @@
 package com.ravtec.delivery.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Jwts;
 import java.math.BigInteger;
 import java.security.KeyFactory;
@@ -40,8 +40,8 @@ public class GoogleIdentidadeService {
         try {
             if (credencial == null || credencial.length() > 10000) throw new IllegalArgumentException();
             var header = mapper.readTree(Base64.getUrlDecoder().decode(credencial.split("\\.")[0]));
-            if (!"RS256".equals(header.path("alg").asText())) throw new IllegalArgumentException();
-            var key = chave(header.path("kid").asText());
+            if (!"RS256".equals(header.path("alg").asString())) throw new IllegalArgumentException();
+            var key = chave(header.path("kid").asString());
             var claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(credencial).getPayload();
             if (
                 !Set.of("https://accounts.google.com", "accounts.google.com").contains(claims.getIssuer()) ||
@@ -76,13 +76,13 @@ public class GoogleIdentidadeService {
             var keys = mapper.readTree(response.getBody()).path("keys");
             var novas = new HashMap<String, RSAPublicKey>();
             for (var k : keys)
-                if ("RSA".equals(k.path("kty").asText()) && "RS256".equals(k.path("alg").asText())) {
+                if ("RSA".equals(k.path("kty").asString()) && "RS256".equals(k.path("alg").asString())) {
                     var spec = new RSAPublicKeySpec(
-                        new BigInteger(1, Base64.getUrlDecoder().decode(k.path("n").asText())),
-                        new BigInteger(1, Base64.getUrlDecoder().decode(k.path("e").asText()))
+                        new BigInteger(1, Base64.getUrlDecoder().decode(k.path("n").asString())),
+                        new BigInteger(1, Base64.getUrlDecoder().decode(k.path("e").asString()))
                     );
                     novas.put(
-                        k.path("kid").asText(),
+                        k.path("kid").asString(),
                         (RSAPublicKey) KeyFactory.getInstance("RSA").generatePublic(spec)
                     );
                 }

@@ -1,5 +1,17 @@
 # Estado do JS Boy
 
+## Correção das verificações e validação local — 14/12/2026
+
+- Spring Boot 4.0.10 com Spring MVC 7.0.11 e Java 21. Adaptados os módulos de Flyway, clientes HTTP, segurança, Jackson e Testcontainers. Removidas as duas exceções do Trivy. As migrations V1 a V26 já constavam como bem-sucedidas no Supabase.
+- Atualizados React Router, Zod, o adaptador do React Hook Form, Vite, Vitest e dependências transitivas. A instalação limpa e a auditoria do npm terminaram com zero alertas. O build da Vercel passou localmente, com aviso de tamanho do pacote principal.
+- Ajustados os testes de PDF, fila LGPD e acesso do entregador. Os 137 testes do frontend passaram. O Maven validou 151 testes e 67 de integração em cópia temporária com PostgreSQL 16 local no lugar dos contêineres. A cobertura inclui bloqueio de reativação de cliente anonimizado e distribuição por forma de pagamento após estorno e cancelamento. O pacote final com o módulo de console H2 do perfil local passou em 147 testes independentes do Docker.
+
+## Diagnóstico do push e do Supabase — 14/12/2026
+
+- `755b093` chegou à `main` e foi publicado na Vercel em 05/12. Em 10/12, o build de `628aa26` falhou por uma importação duplicada em `api.test.ts`. A correção `f4e6848` chegou à `main` e o deploy de produção ficou `READY`.
+- Em 05/12 e 10/12, o `npm audit` bloqueou o frontend antes dos testes, com sete alertas altos e dois moderados. O Trivy também sinalizou dependências web e dois CVEs em Spring WebMVC. As exceções documentadas de Spring venceram em 08/11. Backend, validação das migrations e checagem de segredos passaram nas execuções consultadas.
+- O aviso do Supabase de 08/12 era de possível pausa por inatividade. Em 14/12, o projeto constava como `ACTIVE_HEALTHY`, `select 1` respondeu e o endpoint público `/backend/api/health` confirmou HTTP 200 e `UP` na segunda tentativa. A verificação consultou o banco sem escrever dados. Os fluxos operacionais não foram homologados.
+
 ## Edição da própria conta — 15/10/2026
 
 - Entregador: nome, e-mail de acesso, telefone, placa e Pix editáveis em Meu perfil. Cliente: e-mail, telefone/WhatsApp, CPF/CNPJ e endereço editáveis na conta, sem aprovação do proprietário.

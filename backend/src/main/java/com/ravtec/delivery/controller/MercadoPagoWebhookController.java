@@ -1,6 +1,6 @@
 package com.ravtec.delivery.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ravtec.delivery.service.MercadoPagoSignature;
 import com.ravtec.delivery.service.PixService;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +16,8 @@ public class MercadoPagoWebhookController {
         @RequestHeader(value = "x-request-id", required = false) String requestId,
         @RequestParam(value = "data.id", required = false) String id, @RequestBody JsonNode body) {
         signature.validar(assinatura, requestId, id);
-        if (!"payment".equals(body.path("type").asText())) return;
-        if (!id.equals(body.path("data").path("id").asText()))
+        if (!"payment".equals(body.path("type").asString())) return;
+        if (!id.equals(body.path("data").path("id").asString()))
             throw new IllegalArgumentException("Identificador divergente");
         pix.notificar(Long.valueOf(id));
     }

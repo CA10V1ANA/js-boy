@@ -1,6 +1,8 @@
 spring:
   application:
     name: js-boy-api
+  jackson:
+    use-jackson2-defaults: true
   datasource:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}

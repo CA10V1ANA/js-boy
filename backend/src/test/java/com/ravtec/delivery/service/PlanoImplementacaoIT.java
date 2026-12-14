@@ -33,13 +33,16 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     LgpdService lgpd;
 
     @Autowired
+    ClienteService clienteService;
+
+    @Autowired
     JwtService jwt;
 
     @Autowired
     com.ravtec.delivery.security.IdentidadeAtual identidade;
 
     @Autowired
-    org.springframework.boot.test.web.client.TestRestTemplate http;
+    org.springframework.boot.resttestclient.TestRestTemplate http;
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     GoogleIdentidadeService google;
@@ -753,6 +756,10 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
         assertThat((List<?>) lgpd.exportar(clientId).get("mensagensEnviadas")).hasSize(1);
         autenticar(dono);
         lgpd.anonimizar(clientId, "Solicitação do titular após análise");
+        var anonimizado = clientes.findById(clientId).orElseThrow();
+        assertThatThrownBy(() -> clienteService.alterarStatus(clientId, new StatusRequest(true), anonimizado.getVersion()))
+            .isInstanceOf(ConflitoException.class).hasMessageContaining("anonimizado");
+        assertThat(usuarios.findById(cliente.getId()).orElseThrow().isAtivo()).isFalse();
         assertThat(
             jdbc.queryForObject(
                 "select conteudo from mensagens_conversa where conversa_id=?",

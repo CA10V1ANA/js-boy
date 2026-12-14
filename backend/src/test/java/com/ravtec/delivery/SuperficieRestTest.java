@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import org.springframework.web.servlet.view.xslt.XsltView;
 import org.springframework.web.servlet.view.xslt.XsltViewResolver;
 
-/** Condições de não aplicabilidade dos CVEs registradas em docs/diagnostico-checks-pr-2.md. */
+/** A API oferece recursos REST sem renderização de views. */
 class SuperficieRestTest extends AbstractIntegrationTest {
     @Autowired
     private ApplicationContext context;
@@ -53,7 +53,7 @@ class SuperficieRestTest extends AbstractIntegrationTest {
             assertThat(fontes).isNotEmpty();
             for (var fonte : fontes) {
                 assertThat(recursos.matcher(Files.readString(fonte)).find())
-                    .as("Reavaliar os CVEs e remover as exceções antes de usar XSLT/SSE/views em %s", fonte)
+                    .as("Reavaliar a superfície REST antes de usar XSLT/SSE/views em %s", fonte)
                     .isFalse();
             }
         }

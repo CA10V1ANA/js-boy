@@ -209,6 +209,23 @@ class RecebimentoDiretoIT extends AbstractIntegrationTest {
         assertThat(depois.meses()).isNotEmpty();
     }
 
+    @Test void distribuicaoPorFormaExcluiEstornosEEntregasCanceladas() {
+        entrega.setStatus(StatusEntrega.ENTREGADOR_DESIGNADO);
+        entrega = entregas.saveAndFlush(entrega);
+        var antes = relatorios.consultar();
+        var pago = confirmar("30.00", "distribuicao");
+        var recebidos = relatorios.consultar();
+        assertThat(recebidos.formas()).isNotEqualTo(antes.formas());
+
+        financeiro.estornar(pago.id(), "estorno-distribuicao", new EstornoRequest(new BigDecimal("30.00"), "Cancelamento"));
+        var estornado = relatorios.consultar();
+        assertThat(estornado.formas()).isEqualTo(recebidos.formas());
+        assertThat(estornado.valorRecebido()).isEqualByComparingTo(antes.valorRecebido());
+
+        operacao.alterarStatus(entrega.getId(), new EntregaStatusRequest(StatusEntrega.CANCELADA));
+        assertThat(relatorios.consultar().formas()).isEqualTo(antes.formas());
+    }
+
     @Test void clienteEOutroEntregadorNaoConfirmamRecebimento() {
         var estado = recebimentos.consultar(entrega.getId());
         var req = new ConfirmarRecebimentoRequest(new BigDecimal("100.00"), FormaPagamento.PIX, estado.referenciaRecebedor());

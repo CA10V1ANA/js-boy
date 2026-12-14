@@ -7,6 +7,7 @@ import { EntregadoresPage } from './EntregadoresPage';
 
 vi.mock('../services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../contexts/ToastContext', () => ({ useToast: vi.fn() }));
+vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ atualizarPerfil: vi.fn() }) }));
 
 it('cria acesso do entregador com senha inicial e sem convite por e-mail', async () => {
   const user = userEvent.setup();

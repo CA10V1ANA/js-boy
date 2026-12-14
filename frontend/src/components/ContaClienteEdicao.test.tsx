@@ -106,13 +106,17 @@ it('preserva o número ao alternar endereço sem número e mantém a edição qu
 });
 
 it('anuncia a falha de exportação de dados como erro', async () => {
+  const user = userEvent.setup();
   vi.mocked(api.get).mockImplementation(async (url) => {
     if (url === '/cliente/notificacoes/preferencias') return { data: { emailAtivo: true } };
     throw new Error('exportação indisponível');
   });
   render(<ContaClienteEdicao cliente={cliente} onChange={vi.fn()} />);
 
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Exportar meus dados' }));
+  await user.click(screen.getByText('Preferências e privacidade'));
+  await user.click(screen.getByRole('button', { name: 'Baixar meus dados em PDF' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível exportar');
+  expect(api.get).toHaveBeenCalledWith('/cliente/privacidade/exportar');
+  expect(mocks.save).not.toHaveBeenCalled();
 });

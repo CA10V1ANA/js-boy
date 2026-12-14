@@ -1,7 +1,7 @@
 package com.ravtec.delivery.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.ravtec.delivery.dto.AuditoriaResponse;
 import com.ravtec.delivery.entity.Auditoria;
 import com.ravtec.delivery.repository.AuditoriaRepository;
@@ -85,7 +85,7 @@ public class AuditoriaService {
         }
         try {
             return objectMapper.writeValueAsString(valor);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Nao foi possivel registrar a auditoria", exception);
         }
     }

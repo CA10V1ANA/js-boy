@@ -57,8 +57,6 @@ jobs:
         run: mvn -B -ntp -DskipTests dependency:resolve
       - name: Analisar código, imagens declaradas e configurações
         uses: aquasecurity/trivy-action@c03d123cb480c08c69b054af418ea5e69fe6e57e
-        env:
-          TRIVY_IGNOREFILE: .trivyignore.yaml
         with:
           scan-type: fs
           scan-ref: .
@@ -74,7 +72,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "21", cache: maven }
-      - name: Validar migrations, ORM e condições das exceções de segurança
+      - name: Validar migrations, ORM e superfície REST
         run: mvn -B -ntp -Dtest=MigrationLocalTest,SuperficieRestTest test
 
   images:
