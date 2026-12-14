@@ -4,6 +4,8 @@ import { formatMoney, message, useLocale } from '../i18n';
 import {
   AcompanhamentoResumo,
   PortalMetric,
+  PortalPriority,
+  PortalQuickActions,
   PortalStatus,
   operationalDay,
 } from "../components/PortalOverview";
@@ -603,52 +605,76 @@ export function ClientePortalPage() {
     );
 
   return (
-    <main className="page rolePortal clientPortalV2 portalOverview">
+    <main className={`page rolePortal clientPortalV2 portalOverview${tab === "RESUMO" ? " dashboardOverview" : ""}`}>
       {feedback && !requestOpen && !cancelamento ? (
         <FeedbackMessage tone={feedback.tone}>{feedback.text}</FeedbackMessage>
       ) : null}
       {tab === "RESUMO" ? (
         <>
-          <AcompanhamentoResumo entrega={entregaAcompanhada} />
-          <section
-            className="portalMetrics"
-            aria-label={message("portal.cliente.resumo.das.suas.entregas")}
-          >
-            <PortalMetric
-              icon={Package}
-              tone="amber"
-              label={message("portal.cliente.em.andamento")}
-              value={summary.active}
-              hint={message("portal.cliente.em.rota.ou.em.coleta")}
-            />
-            <PortalMetric
-              icon={FileText}
-              tone="green"
-              label={message("portal.cliente.aguardando.orcamento")}
-              value={summary.route}
-              hint={message("portal.cliente.aguardando.confirmacao")}
-            />
-            <PortalMetric
-              icon={CheckCircle2}
-              tone="blue"
-              label={message("portal.cliente.concluidas.no.mes")}
-              value={summary.delivered}
-              hint={message("portal.cliente.entregas.finalizadas.neste.mes")}
-            />
-            <PortalMetric
-              icon={DollarSign}
-              tone="violet"
-              label={message("portal.cliente.pagamentos.pendentes")}
-              value={money(summary.pending)}
-              hint={
-                (message("portal.cliente.em") + " ") +
-                summary.pendingCount +
-                (summary.pendingCount === 1 ? " entrega" : " entregas")
-              }
-            />
+          <PortalPriority
+            icon={Package}
+            tone={entregaAcompanhada ? 'active' : undefined}
+            title={message('portal.resumo.acompanhe.sua.entrega')}
+            description={entregaAcompanhada ? (
+              <>
+                <strong>{entregaAcompanhada.codigo}</strong>
+                <PortalStatus status={entregaAcompanhada.status} />
+              </>
+            ) : (
+              <p>{message('portal.resumo.nenhuma.entrega.em.andamento.suas.proximas.solicitacoes.aparecerao.a')}</p>
+            )}
+            actions={entregaAcompanhada && (
+              <Link className="portalOutlineButton" to={`/portal/entregas?entrega=${entregaAcompanhada.id}`}>
+                {message('portal.resumo.ver.detalhes')} <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            )}
+          />
+          <PortalQuickActions items={[
+            { to: '/portal/entregas', icon: Package, tone: 'yellow', label: message('navegacao.minhas.entregas') },
+            { to: '/portal/pagamentos', icon: DollarSign, tone: 'green', label: message('pagamento.aba.esquerda') },
+            { to: '/portal/enderecos', icon: MapPin, tone: 'navy', label: message('navegacao.enderecos.e.contatos') },
+            { to: '/portal/conta', icon: User, tone: 'slate', label: message('navegacao.minha.conta') },
+          ]} />
+          <section aria-labelledby="client-overview-metrics">
+            <h2 className="sectionTitle" id="client-overview-metrics">{message('portal.cliente.resumo.das.suas.entregas')}</h2>
+            <div className="metricGrid">
+              <PortalMetric
+                icon={Package}
+                tone="yellow"
+                label={message("portal.cliente.em.andamento")}
+                value={summary.active}
+                hint={message("portal.cliente.em.rota.ou.em.coleta")}
+              />
+              <PortalMetric
+                icon={FileText}
+                tone="navy"
+                label={message("portal.cliente.aguardando.orcamento")}
+                value={summary.route}
+                hint={message("portal.cliente.aguardando.confirmacao")}
+              />
+              <PortalMetric
+                icon={CheckCircle2}
+                tone="green"
+                label={message("portal.cliente.concluidas.no.mes")}
+                value={summary.delivered}
+                hint={message("portal.cliente.entregas.finalizadas.neste.mes")}
+              />
+              <PortalMetric
+                icon={DollarSign}
+                tone="blue"
+                label={message("portal.cliente.pagamentos.pendentes")}
+                value={money(summary.pending)}
+                hint={
+                  (message("portal.cliente.em") + " ") +
+                  summary.pendingCount +
+                  (summary.pendingCount === 1 ? " entrega" : " entregas")
+                }
+              />
+            </div>
           </section>
-          <div className="portalOverviewColumns clientColumns">
+          <div className="portalOverviewColumns">
             <div className="portalOverviewMain">
+              {entregaAcompanhada && <AcompanhamentoResumo entrega={entregaAcompanhada} />}
               <section className="portalPanel recentHistoryPanel">
                 <div className="portalPanelHeading">
                   <h2>{message("portal.cliente.historico.recente")}</h2>

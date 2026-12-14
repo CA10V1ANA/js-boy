@@ -1,5 +1,10 @@
 # Estado do JS Boy
 
+## Visões gerais de cliente e entregador — 14/12/2026
+
+- Cabeçalhos, barras laterais, indicadores e atalhos seguem a apresentação do painel do proprietário. Os menus de cliente e entregador usam os grupos Operação, Financeiro e Conta, com as rotas de cada perfil.
+- As visões gerais destacam a entrega acompanhada ou a próxima ação. A rota detalhada fica abaixo dos indicadores. O TypeScript, o build e os 27 testes focados passaram. A comparação visual local usou dados simulados em desktop e celular.
+
 ## Home pública orientada ao orçamento — 14/12/2026
 
 - Os quatro cards do portal deram lugar à faixa “Como funciona”, com trajeto, valor e acompanhamento. As duas chamadas “Pedir orçamento” abrem o formulário público existente. As informações sobre a conta e os pagamentos continuam na página Para clientes.

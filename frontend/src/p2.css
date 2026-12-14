@@ -233,7 +233,7 @@ td .cellSub { display: block; margin-top: 3px; color: var(--faint); font-size: 1
   letter-spacing: -0.02em;
 }
 
-:where(.metricCard, .portalMetric, .paymentMetricCard, .paymentPendingAmounts, .paymentHistoryValue,
+:where(.metricCard, .paymentMetricCard, .paymentPendingAmounts, .paymentHistoryValue,
   .paymentAmounts, .financeSummary, .revenueBarItem, .portalRowMoney, table.responsiveTable) {
   font-variant-numeric: tabular-nums;
 }

@@ -2,15 +2,14 @@ import { getLocale } from '../preferences';
 import { formatMoney as portalMoney, message, useLocale } from '../i18n';
 import {
   CheckCircle2,
-  ChevronRight,
   MapPin,
   Package,
-  Route,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { EntregaCliente, StatusEntrega } from "../types";
 import type { Parada } from "../types/p2";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApiResource } from "../hooks/useApiResource";
 import { apiErrorMessage } from "../services/apiError";
@@ -68,21 +67,60 @@ export function PortalMetric({
   hint,
 }: {
   icon: LucideIcon;
-  tone: "amber" | "green" | "blue" | "violet";
+  tone: "yellow" | "green" | "blue" | "navy";
   label: string;
   value: string | number;
   hint: string;
 }) {
-  useLocale();
   return (
-    <article className="portalMetric">
-      <span className={`portalIcon ${tone}`}>
-        <Icon size={25} aria-hidden="true" />
-      </span>
-      <span className="portalMetricLabel">{label}</span>
-      <strong>{value}</strong>
-      <small>{hint}</small>
+    <article className="metricCard overviewMetric">
+      <div className={`metricIcon tone-${tone}`}><Icon size={19} aria-hidden="true" /></div>
+      <span>{label}</span>
+      <strong className={typeof value === 'string' ? 'smaller' : undefined}>{value}</strong>
+      <div className="metricDelta">{hint}</div>
     </article>
+  );
+}
+
+export function PortalPriority({
+  icon: Icon, tone, title, description, actions,
+}: {
+  icon: LucideIcon;
+  tone?: 'active' | 'done';
+  title: string;
+  description: ReactNode;
+  actions?: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <section className={`dashboardPriority ${tone ?? ''}`} aria-labelledby={titleId}>
+      <span className="dashboardPriorityIcon"><Icon size={22} aria-hidden="true" /></span>
+      <div>
+        <h2 id={titleId}>{title}</h2>
+        <div className="dashboardPriorityDescription">{description}</div>
+      </div>
+      {actions && <div className="dashboardPriorityActions">{actions}</div>}
+    </section>
+  );
+}
+
+export function PortalQuickActions({ items }: {
+  items: { to: string; label: string; icon: LucideIcon; tone: 'yellow' | 'green' | 'slate' | 'navy' }[];
+}) {
+  useLocale();
+  const titleId = useId();
+  return (
+    <section className="panelCard dashboardQuickActions" aria-labelledby={titleId}>
+      <h2 id={titleId}>{message('painel.acoes.rapidas')}</h2>
+      <div className="quickGrid">
+        {items.map(({ to, label, icon: Icon, tone }) => (
+          <Link key={to} className="quickTile" to={to}>
+            <span className={`metricIcon tone-${tone}`}><Icon size={18} aria-hidden="true" /></span>
+            <strong>{label}</strong>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 export function useOverviewRoute(id?: string, operacional = false) {
@@ -142,18 +180,10 @@ export function PortalRoute({
 export function AcompanhamentoResumo({
   entrega,
 }: {
-  entrega: EntregaCliente | undefined;
+  entrega: EntregaCliente;
 }) {
   useLocale();
-  const { paradas, error } = useOverviewRoute(entrega?.id);
-  if (!entrega)
-    return (
-      <section className="portalPanel">
-        <h2>{message("portal.resumo.acompanhe.sua.entrega")}</h2>
-        <p className="portalEmpty">
-          {message("portal.resumo.nenhuma.entrega.em.andamento.suas.proximas.solicitacoes.aparecerao.a")} </p>
-      </section>
-    );
+  const { paradas, error } = useOverviewRoute(entrega.id);
   const coleta = [...entrega.historico]
     .reverse()
     .find((h) => h.novoStatus === "COLETADA");
@@ -166,13 +196,7 @@ export function AcompanhamentoResumo({
   return (
     <section className="portalPanel trackingPanel">
       <div className="portalPanelHeading">
-        <h2>{message("portal.resumo.acompanhe.sua.entrega")}</h2>
-        <Link
-          className="portalOutlineButton"
-          to={`/portal/entregas?entrega=${entrega.id}`}
-        >
-          {message("portal.resumo.ver.detalhes")} <ChevronRight size={18} />
-        </Link>
+        <h2>{message("portal.resumo.rota.da.entrega")}</h2>
       </div>
       <div className="trackingColumns">
         <div>
@@ -222,11 +246,6 @@ export function AcompanhamentoResumo({
           </ol>
         </div>
         <div className="trackingRoute">
-          <h3>
-            <span className="portalIcon neutral">
-              <Route size={23} />
-            </span>
-            {message("portal.resumo.rota.da.entrega")} </h3>
           {error ? (
             <p role="alert" className="errorMessage">
               {error}

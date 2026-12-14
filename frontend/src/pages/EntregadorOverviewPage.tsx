@@ -5,16 +5,18 @@ import {
   ChevronRight,
   DollarSign,
   Map,
+  MessageCircle,
   Package,
   Truck,
   User,
-  Zap,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { AvisosResumo } from "../components/AvisosResumo";
 import {
   PortalMetric,
+  PortalPriority,
+  PortalQuickActions,
   PortalRoute,
   PortalStatus,
   operationalDay,
@@ -90,115 +92,126 @@ export function EntregadorOverviewPage() {
       </main>
     );
   return (
-    <main className="page portalOverview courierOverview">
-      <section className="portalPanel nextDeliveryPanel dailyPriorityPanel">
-        <div className="portalPanelHeading">
-          <div>
-            <span className="dailyPriorityEyebrow">{message("entregador.resumo.agora")}</span>
-            <h2>{proxima ? message("entregador.resumo.proxima.acao") : message("entregador.resumo.trabalho.em.dia")}</h2>
-            <p>{proxima ? proximaAcao : message("entregador.resumo.nao.ha.nenhuma.entrega.pendente")}</p>
-          </div>
-          {proxima ? <PortalStatus status={proxima.status} /> : null}
-        </div>
-        {proxima ? (
-          <div className="nextDeliveryColumns">
-            <div>
-              {routeError ? (
-                <div>
-                  <p role="alert" className="errorMessage">{routeError}</p>
-                  <button className="portalOutlineButton" type="button" onClick={recarregarRota}>{message('estado.tentar.novamente')}</button>
-                </div>
-              ) : paradas === null ? (
-                <p role="status">{message("entregador.resumo.carregando.rota")}</p>
-              ) : paradas.length ? (
-                <PortalRoute
-                  paradas={paradas}
-                  bairros={{
-                    origem: proxima.bairroOrigem,
-                    destino: proxima.bairroDestino,
-                  }}
-                />
-              ) : (
-                <p className="portalEmpty">{message("entregador.resumo.rota.ainda.nao.cadastrada")}</p>
-              )}
-            </div>
-            <div className="nextDeliveryMeta">
-              <span>{message("entregador.resumo.cliente")}</span>
-              <strong>{proxima.clienteNome}</strong>
-              <span>{message("entregador.resumo.valor.da.entrega")}</span>
-              <strong>{portalMoney(proxima.valorFinal)}</strong>
-            </div>
-            <div className="nextDeliveryActions">
-              <Link
-                className="portalPrimaryButton"
-                to={"/minhas-entregas?entrega=" + proxima.id}
+    <main className="page portalOverview dashboardOverview">
+      <PortalPriority
+        icon={proxima ? Truck : CheckCircle2}
+        tone={proxima ? 'active' : 'done'}
+        title={message(proxima ? "entregador.resumo.proxima.acao" : "entregador.resumo.trabalho.em.dia")}
+        description={proxima ? (
+          <>
+            <p>{proximaAcao}</p>
+            <PortalStatus status={proxima.status} />
+          </>
+        ) : <p>{message("entregador.resumo.nao.ha.nenhuma.entrega.pendente")}</p>}
+        actions={proxima ? (
+          <>
+            <Link className="portalPrimaryButton" to={"/minhas-entregas?entrega=" + proxima.id}>
+              <Truck size={18} aria-hidden="true" />
+              {textoAcao}
+            </Link>
+            {endereco && (
+              <a
+                className="portalOutlineButton"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(endereco)}
               >
-                <Truck size={22} />
-                {textoAcao}
-              </Link>
-              {endereco ? (
-                <a
-                  className="portalOutlineButton"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(endereco)
-                  }
-                >
-                  <Map size={22} />
-                  {message("entregador.resumo.abrir.endereco")} </a>
-              ) : null}
-            </div>
-          </div>
+                <Map size={18} aria-hidden="true" />
+                {message("entregador.resumo.abrir.endereco")}
+              </a>
+            )}
+          </>
         ) : (
           <Link className="portalOutlineButton" to="/minhas-entregas">
-            {message("entregador.resumo.ver.historico")} <ChevronRight size={18} />
+            {message("entregador.resumo.ver.historico")} <ChevronRight size={18} aria-hidden="true" />
           </Link>
         )}
+      />
+      <PortalQuickActions items={[
+        { to: '/minhas-entregas', icon: Package, tone: 'yellow', label: message('navegacao.minhas.entregas') },
+        { to: '/meu-faturamento', icon: BarChart3, tone: 'green', label: message('navegacao.meu.faturamento') },
+        { to: '/operacional/conversas', icon: MessageCircle, tone: 'navy', label: message('navegacao.conversas') },
+        { to: '/meu-perfil', icon: User, tone: 'slate', label: message('navegacao.meu.perfil') },
+      ]} />
+      <section aria-labelledby="courier-overview-metrics">
+        <h2 className="sectionTitle" id="courier-overview-metrics">{message("entregador.resumo.resumo.das.entregas")}</h2>
+        <div className="metricGrid">
+          <PortalMetric
+            icon={Package}
+            tone="yellow"
+            label={message("entregador.resumo.entregas.hoje")}
+            value={doDia.length}
+            hint={message("entregador.resumo.atribuidas.ou.concluidas.hoje")}
+          />
+          <PortalMetric
+            icon={Truck}
+            tone="green"
+            label={message("entregador.resumo.em.andamento")}
+            value={summary.emRota}
+            hint={message("entregador.resumo.em.deslocamento.agora")}
+          />
+          <PortalMetric
+            icon={CheckCircle2}
+            tone="blue"
+            label={message("entregador.resumo.concluidas")}
+            value={summary.concluidasHoje}
+            hint={message("entregador.resumo.finalizadas.hoje")}
+          />
+          <PortalMetric
+            icon={DollarSign}
+            tone="navy"
+            label={
+              summary.valorRecebidoHoje === undefined
+                ? message("entregador.resumo.valor.movimentado.hoje")
+                : message("entregador.resumo.recebido.hoje")
+            }
+            value={portalMoney(
+              summary.valorRecebidoHoje ?? summary.valorMovimentadoHoje,
+            )}
+            hint={
+              summary.valorRecebidoHoje === undefined
+                ? message("entregador.resumo.valor.dos.servicos.nao.e.comissao")
+                : message("entregador.resumo.recebimentos.liquidos.do.dia")
+            }
+          />
+        </div>
       </section>
-      <section className="portalMetrics" aria-label={message("entregador.resumo.resumo.das.entregas")}>
-        <PortalMetric
-          icon={Package}
-          tone="amber"
-          label={message("entregador.resumo.entregas.hoje")}
-          value={doDia.length}
-          hint={message("entregador.resumo.atribuidas.ou.concluidas.hoje")}
-        />
-        <PortalMetric
-          icon={Truck}
-          tone="green"
-          label={message("entregador.resumo.em.andamento")}
-          value={summary.emRota}
-          hint={message("entregador.resumo.em.deslocamento.agora")}
-        />
-        <PortalMetric
-          icon={CheckCircle2}
-          tone="blue"
-          label={message("entregador.resumo.concluidas")}
-          value={summary.concluidasHoje}
-          hint={message("entregador.resumo.finalizadas.hoje")}
-        />
-        <PortalMetric
-          icon={DollarSign}
-          tone="violet"
-          label={
-            summary.valorRecebidoHoje === undefined
-              ? message("entregador.resumo.valor.movimentado.hoje")
-              : message("entregador.resumo.recebido.hoje")
-          }
-          value={portalMoney(
-            summary.valorRecebidoHoje ?? summary.valorMovimentadoHoje,
-          )}
-          hint={
-            summary.valorRecebidoHoje === undefined
-              ? message("entregador.resumo.valor.dos.servicos.nao.e.comissao")
-              : message("entregador.resumo.recebimentos.liquidos.do.dia")
-          }
-        />
-      </section>
-      <div className="portalOverviewColumns courierColumns">
+      <div className="portalOverviewColumns">
         <div className="portalOverviewMain">
+          {proxima && (
+            <section className="portalPanel">
+              <div className="portalPanelHeading">
+                <h2>{message('portal.resumo.rota.da.entrega')}</h2>
+                <strong>{proxima.codigo}</strong>
+              </div>
+              <div className="nextDeliveryColumns">
+                <div>
+                  {routeError ? (
+                    <div>
+                      <p role="alert" className="errorMessage">{routeError}</p>
+                      <button className="portalOutlineButton" type="button" onClick={recarregarRota}>{message('estado.tentar.novamente')}</button>
+                    </div>
+                  ) : paradas === null ? (
+                    <p role="status">{message("entregador.resumo.carregando.rota")}</p>
+                  ) : paradas.length ? (
+                    <PortalRoute
+                      compact
+                      paradas={paradas}
+                      bairros={{ origem: proxima.bairroOrigem, destino: proxima.bairroDestino }}
+                    />
+                  ) : (
+                    <p className="portalEmpty">{message("entregador.resumo.rota.ainda.nao.cadastrada")}</p>
+                  )}
+                </div>
+                <div className="nextDeliveryMeta">
+                  <span>{message("entregador.resumo.cliente")}</span>
+                  <strong>{proxima.clienteNome}</strong>
+                  <span>{message("entregador.resumo.valor.da.entrega")}</span>
+                  <strong>{portalMoney(proxima.valorFinal)}</strong>
+                </div>
+              </div>
+            </section>
+          )}
           <section className="portalPanel">
             <div className="portalPanelHeading">
               <div>
@@ -241,21 +254,6 @@ export function EntregadorOverviewPage() {
         </div>
         <aside className="portalOverviewAside">
           <AvisosResumo />
-          <section className="portalPanel quickActionsPanel">
-            <h2>
-              <Zap size={28} />
-              {message("entregador.resumo.acoes.rapidas")} </h2>
-            <Link className="portalQuickAction" to="/meu-faturamento">
-              <BarChart3 size={25} />
-              <strong>{message("entregador.resumo.ver.meu.faturamento")}</strong>
-              <ChevronRight size={20} />
-            </Link>
-            <Link className="portalQuickAction" to="/meu-perfil">
-              <User size={25} />
-              <strong>{message("entregador.resumo.atualizar.meu.contato")}</strong>
-              <ChevronRight size={20} />
-            </Link>
-          </section>
         </aside>
       </div>
     </main>

@@ -21,7 +21,6 @@ import {
   Users,
   X,
   ChevronDown,
-  ChevronRight,
   Plus,
   Package,
   MapPin,
@@ -47,6 +46,7 @@ const navGroups = [
   ['cadastros', 'navegacao.grupo.cadastros'],
   ['financeiro', 'navegacao.grupo.financeiro'],
   ['sistema', 'navegacao.grupo.sistema'],
+  ['conta', 'navegacao.grupo.conta'],
 ] as const;
 
 const getItems = (): Array<{
@@ -54,7 +54,7 @@ const getItems = (): Array<{
   label: string;
   icon: typeof Home;
   perfis: PerfilAcesso[];
-  group?: typeof navGroups[number][0];
+  group: typeof navGroups[number][0];
 }> => ([
   {
     to: "/dashboard",
@@ -148,73 +148,85 @@ const getItems = (): Array<{
     label: message("navegacao.visao.geral"),
     icon: Home,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "operacao",
   },
   {
     to: "/minhas-entregas",
     label: message("navegacao.minhas.entregas"),
     icon: Truck,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "operacao",
   },
   {
     to: "/operacional/conversas",
     label: message("navegacao.conversas"),
     icon: MessageCircle,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "operacao",
   },
   {
     to: "/meu-faturamento",
     label: message("navegacao.meu.faturamento"),
     icon: BarChart3,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "financeiro",
   },
   {
     to: "/operacional/notificacoes",
     label: message("navegacao.notificacoes"),
     icon: Bell,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "operacao",
   },
   {
     to: "/meu-perfil",
     label: message("navegacao.meu.perfil"),
     icon: User,
     perfis: ["ENTREGADOR", "FUNCIONARIO"],
+    group: "conta",
   },
-  { to: "/portal", label: message("navegacao.visao.geral"), icon: Home, perfis: ["CLIENTE"] },
+  { to: "/portal", label: message("navegacao.visao.geral"), icon: Home, perfis: ["CLIENTE"], group: "operacao" },
   {
     to: "/portal/entregas",
     label: message("navegacao.minhas.entregas"),
     icon: Package,
     perfis: ["CLIENTE"],
+    group: "operacao",
   },
   {
     to: "/conversas",
     label: message("navegacao.conversas"),
     icon: MessageCircle,
     perfis: ["CLIENTE"],
+    group: "operacao",
   },
   {
     to: "/portal/enderecos",
     label: message("navegacao.enderecos.e.contatos"),
     icon: MapPin,
     perfis: ["CLIENTE"],
+    group: "conta",
   },
   {
     to: "/portal/pagamentos",
     label: message("pagamento.aba.esquerda"),
     icon: CreditCard,
     perfis: ["CLIENTE"],
+    group: "financeiro",
   },
   {
     to: "/notificacoes",
     label: message("navegacao.notificacoes"),
     icon: Bell,
     perfis: ["CLIENTE"],
+    group: "operacao",
   },
   {
     to: "/portal/conta",
     label: message("navegacao.minha.conta"),
     icon: User,
     perfis: ["CLIENTE"],
+    group: "conta",
   },
 ]);
 
@@ -347,6 +359,8 @@ export function AppLayout() {
   const isCourierPortal = location.pathname === "/operacional";
   const isClientPortal = location.pathname.startsWith("/portal");
   const isClientOverview = location.pathname === "/portal";
+  const isRoleOverview = roleShell && (isCourierPortal || isClientOverview);
+  const useRoleChrome = roleShell && !isRoleOverview;
   const canRequest =
     usuario?.perfil === "CLIENTE" &&
     ["/portal", "/portal/entregas"].includes(location.pathname);
@@ -393,7 +407,7 @@ export function AppLayout() {
   function renderNavItem(item: (typeof visibleItems)[number]) {
     return (
       <NavLink end key={item.to} to={item.to} onClick={() => setMenuOpen(false)}>
-        <item.icon size={roleShell ? 24 : 19} aria-hidden="true" />
+        <item.icon size={19} aria-hidden="true" />
         <span>{item.label}</span>
         {item.to.endsWith('/conversas') && counts.conversas > 0 ? (
           <b className="navBadge">{counts.conversas}</b>
@@ -405,7 +419,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className={roleShell ? "appShell roleShell" : "appShell"}>
+    <div className={isRoleOverview ? "appShell roleOverviewShell" : useRoleChrome ? "appShell roleShell" : "appShell"}>
       <button
         className={menuOpen ? "sidebarBackdrop open" : "sidebarBackdrop"}
         type="button"
@@ -444,12 +458,15 @@ export function AppLayout() {
           </button>
         </div>
         <nav className="sideNav" aria-label={message("navegacao.menu.principal")}>
-          {perfilMenu === "PROPRIETARIO" ? navGroups.map(([group, label]) => (
-            <div key={group} className="sideNavGroup" role="group" aria-labelledby={`nav-${group}`}>
-              <div id={`nav-${group}`} className="sideGroupLabel">{message(label)}</div>
-              {visibleItems.filter(item => item.group === group).map(renderNavItem)}
-            </div>
-          )) : visibleItems.map(renderNavItem)}
+          {navGroups.map(([group, label]) => {
+            const items = visibleItems.filter(item => item.group === group);
+            return items.length > 0 ? (
+              <div key={group} className="sideNavGroup" role="group" aria-labelledby={`nav-${group}`}>
+                <div id={`nav-${group}`} className="sideGroupLabel">{message(label)}</div>
+                {items.map(renderNavItem)}
+              </div>
+            ) : null;
+          })}
         </nav>
         <NavLink
           className="sideHelp"
@@ -467,53 +484,29 @@ export function AppLayout() {
             {operacional ? message("navegacao.voltar.ao.modo.proprietario") : message("navegacao.modo.entregador")}
           </NavLink>
         ) : null}
-        {roleShell ? (
-          <>
-            <Link
-              className="sideUser roleSideUser"
-              to={accountPath}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span className="sideUserAvatar">{iniciais(usuario?.nome)}</span>
-              <div>
-                <strong>{(usuario?.nome || "").split(" ")[0]}</strong>
-                <span>{profileLabel(perfilMenu)}</span>
-              </div>
-              <ChevronRight size={20} />
-            </Link>
-            <button
-              className="roleSideLogout"
-              type="button"
-              onClick={handleLogout}
-            >
-              <LogOut size={25} />
-              {message("navegacao.sair")} </button>
-          </>
-        ) : (
-          <div className="sideUser">
-            <Link
-              className="sideUserAvatar"
-              to={accountPath}
-              aria-label={message("navegacao.minha.conta")}
-              onClick={() => setMenuOpen(false)}
-            >
-              {iniciais(usuario?.nome)}
-            </Link>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <strong>{usuario?.nome}</strong>
-              <span>{profileLabel(perfilMenu)}</span>
-            </div>
-            <button
-              className="sideLogout"
-              onClick={handleLogout}
-              aria-label={message("navegacao.sair")}
-              title={message("navegacao.sair")}
-              type="button"
-            >
-              <LogOut size={16} />
-            </button>
+        <div className="sideUser">
+          <Link
+            className="sideUserAvatar"
+            to={accountPath}
+            aria-label={message(operacional ? "navegacao.meu.perfil" : "navegacao.minha.conta")}
+            onClick={() => setMenuOpen(false)}
+          >
+            {iniciais(usuario?.nome)}
+          </Link>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <strong>{usuario?.nome}</strong>
+            <span>{profileLabel(perfilMenu)}</span>
           </div>
-        )}
+          <button
+            className="sideLogout"
+            onClick={handleLogout}
+            aria-label={message("navegacao.sair")}
+            title={message("navegacao.sair")}
+            type="button"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
       </aside>
       <div className="contentArea" ref={contentArea}>
         <header className="appHeader">
@@ -531,7 +524,7 @@ export function AppLayout() {
           <div className="appHeaderLeft">
             {isDashboard || isCourierPortal || isClientOverview ? (
               <span className="appHeaderSun">
-                <Sun size={roleShell ? 31 : 20} />
+                <Sun size={20} aria-hidden="true" />
               </span>
             ) : null}
             <div style={{ minWidth: 0 }}>

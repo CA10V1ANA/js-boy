@@ -97,10 +97,10 @@
   .pageHeaderActions { display: flex; flex-wrap: wrap; gap: 8px; }
   .pageHeaderActions > * { flex: 1 1 140px; width: auto; }
   .metricGrid, .metricGrid.cols-3, .statsGrid, .paymentsMetricGrid, .financeSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .metricCard, .statCard, .portalMetric, .clientPortalV2 .portalMetric, .paymentMetricCard { padding: 14px; min-width: 0; }
-  .metricCard > strong, .metricCard > strong.smaller, .portalMetric strong, .paymentMetricCard > strong { font-size: clamp(19px, 5vw, 26px); overflow-wrap: anywhere; }
+  .metricCard, .statCard, .paymentMetricCard { padding: 14px; min-width: 0; }
+  .metricCard > strong, .metricCard > strong.smaller, .paymentMetricCard > strong { font-size: clamp(19px, 5vw, 26px); overflow-wrap: anywhere; }
   .metricCard .metricIcon { margin-bottom: 8px !important; width: 32px; height: 32px; }
-  .metricDelta, .portalMetric small { font-size: 11px; line-height: 1.4; }
+  .metricDelta { font-size: 11px; line-height: 1.4; }
   .quickGrid, .ownerQuickActions .quickGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .quickTile { min-width: 0; padding: 12px; }
   .quickTile strong { overflow-wrap: anywhere; }
@@ -132,8 +132,6 @@
   .operationToolbar, .infoBanner, .reportToolbar { flex-wrap: wrap; min-width: 0; }
   .portalPanel { padding: 16px; }
   .portalPanelHeading { margin-bottom: 14px; }
-  .portalMetric .portalIcon { width: 32px; height: 32px; }
-  .portalMetricLabel { font-size: 12px; }
   .portalOverview { gap: 14px; }
   .nextDeliveryMeta { gap: 4px 12px; padding-top: 12px; }
   .notificationPanel { padding: 16px; }
@@ -271,8 +269,17 @@ body:has(.modalOverlay) { overflow: hidden; }
 }
 
 @media (max-width: 700px) {
-  .dailyPriorityPanel .nextDeliveryColumns { display: flex; flex-direction: column; gap: 14px; }
-  .dailyPriorityPanel .nextDeliveryActions { order: -1; width: 100%; margin: 0; gap: 8px; }
+  .roleOverviewShell .appHeader:has(.portalPrimaryButton) { flex-wrap: wrap; }
+  .roleOverviewShell .appHeader > .roleHeaderActions { gap: 6px; }
+  .roleOverviewShell .appHeader:has(.portalPrimaryButton) > .roleHeaderActions { flex-basis: 100%; }
+  .roleOverviewShell .roleProfileMenu { display: none; }
+  .dashboardPriority { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .dashboardPriorityActions { grid-column: 1 / -1; justify-content: flex-start; }
+  .dashboardQuickActions { padding: 14px; }
+  .dashboardQuickActions .quickGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dashboardQuickActions .quickTile { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 54px; text-align: left; }
+  .dashboardQuickActions .quickTile .metricIcon { width: 28px; height: 28px; margin: 0; }
+  .dashboardQuickActions .quickTile strong { font-size: 12px; }
 }
 
 @media (max-width: 700px) {

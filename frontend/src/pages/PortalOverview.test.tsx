@@ -82,6 +82,8 @@ describe("Visões gerais por perfil", () => {
     const priority = screen.getByRole("heading", { name: "Próxima ação" }).closest("section")!;
     const metrics = screen.getByLabelText("Resumo das entregas");
     expect(priority.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const shortcuts = within(screen.getByRole("region", { name: "Ações rápidas" }));
+    expect(shortcuts.getByRole("link", { name: "Meu faturamento" })).toHaveAttribute("href", "/meu-faturamento");
     expect(screen.getByText("Siga para Rua B e conclua esta parada.")).toBeInTheDocument();
   });
 
@@ -150,7 +152,12 @@ describe("Visões gerais por perfil", () => {
     perfil = perfilAtual;
     render(<MemoryRouter initialEntries={[path]}><AppLayout /></MemoryRouter>);
     const menu = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(await within(menu).findByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+    const operation = within(menu).getByRole("group", { name: "Operação" });
+    expect(await within(operation).findByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+    if (perfilAtual === "CLIENTE" || perfilAtual === "ENTREGADOR") {
+      expect(within(menu).getByRole("group", { name: "Financeiro" })).toBeInTheDocument();
+      expect(within(menu).getByRole("group", { name: "Conta" })).toBeInTheDocument();
+    }
     expect(document.title).toBe(`${label} | JS Boy`);
   });
 
@@ -225,6 +232,9 @@ describe("Visões gerais por perfil", () => {
     const tracking = screen.getByRole("heading", { name: "Acompanhe sua entrega" }).closest("section")!;
     const clientMetrics = screen.getByLabelText("Resumo das suas entregas");
     expect(tracking.compareDocumentPosition(clientMetrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(tracking).getByRole("link", { name: "Ver detalhes" })).toHaveAttribute("href", "/portal/entregas?entrega=delivery-1");
+    const shortcuts = within(screen.getByRole("region", { name: "Ações rápidas" }));
+    expect(shortcuts.getByRole("link", { name: "Pagamentos" })).toHaveAttribute("href", "/portal/pagamentos");
     await userEvent
       .setup()
       .click(screen.getByRole("link", { name: "Solicitar entrega" }));

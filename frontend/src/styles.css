@@ -1901,7 +1901,8 @@ ul.passwordRequirements li.complete {
   background: var(--theme-bg-e7eef7, #e7eef7);
 }
 
-.ownerDailyFocus {
+.ownerDailyFocus,
+.dashboardPriority {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1913,17 +1914,20 @@ ul.passwordRequirements li.complete {
   background: var(--theme-bg-fffaf0, #fffaf0);
 }
 
-.ownerDailyFocus.active {
+.ownerDailyFocus.active,
+.dashboardPriority.active {
   border-color: var(--theme-border-b9ded3, #b9ded3);
   background: var(--theme-bg-f4fbf8, #f4fbf8);
 }
 
-.ownerDailyFocus.done {
+.ownerDailyFocus.done,
+.dashboardPriority.done {
   border-color: var(--theme-border-c9e2d5, #c9e2d5);
   background: var(--theme-bg-f5fbf7, #f5fbf7);
 }
 
-.ownerDailyFocusIcon {
+.ownerDailyFocusIcon,
+.dashboardPriorityIcon {
   display: grid;
   width: 44px;
   height: 44px;
@@ -1941,16 +1945,20 @@ ul.passwordRequirements li.complete {
 }
 
 .ownerDailyFocus h2,
-.ownerDailyFocus p {
+.ownerDailyFocus p,
+.dashboardPriority h2,
+.dashboardPriority p {
   margin: 0;
 }
 
-.ownerDailyFocus h2 {
+.ownerDailyFocus h2,
+.dashboardPriority h2 {
   margin-top: 3px;
   font-size: 17px;
 }
 
-.ownerDailyFocus p {
+.ownerDailyFocus p,
+.dashboardPriority p {
   margin-top: 4px;
   color: var(--body-2);
   font-size: 13px;
@@ -1988,7 +1996,8 @@ ul.passwordRequirements li.complete {
 
 /* panel card (tables etc) */
 
-.panelCard {
+.panelCard,
+.portalPanel {
   background: var(--theme-bg-ffffff, #ffffff);
   border: 1px solid var(--card-border);
   border-radius: 16px;
