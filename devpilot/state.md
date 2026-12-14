@@ -1,5 +1,11 @@
 # Estado do JS Boy
 
+## Jornada pública até o cadastro — 14/12/2026
+
+- Serviços e Como funciona priorizam o orçamento sem cadastro. Para clientes prioriza a entrada no portal. O formulário de orçamento começa pelos detalhes da entrega e mantém o rascunho em memória ao consultar a Política de Privacidade.
+- Login, cadastro e recuperação de acesso têm ações mais claras. A política ganhou um índice de seções. O rastreamento orienta a pedir outro link quando está indisponível e oferece nova tentativa em falhas temporárias.
+- A checagem TypeScript, o build e os 35 testes focados passaram. No Edge, a revisão visual usou a prévia local. Foi confirmado que os campos preenchidos são restaurados ao voltar da política e que o botão de orçamento aparece na primeira tela a 390 × 844 px.
+
 ## Visões gerais de cliente e entregador — 14/12/2026
 
 - Cabeçalhos, barras laterais, indicadores e atalhos seguem a apresentação do painel do proprietário. Os menus de cliente e entregador usam os grupos Operação, Financeiro e Conta, com as rotas de cada perfil.

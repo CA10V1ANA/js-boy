@@ -3,22 +3,20 @@ import { AppearancePreferences } from '../components/AppearancePreferences';
 import {
   ArrowRight,
   Bike,
-  Building2,
   Clock3,
-  History,
   Instagram,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
-  PackageCheck,
   Phone,
   Route,
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
+import type { ContactDraft, ContactFormData } from '../components/ContactForm';
 import { businessConfig, BusinessContact } from '../config/business';
 
 const getNavItems = () => ([
@@ -29,37 +27,22 @@ const getNavItems = () => ([
   ['/contato', message("site.contato")],
 ]);
 
-const getBenefits = () => ([
-  { icon: Route, title: message('site.publico.solicitar'), text: message('site.publico.solicitar.texto') },
-  { icon: PackageCheck, title: message('site.publico.acompanhar'), text: message('site.publico.acompanhar.texto') },
-  { icon: History, title: message('site.publico.pagamentos'), text: message('site.publico.pagamentos.texto') },
-]);
-
 const getServices = () => ([
   { icon: Bike, title: message('site.coleta.e.entrega'), text: message('site.publico.coleta.texto') },
   { icon: Route, title: message('site.publico.paradas'), text: message('site.publico.paradas.texto') },
-  { icon: Building2, title: message('site.publico.pessoas.empresas'), text: message('site.publico.pessoas.empresas.texto') },
 ]);
 
 const getSteps = () => ([
-  [message('site.publico.criar.conta'), message('site.publico.passo.cadastro')],
-  [message('site.publico.solicitar'), message('site.publico.passo.solicitar')],
-  [message('site.publico.combinar'), message('site.publico.passo.combinar')],
-  [message('site.publico.acompanhar'), message('site.publico.passo.acompanhar')],
+  [message('site.publico.inicio.etapa.trajeto'), message('site.publico.passo.solicitar')],
+  [message('site.publico.passo.receber'), message('site.publico.passo.orcamento')],
+  [message('site.publico.passo.confirmar'), message('site.publico.passo.combinar')],
 ]);
 
-function PublicNextStep() {
+function QuoteLink() {
   return (
-    <div className="publicNextStep">
-      <div>
-        <h2>{message('site.publico.comecar')}</h2>
-        <p>{message('site.publico.cadastro.contratacao')}</p>
-      </div>
-      <div className="siteHeroActions">
-        <Link to="/cadastro" className="siteYellowButton">{message('site.publico.criar.conta')}</Link>
-        <Link to="/contato" className="siteGhostButton">{message('site.publico.falar.equipe')}</Link>
-      </div>
-    </div>
+    <Link className="siteYellowButton" to="/contato">
+      {message('site.publico.orcamento')} <ArrowRight size={18} aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -171,7 +154,9 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
               <MessageCircle size={22} aria-hidden="true" />
             </a>
           )}
-          <Link className="siteLoginLink" to="/login">{message("site.entrar")}</Link>
+          {pathname.replace(/\/+$/, '').toLowerCase() !== '/login' && (
+            <Link className="siteLoginLink" to="/login">{message("site.entrar")}</Link>
+          )}
         </div>
         <button
           ref={menuButton}
@@ -232,7 +217,12 @@ export function PublicLayout() {
   const locale = useLocale();
   const whatsapp = businessConfig.whatsapp;
   const { pathname } = useLocation();
+  const contactDraft = useRef<ContactFormData | null>(null);
   const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, '').toLowerCase();
+    if (path !== '/contato' && path !== '/politica-de-privacidade') contactDraft.current = null;
+  }, [pathname]);
   useEffect(() => {
     const pages: Record<string, [string, string]> = {
       '/': [message("site.js.boy.entregas.empresariais"), message("site.gestao.de.entregas.empresariais.com.acompanhamento.pix.direto.e.cont")],
@@ -263,7 +253,7 @@ export function PublicLayout() {
     <div className="sitePage">
       <a className="skipLink" href="#conteudo-principal">{message("site.pular.para.o.conteudo")}</a>
       <PublicHeader whatsappHref={whatsapp?.href} />
-      <main id="conteudo-principal" tabIndex={-1}><Outlet /></main>
+      <main id="conteudo-principal" tabIndex={-1}><Outlet context={contactDraft} /></main>
       <SiteFooter topLink />
       {whatsapp?.href && pathname !== '/contato' ? <a className="floatingAction floatingWhatsapp" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.falar.com.a.js.boy.pelo.whatsapp")}><MessageCircle size={22} aria-hidden="true" /></a> : null}
       {showTop ? <button className="floatingAction floatingTop" type="button" aria-label={message("site.voltar.ao.topo")} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>↑</button> : null}
@@ -294,9 +284,7 @@ export function LandingPage() {
           <h1>{message('site.publico.inicio.titulo')}</h1>
           <p>{message('site.publico.inicio.descricao')}</p>
           <div className="siteHeroActions">
-            <Link className="siteYellowButton" to="/contato">
-              {message('site.publico.orcamento')} <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            <QuoteLink />
           </div>
         </div>
       </section>
@@ -316,9 +304,7 @@ export function LandingPage() {
       <section className="siteCta">
         <div className="siteContainer">
           <h2>{message('site.publico.inicio.convite')}</h2>
-          <Link className="siteYellowButton" to="/contato">
-            {message('site.publico.orcamento')} <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <QuoteLink />
         </div>
       </section>
     </>
@@ -328,22 +314,21 @@ export function LandingPage() {
 export function ServicesPage() {
   useLocale();
   return (
-    <section className="siteSection publicStandalone">
+    <section className="siteSection publicStandalone publicJourneyPage">
       <div className="siteContainer">
-        <div className="siteSectionTitle">
-          <h1>{message("site.servicos")}</h1>
-          <p>{message("site.o.escopo.de.cada.entrega.e.confirmado.diretamente.pela.js.boy")}</p>
-        </div>
-        <div className="servicesGrid">
+        <header className="siteSectionTitle">
+          <h1>{message('site.servicos')}</h1>
+          <p>{message('site.publico.servicos.descricao')}</p>
+          <div className="publicJourneyActions"><QuoteLink /></div>
+        </header>
+        <ul className="publicJourneyList" role="list">
           {getServices().map((service) => (
-            <article className="serviceTile" key={service.title}>
-              <span><service.icon size={23} /></span>
-              <h3>{service.title}</h3>
-              <p>{service.text}</p>
-            </article>
+            <li key={service.title}>
+              <span className="publicJourneyMarker"><service.icon size={22} aria-hidden="true" /></span>
+              <div><h2>{service.title}</h2><p>{service.text}</p></div>
+            </li>
           ))}
-        </div>
-        <PublicNextStep />
+        </ul>
       </div>
     </section>
   );
@@ -352,22 +337,25 @@ export function ServicesPage() {
 export function HowItWorksPage() {
   useLocale();
   return (
-    <section className="siteSection publicStandalone">
+    <section className="siteSection publicStandalone publicJourneyPage">
       <div className="siteContainer">
-        <div className="siteSectionTitle">
-          <h1>{message("site.como.funciona")}</h1>
+        <header className="siteSectionTitle">
+          <h1>{message('site.como.funciona')}</h1>
           <p>{message('site.publico.como.descricao')}</p>
-        </div>
-        <div className="stepsGrid">
+          <div className="publicJourneyActions"><QuoteLink /></div>
+        </header>
+        <ol className="publicJourneyList" role="list">
           {getSteps().map(([title, text], index) => (
-            <article className="stepCard" key={title}>
-              <span>{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
+            <li key={title}>
+              <span className="publicJourneyMarker" aria-hidden="true">{index + 1}</span>
+              <div><h2>{title}</h2><p>{text}</p></div>
+            </li>
           ))}
-        </div>
-        <PublicNextStep />
+        </ol>
+        <p className="publicJourneyNote">
+          {message('site.publico.passo.acompanhar')}{' '}
+          <Link to="/para-empresas">{message('site.publico.cliente.conhecer.portal')}</Link>
+        </p>
       </div>
     </section>
   );
@@ -376,38 +364,19 @@ export function HowItWorksPage() {
 export function CompaniesPage() {
   useLocale();
   return (
-    <section className="siteSection publicStandalone customerPublicPage">
+    <section className="siteSection publicStandalone publicJourneyPage">
       <div className="siteContainer">
-        <div className="siteSectionTitle">
-          <span className="publicEyebrow">{message('site.para.clientes')}</span>
+        <header className="siteSectionTitle">
           <h1>{message('site.publico.cliente.titulo')}</h1>
           <p>{message('site.publico.cliente.descricao')}</p>
-        </div>
-        <div className="siteHeroActions customerPublicActions">
-          <Link to="/cadastro" className="siteYellowButton">{message('site.publico.criar.conta')}</Link>
-          <Link to="/login" className="siteGhostButton">{message('site.publico.ja.cliente')}</Link>
-        </div>
-        <div className="servicesGrid customerTaskGrid">
-          {getBenefits().map(item => (
-            <article className="serviceTile" key={item.title}>
-              <span><item.icon size={23} aria-hidden="true" /></span>
-              <h2>{item.title}</h2>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-        <div className="customerPublicHelp">
-          <div>
-            <h2>{message('site.publico.primeiro.acesso')}</h2>
-            <p>{message('site.publico.passo.cadastro')}</p>
-            <p>{message('site.publico.cadastro.contratacao')}</p>
+          <div className="publicJourneyActions">
+            <Link to="/login" className="siteYellowButton">{message('site.publico.cliente.entrar.portal')}</Link>
           </div>
-          <div>
-            <h2>{message('site.publico.conta')}</h2>
-            <p>{message('site.publico.conta.texto')}</p>
-            <Link to="/contato">{message('site.publico.falar.equipe')}</Link>
-          </div>
-        </div>
+          <p className="publicJourneyNote">
+            {message('site.publico.cliente.primeiro.acesso')}{' '}
+            <Link to="/cadastro">{message('site.publico.criar.conta')}</Link>
+          </p>
+        </header>
       </div>
     </section>
   );
@@ -416,17 +385,18 @@ export function CompaniesPage() {
 export function ContactPage() {
   useLocale();
   const contacts = configuredContacts();
+  const draft = useOutletContext<ContactDraft | undefined>();
 
   return (
     <section className="siteSection contactSection publicStandalone">
       <div className="siteContainer contactGrid">
         <div className="contactIntro">
           <div className="siteSectionTitle">
-            <h1>{message("site.fale.com.a.js.boy")}</h1>
-            <p>{message("site.envie.uma.solicitacao.para.a.equipe.avaliar.sua.necessidade")}</p>
+            <h1>{message('site.publico.contato.titulo')}</h1>
+            <p>{message('site.publico.contato.introducao')}</p>
           </div>
         </div>
-        <ContactForm />
+        <ContactForm draft={draft} />
         <div className="contactList">
             {contacts.map((contact) => (
               <article key={contact.label}>

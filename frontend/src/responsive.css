@@ -1,23 +1,18 @@
 /* Shared reflow rules: keep primary actions and operational information visible. */
-.publicEyebrow { display: block; margin-bottom: 10px; color: var(--amber-text); font-size: 13px; font-weight: 700; }
-.customerPublicPage .siteSectionTitle { max-width: 850px; }
-.customerPublicActions { margin: 24px 0 32px; }
-.customerTaskGrid h2 { margin: 18px 0 10px; font-size: 20px; }
-.customerPublicHelp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--card-border); }
-.customerPublicHelp h2, .publicNextStep h2 { margin: 0 0 10px; font-size: 22px; }
-.customerPublicHelp p, .publicNextStep p { color: var(--body-2); line-height: 1.6; }
-.customerPublicHelp a { color: var(--amber-text); font-weight: 700; text-underline-offset: 4px; }
-.publicNextStep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--card-border); }
-.publicNextStep > div:first-child { flex: 1 1 300px; }
-.publicNextStep p { margin: 0; max-width: 580px; }
-.publicNextStep .siteHeroActions { margin: 0; }
-.contactGrid { grid-template-areas: 'intro form' 'channels form'; gap: 20px 36px; grid-template-rows: auto 1fr; }
+.contactSection .siteContainer { max-width: 1080px; }
+.contactGrid { grid-template-areas: 'intro form' 'channels form'; grid-template-columns: minmax(240px, .72fr) minmax(0, 1fr); gap: 22px 48px; grid-template-rows: auto 1fr; }
 .contactIntro { grid-area: intro; }
 .contactIntro .siteSectionTitle { margin-bottom: 0; }
 .contactGrid > .quoteForm { grid-area: form; min-width: 0; scroll-margin-top: 90px; }
 .contactGrid > .contactList { grid-area: channels; }
 .quoteForm .contactPrivacy { margin: 0; font-size: 13px; line-height: 1.5; }
-.contactPrivacy a { color: var(--amber-text); text-underline-offset: 3px; }
+.contactPrivacy a { color: var(--amber-text-2); text-decoration: underline; text-underline-offset: 3px; }
+.privacyPolicy p { color: var(--body-2); }
+.privacyPolicy h2 { scroll-margin-top: 88px; }
+.privacyIndex { border-block: 1px solid var(--card-border); padding-block: 14px; margin: 24px 0; }
+.privacyIndex p { margin: 0; font-weight: 700; }
+.privacyIndex ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin: 8px 0 0; padding-inline-start: 1.2rem; }
+.privacyIndex a { display: inline-flex; align-items: center; min-height: 32px; }
 .siteNav a.active { color: var(--amber-text); }
 .ownerQuickActions { padding: 18px 20px; margin-bottom: 20px; }
 .ownerQuickActions .quickGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -38,7 +33,7 @@
 @media (max-width: 980px) {
   .sitePage .floatingAction { display: none; }
   .siteFooter .siteFooterTop { display: flex; width: max-content; min-height: 44px; margin: 0 auto 12px; }
-  .contactGrid { grid-template-areas: 'intro' 'form' 'channels'; grid-template-rows: auto; gap: 24px; }
+  .contactGrid { grid-template-areas: 'intro' 'form' 'channels'; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 24px; }
   .contactList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contactList article { min-width: 0; }
   .contactList strong { overflow-wrap: anywhere; }
@@ -54,27 +49,17 @@
   .siteHero p { margin-inline: 0; font-size: 16px; }
   .siteHero .siteHeroActions { justify-content: flex-start; }
   .siteHeroActions { gap: 10px; }
-  .serviceTile { padding: 20px; }
-  .stepCard { padding: 24px 18px 18px; }
-  .stepsGrid, .servicesGrid { gap: 18px; }
+  .publicJourneyActions > .siteYellowButton { width: 100%; }
+  .publicJourneyList { margin-top: 24px; }
   .siteDeliverySteps { flex-direction: column; gap: 10px; }
   .siteDeliverySteps li { gap: 10px; }
   .siteDeliverySteps li::before { content: ''; width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: currentColor; }
   .siteDeliverySteps li:not(:last-child)::after { display: none; }
   .siteCta .siteContainer { align-items: stretch; flex-direction: column; }
-  .customerPublicActions { margin-block: 20px 28px; }
-  .customerPublicHelp { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .customerTaskGrid { gap: 14px; }
-  .customerTaskGrid .serviceTile { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; }
-  .customerTaskGrid .serviceTile > span { grid-row: 1 / 3; }
-  .customerTaskGrid h2 { margin: 0 0 8px; font-size: 18px; }
-  .customerTaskGrid p { margin: 0; }
-  .publicNextStep .siteHeroActions { width: 100%; }
-  .contactGrid > .quoteForm { padding: 20px 16px; }
-  .contactList { gap: 10px; }
-  .contactList article { padding: 12px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; }
-  .contactList svg { width: 32px; height: 32px; padding: 6px; }
-  .contactList strong { font-size: 13px; }
+  .privacyIndex ul { grid-template-columns: minmax(0, 1fr); }
+  .privacyIndex a { min-height: 44px; }
+  .contactGrid { gap: 18px; }
+  .contactGrid > .quoteForm { padding: 16px; }
   .footerGrid { gap: 24px; }
   .siteFooter { padding-top: 28px; }
   .appHeader, .roleShell .appHeader { min-height: 68px; padding: 12px 14px; gap: 8px; }

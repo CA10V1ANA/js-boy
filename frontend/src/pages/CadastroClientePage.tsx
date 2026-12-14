@@ -1,7 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AuthTabs } from '../components/AuthTabs';
 import { useAuth } from '../contexts/AuthContext';
 import { message, useLocale } from '../i18n';
 import { api } from '../services/api';
@@ -53,7 +52,7 @@ export function CadastroClientePage() {
         <div className="siteContainer">
           <h1>{message('cliente.cadastro.criar.conta.como.cliente')}</h1>
           <section className="clientLoginCard clientRegistrationCard">
-            <AuthTabs active="cadastro" />
+            {!contaCriada && !credencial && <p className="authIntro">{message('cliente.cadastro.beneficio.portal')}</p>}
             {contaCriada ? (
               <>
                 <p className="registrationFeedback" role="status">{message('cliente.cadastro.conta.criada')}</p>
@@ -101,6 +100,7 @@ export function CadastroClientePage() {
                         onChange={e => setForm({ ...form, senha: e.target.value })} />
                       <button className="passwordVisibilityButton" type="button"
                         aria-label={message(senhaVisivel ? 'cliente.cadastro.ocultar.senha' : 'cliente.cadastro.mostrar.senha')}
+                        aria-pressed={senhaVisivel}
                         onClick={() => setSenhaVisivel(visivel => !visivel)}>
                         {senhaVisivel ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                       </button>
@@ -113,6 +113,15 @@ export function CadastroClientePage() {
                   {busy ? message('comum.enviando') : message('cliente.cadastro.criar.conta.de.cliente')}
                 </button>
               </form>
+            )}
+            {!contaCriada && !credencial && (
+              <div className="authAlternate">
+                <p>
+                  {message('cliente.cadastro.ja.tem.conta')}{' '}
+                  <Link to="/login">{message('cliente.cadastro.entrar.na.conta')}</Link>
+                </p>
+                <p><Link to="/contato">{message('site.publico.orcamento.sem.cadastro')}</Link></p>
+              </div>
             )}
           </section>
         </div>

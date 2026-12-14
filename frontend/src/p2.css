@@ -17,9 +17,11 @@
 .deliveryDetail li span { display: block; color: var(--muted); }
 .deliveryDetail a { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; }
 .trackingPage { width: min(720px, calc(100% - 2rem)); margin: 2rem auto; display: grid; gap: 1rem; }
+.trackingHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
 .trackingBrand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 900; font-size: 1.15rem; width: fit-content; text-decoration: none; color: inherit; }
 .trackingBrandLogo { width: 46px; height: 32px; object-fit: cover; border: 3px solid #f5b400; border-radius: 999px; }
-.trackingCard h1 { margin: .25rem 0; }
+.trackingCard, .trackingContact { padding: clamp(16px, 3vw, 24px); }
+.trackingCard h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.2; }
 .trackingStatus { font-size: 1.2rem; }
 .trackingCard > p { display: flex; align-items: center; gap: .45rem; }
 .trackingTimeline { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--border); display: grid; gap: .8rem; }

@@ -383,83 +383,88 @@ a {
   font-size: 16px;
 }
 
-.stepsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.servicesGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.serviceTile,
-.stepCard,
-.quoteForm,
-.contactList article {
+.quoteForm {
   background: var(--theme-bg-ffffff, #ffffff);
   border: 1px solid var(--theme-border-dcdcdc, #dcdcdc);
-  border-radius: 8px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
 }
 
-.serviceTile span,
-.contactList svg,
 .siteFooter svg {
   color: var(--yellow);
 }
 
-.serviceTile h3,
-.stepCard h3 {
-  margin: 22px 0 8px;
-  font-size: 20px;
-  line-height: 1.2;
-  font-weight: 950;
+.publicJourneyPage .siteContainer {
+  max-width: 860px;
 }
 
-.serviceTile p,
-.stepCard p {
+.publicJourneyPage .siteSectionTitle {
+  margin-bottom: 0;
+}
+
+.publicJourneyPage .siteSectionTitle p {
+  max-width: 60ch;
+  line-height: 1.55;
+}
+
+.publicJourneyActions {
+  display: flex;
+  margin-top: 22px;
+}
+
+.publicJourneyActions .siteYellowButton {
+  min-height: 48px;
+}
+
+.publicJourneyList {
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--card-border);
+}
+
+.publicJourneyList li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 17px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.publicJourneyList h2 {
   margin: 0;
-  color: var(--theme-fg-334155, #334155);
-  line-height: 1.5;
+  font-size: 19px;
+  line-height: 1.3;
 }
 
-.serviceTile {
-  min-height: 168px;
-  padding: 26px;
-}
-
-.serviceTile span {
+.publicJourneyMarker {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
-  color: #111111;
-  background: var(--yellow);
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  color: var(--amber-text-2);
+  background: var(--theme-bg-fbefd3, #fbefd3);
+  border-radius: 10px;
+  font-weight: 800;
 }
 
-.stepCard {
-  position: relative;
-  min-height: 140px;
-  padding: 42px 26px 26px;
+.publicJourneyList p,
+.publicJourneyNote {
+  margin: 5px 0 0;
+  color: var(--body-2);
+  line-height: 1.55;
 }
 
-.stepCard > span {
-  position: absolute;
-  top: -15px;
-  left: 26px;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  color: #111111;
-  background: var(--yellow);
-  border-radius: 50%;
-  font-size: 20px;
-  font-weight: 950;
+.publicJourneyPage .publicJourneyNote {
+  margin-top: 22px;
+}
+
+.publicJourneyNote a,
+.authAlternate a,
+.privacyPolicy a {
+  color: var(--amber-text-2);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .companiesGrid {
@@ -600,26 +605,24 @@ a {
 
 .contactList {
   display: grid;
-  gap: 16px;
+  gap: 6px;
 }
 
 .contactList article {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
-  min-height: 76px;
-  padding: 16px;
+  column-gap: 10px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--card-border);
 }
 
 .contactList svg {
   grid-row: span 2;
   justify-self: center;
-  padding: 9px;
-  width: 42px;
-  height: 42px;
-  color: #111111;
-  background: var(--yellow);
-  border-radius: 8px;
+  width: 20px;
+  height: 20px;
+  color: var(--amber-text-2);
 }
 
 .contactList span {
@@ -628,7 +631,8 @@ a {
 }
 
 .contactList strong {
-  font-size: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .socialLinks {
@@ -649,19 +653,29 @@ a {
 
 .quoteForm {
   display: grid;
-  gap: 16px;
-  padding: 26px;
+  gap: 14px;
+  padding: 22px;
 }
 
-.quoteForm h2 {
-  margin: 0 0 8px;
-  font-size: 28px;
+.quoteDetails {
+  display: grid;
+  gap: 6px;
 }
 
-.quoteForm > p {
-  margin: -12px 0 4px;
-  color: var(--theme-fg-475569, #475569);
+.quoteDetails p {
+  margin: 0;
+  color: var(--body-2);
+  font-size: 14px;
   line-height: 1.5;
+}
+
+.quoteCompany > summary {
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--amber-text-2);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .quoteForm label {
@@ -673,7 +687,7 @@ a {
 .quoteForm input,
 .quoteForm textarea {
   width: 100%;
-  min-height: 38px;
+  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--theme-border-d8d8d8, #d8d8d8);
   border-radius: 8px;
@@ -688,7 +702,7 @@ a {
 }
 
 .quoteForm button {
-  min-height: 42px;
+  min-height: 48px;
   color: #111111;
   background: var(--yellow);
   border: 0;
@@ -811,44 +825,29 @@ a {
   background: var(--theme-bg-ffffff, #ffffff);
   border: 1px solid var(--theme-border-dcdcdc, #dcdcdc);
   border-radius: 12px;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
 }
 
-.clientTabs {
+.authIntro,
+.authAlternate {
+  color: var(--body-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.authIntro {
+  margin: 0 0 18px;
+}
+
+.authAlternate {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 28px;
-  background: var(--theme-bg-eeeeee, #eeeeee);
-  border-radius: 8px;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
 }
 
-.clientTabs a {
-  display: grid;
-  place-items: center;
-  min-height: 34px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  font-weight: 800;
-  text-align: center;
-  transition: background 160ms ease, box-shadow 160ms ease;
-}
-
-.clientTabs a:hover {
-  background: var(--theme-glass-055, rgba(255, 255, 255, 0.55));
-}
-
-.clientTabs a.active {
-  background: var(--theme-bg-ffffff, #ffffff);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
-}
-
-.clientTabs a:focus-visible {
-  outline: 3px solid rgba(245, 180, 0, 0.4);
-  outline-offset: 1px;
+.authAlternate p {
+  margin: 0;
 }
 
 .clientLoginForm {
@@ -885,7 +884,7 @@ a {
 }
 
 .clientLoginForm input {
-  min-height: 38px;
+  min-height: 44px;
   padding: 8px 11px;
   border: 1px solid var(--theme-border-d8d8d8, #d8d8d8);
   border-radius: 8px;
@@ -897,18 +896,20 @@ a {
   display: block;
 }
 
-.clientLoginForm .passwordInputWrap input {
+.clientLoginForm .passwordInputWrap input,
+.registrationPassword .passwordInputWrap input {
   width: 100%;
-  padding-right: 44px;
+  min-height: 46px;
+  padding-right: 49px;
 }
 
-.clientLoginForm .passwordVisibilityButton {
+.passwordInputWrap .passwordVisibilityButton {
   position: absolute;
   top: 50%;
-  right: 7px;
+  right: 1px;
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   min-height: 0;
   padding: 0;
   color: var(--theme-fg-6f6b60, #6f6b60);
@@ -920,15 +921,19 @@ a {
   cursor: pointer;
 }
 
-.clientLoginForm .passwordVisibilityButton:hover,
-.clientLoginForm .passwordVisibilityButton:focus-visible {
+.passwordInputWrap .passwordVisibilityButton:hover,
+.passwordInputWrap .passwordVisibilityButton:focus-visible {
   color: var(--theme-fg-111111, #111111);
   background: var(--theme-bg-f2efe7, #f2efe7);
-  outline: none;
+}
+
+.passwordInputWrap .passwordVisibilityButton:focus-visible {
+  outline: 2px solid var(--amber-text-2);
+  outline-offset: -3px;
 }
 
 .clientLoginForm button[type="submit"] {
-  min-height: 38px;
+  min-height: 46px;
   color: #111111;
   background: var(--yellow);
   border: 0;
@@ -1134,35 +1139,6 @@ a {
 .registrationPassword {
   display: grid;
   gap: 8px;
-}
-
-.registrationPassword .passwordInputWrap input {
-  padding-right: 44px;
-}
-
-.registrationPassword .passwordVisibilityButton {
-  position: absolute;
-  top: 50%;
-  right: 7px;
-  display: inline-grid;
-  width: 32px;
-  height: 32px;
-  min-height: 0;
-  padding: 0;
-  color: var(--theme-fg-6f6b60, #6f6b60);
-  background: transparent;
-  border: 0;
-  border-radius: 7px;
-  place-items: center;
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.registrationPassword .passwordVisibilityButton:hover,
-.registrationPassword .passwordVisibilityButton:focus-visible {
-  color: var(--theme-fg-111111, #111111);
-  background: var(--theme-bg-f2efe7, #f2efe7);
-  outline: none;
 }
 
 ul.passwordRequirements {
@@ -3272,8 +3248,6 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 
-  .stepsGrid,
-  .servicesGrid,
   .footerGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3403,8 +3377,6 @@ tbody tr:hover {
   }
 
   .siteStats,
-  .stepsGrid,
-  .servicesGrid,
   .footerGrid,
   .formRow {
     grid-template-columns: 1fr;
@@ -3419,8 +3391,6 @@ tbody tr:hover {
     width: 100%;
   }
 
-  .serviceTile,
-  .stepCard,
   .quoteForm,
   .companyCta {
     padding-right: 20px;

@@ -73,6 +73,7 @@ export function EsqueciSenhaPage() {
                     inputMode="email"
                     autoComplete="username"
                     placeholder={message("comum.email.exemplo")}
+                    aria-invalid={Boolean(errors.email)}
                     value={email}
                     onChange={(event) =>
                       setValue('email', formatEmailInput(event.target.value), {
@@ -83,7 +84,7 @@ export function EsqueciSenhaPage() {
                   />
                   {errors.email ? <span className="fieldError">{errors.email.message}</span> : null}
                 </label>
-                {erro ? <p className="errorMessage">{erro}</p> : null}
+                {erro ? <p className="errorMessage" role="alert">{erro}</p> : null}
                 <button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? message('comum.enviando') : message('senha.recuperar.solicitar.ajuda')}
                 </button>

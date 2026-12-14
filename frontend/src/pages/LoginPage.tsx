@@ -1,6 +1,5 @@
 import { message, useLocale } from '../i18n';
 import { GoogleLoginButton } from '../components/GoogleLoginButton';
-import { AuthTabs } from '../components/AuthTabs';
 import { apiErrorMessage, extractApiError } from '../services/apiError';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
@@ -57,17 +56,15 @@ export function LoginPage() {
         <div className="siteContainer">
           <h1>{message("login.acesso.a.js.boy")}</h1>
           <section className="clientLoginCard">
-            <AuthTabs active="login" />
-
             <form className="clientLoginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
               <label>
-                {message("login.e.mail")} <input {...register('email')} type="email" inputMode="email" autoComplete="username" placeholder={message("comum.email.exemplo")} value={email} onChange={(event) => setValue('email', formatEmailInput(event.target.value), { shouldDirty: true, shouldValidate: true })} />
+                {message("login.e.mail")} <input {...register('email')} type="email" inputMode="email" autoComplete="username" placeholder={message("comum.email.exemplo")} value={email} aria-invalid={Boolean(errors.email)} onChange={(event) => setValue('email', formatEmailInput(event.target.value), { shouldDirty: true, shouldValidate: true })} />
                 {errors.email ? <span className="fieldError">{message(errors.email.message || "")}</span> : null}
               </label>
               <div className="clientLoginField">
                 <label htmlFor="login-password">{message("login.senha")}</label>
                 <span className="passwordInputWrap">
-                  <input id="login-password" type={senhaVisivel ? 'text' : 'password'} autoComplete="current-password" placeholder={message("login.digite.sua.senha")} {...register('senha')} />
+                  <input id="login-password" type={senhaVisivel ? 'text' : 'password'} autoComplete="current-password" placeholder={message("login.digite.sua.senha")} aria-invalid={Boolean(errors.senha)} {...register('senha')} />
                   <button
                     className="passwordVisibilityButton"
                     type="button"
@@ -93,6 +90,10 @@ export function LoginPage() {
                 <GoogleLoginButton onCredential={credencial => { void entrarGoogle(credencial).then(() => navigate(redirectTo, { replace: true })).catch(r => { if (r?.response?.data?.code === 'GOOGLE_CADASTRO_NECESSARIO') navigate('/cadastro', { state: { credencial } }); else setErro(apiErrorMessage(r, message("login.nao.foi.possivel.entrar.com.google"))); }); }} />
               </div>
             </div>}
+            <p className="authAlternate">
+              {message('login.primeiro.acesso')}{' '}
+              <Link to="/cadastro">{message('cliente.cadastro.criar.conta.como.cliente')}</Link>
+            </p>
           </section>
         </div>
       </main>

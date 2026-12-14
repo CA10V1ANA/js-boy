@@ -13,7 +13,7 @@ const mockedUseAuth = vi.mocked(useAuth);
 
 function renderLoginPage() {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/login']}>
       <LoginPage />
     </MemoryRouter>,
   );
@@ -88,13 +88,13 @@ describe('LoginPage', () => {
     expect(screen.queryByText(/sou funcionário|sou entregador/i)).not.toBeInTheDocument();
   });
 
-  it('organiza login e cadastro em abas e mantém a recuperação de senha acessível', () => {
+  it('prioriza o formulário de login e mantém cadastro e recuperação como links', () => {
     mockedUseAuth.mockReturnValue({ autenticado: false, carregando: false, login: vi.fn(), usuario: null, token: null, entrarGoogle: vi.fn(), atualizarPerfil: vi.fn(), logout: vi.fn() });
     renderLoginPage();
 
-    const tabs = within(screen.getByRole('navigation', { name: 'Acesso à conta' }));
-    expect(tabs.getByRole('link', { name: 'Entrar' })).toHaveAttribute('aria-current', 'page');
-    expect(tabs.getByRole('link', { name: 'Criar conta como cliente' })).toHaveAttribute('href', '/cadastro');
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Entrar$/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Criar conta como cliente' })).toHaveAttribute('href', '/cadastro');
     const forgotPassword = screen.getByRole('link', { name: 'Esqueci minha senha' });
     expect(forgotPassword).toHaveAttribute('href', '/esqueci-senha');
     expect(forgotPassword).toHaveClass('forgotPasswordLink');

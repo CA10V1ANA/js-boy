@@ -27,7 +27,7 @@ describe('EsqueciSenhaPage', () => {
   it('apresenta a ação de retorno como navegação secundária', () => {
     renderPage();
 
-    expect(screen.getByText('Informe o e-mail que você usa para entrar e peça ajuda à equipe da JS Boy.')).toBeInTheDocument();
+    expect(screen.getByText('Informe o e-mail que você usa para entrar. A equipe da JS Boy vai analisar seu pedido.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveClass('authBackLink');
   });
@@ -38,7 +38,7 @@ describe('EsqueciSenhaPage', () => {
     renderPage();
 
     await user.type(screen.getByLabelText('E-mail'), 'cliente@exemplo.com');
-    await user.click(screen.getByRole('button', { name: 'Pedir ajuda' }));
+    await user.click(screen.getByRole('button', { name: 'Pedir ajuda à equipe' }));
 
     await waitFor(() => expect(mockedPost).toHaveBeenCalledWith('/auth/password/request', { email: 'cliente@exemplo.com' }));
     expect(await screen.findByRole('heading', { name: 'Pedido recebido' })).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('EsqueciSenhaPage', () => {
     renderPage();
 
     await user.type(screen.getByLabelText('E-mail'), 'cliente@exemplo.com');
-    await user.click(screen.getByRole('button', { name: 'Pedir ajuda' }));
+    await user.click(screen.getByRole('button', { name: 'Pedir ajuda à equipe' }));
 
     expect(await screen.findByText('Não foi possível enviar o pedido. Tente novamente.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Pedido recebido' })).not.toBeInTheDocument();
