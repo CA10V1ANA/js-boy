@@ -53,7 +53,7 @@ export function LoginPage() {
   return (
     <div className="sitePage">
       <PublicHeader />
-      <main className="clientArea" id="conteudo-principal">
+      <main className="clientArea" id="conteudo-principal" tabIndex={-1}>
         <div className="siteContainer">
           <h1>{message("login.acesso.a.js.boy")}</h1>
           <section className="clientLoginCard">

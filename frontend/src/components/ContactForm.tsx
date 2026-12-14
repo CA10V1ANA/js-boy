@@ -69,7 +69,7 @@ export function ContactForm() {
 
   return (
     <form id="contact-form" className="quoteForm" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>{message("contato.formulario.solicitar.contato")}</h2>
+      <h2>{message('site.publico.orcamento')}</h2>
       <p>{message("site.publico.contato.instrucoes")}</p>
 
       <label>

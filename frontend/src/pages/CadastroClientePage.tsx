@@ -49,7 +49,7 @@ export function CadastroClientePage() {
   return (
     <div className="sitePage">
       <PublicHeader />
-      <main className="clientArea clientRegistrationArea" id="conteudo-principal">
+      <main className="clientArea clientRegistrationArea" id="conteudo-principal" tabIndex={-1}>
         <div className="siteContainer">
           <h1>{message('cliente.cadastro.criar.conta.como.cliente')}</h1>
           <section className="clientLoginCard clientRegistrationCard">

@@ -93,6 +93,10 @@ a {
   background: var(--theme-bg-f7f7f7, #f7f7f7);
 }
 
+.sitePage > main {
+  scroll-margin-top: 72px;
+}
+
 .siteContainer {
   width: min(100% - 40px, 1520px);
   margin: 0 auto;
@@ -100,6 +104,7 @@ a {
 
 .siteHeader .siteContainer,
 .siteHero .siteContainer,
+.siteHowItWorks .siteContainer,
 .siteSection .siteContainer,
 .siteCta .siteContainer,
 .siteFooter .siteContainer,
@@ -128,8 +133,8 @@ a {
 .siteMenuButton {
   display: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--theme-fg-111111, #111111);
   background: var(--theme-bg-ffffff, #ffffff);
@@ -195,14 +200,19 @@ a {
   font-weight: 700;
 }
 
+.siteNav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .siteNav a.active,
 .siteNav a:hover {
   color: var(--amber-text-2);
 }
 
 .siteActions,
-.siteHeroActions,
-.siteCtaActions {
+.siteHeroActions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -210,8 +220,7 @@ a {
 }
 
 .siteGhostButton,
-.siteYellowButton,
-.siteOutlineButton {
+.siteYellowButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -238,72 +247,78 @@ a {
   background: var(--yellow);
 }
 
-.siteYellowButton.small {
-  min-width: auto;
-  min-height: 36px;
-  padding-inline: 16px;
+.siteLoginLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.siteOutlineButton {
-  min-width: 154px;
-  color: var(--yellow);
-  background: rgba(255, 209, 0, 0.03);
-  border-color: rgba(255, 209, 0, 0.54);
+.siteHeaderWhatsapp {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #0d6133;
+  background: #e8faef;
+  border: 1px solid #b8ebcb;
+  border-radius: 8px;
 }
 
 .siteHero {
-  min-height: 630px;
   color: #ffffff;
-  background:
-    radial-gradient(circle at 70% 47%, rgba(255, 209, 0, 0.16), transparent 22%),
-    radial-gradient(circle at 16% 40%, rgba(255, 209, 0, 0.12), transparent 28%),
-    linear-gradient(100deg, #1b1a11 0%, #151515 46%, #101010 100%);
+  background: #181711;
 }
 
 .siteHeroInner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(360px, 0.85fr);
-  align-items: center;
-  gap: 54px;
-  min-height: 630px;
-}
-
-.siteHeroText {
-  max-width: 650px;
-}
-
-.sitePill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 24px;
-  padding: 0 13px;
-  color: var(--yellow);
-  background: rgba(255, 209, 0, 0.2);
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 900;
+  padding-block: clamp(48px, 7vw, 96px);
+  text-align: center;
 }
 
 .siteHero h1 {
-  margin: 28px 0 20px;
-  max-width: 650px;
-  font-size: clamp(46px, 4.5vw, 62px);
-  line-height: 1.16;
+  max-width: 24ch;
+  margin: 0 auto;
+  font-size: clamp(32px, 4.5vw, 62px);
+  line-height: 1.1;
   font-weight: 950;
-}
-
-.siteHero mark {
-  color: var(--yellow);
-  background: transparent;
+  white-space: pre-line;
+  text-wrap: balance;
 }
 
 .siteHero p {
-  margin: 0;
-  max-width: 650px;
+  max-width: 53ch;
+  margin: 18px auto 0;
   color: #e2e2e2;
   font-size: 19px;
   line-height: 1.55;
+}
+
+.siteHero .siteHeroActions {
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.siteHero .siteYellowButton,
+.siteCta .siteYellowButton {
+  min-height: 48px;
+}
+
+.siteHero .siteYellowButton:hover,
+.siteCta .siteYellowButton:hover {
+  background: var(--yellow-strong);
+}
+
+.siteHero .siteYellowButton:focus-visible {
+  outline-color: #ffffff;
+}
+
+.siteCta .siteYellowButton:focus-visible {
+  outline-color: var(--ink);
 }
 
 .siteHeroActions {
@@ -339,44 +354,6 @@ a {
   font-weight: 700;
 }
 
-.siteHeroVisual {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 440px;
-}
-
-.siteBikeBadge {
-  display: grid;
-  place-items: center;
-  width: min(30vw, 370px);
-  aspect-ratio: 1;
-  color: #101010;
-  background: var(--yellow);
-  border-radius: 50%;
-  box-shadow: 0 0 82px rgba(255, 209, 0, 0.34);
-  padding: 8px;
-  overflow: hidden;
-}
-
-.siteBikeBadge img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .officialLogoLink img {
-    transition: transform 180ms var(--ease-out);
-  }
-
-  .officialLogoLink:hover img {
-    transform: scale(1.035);
-  }
-}
-
 .siteSection {
   padding: 70px 0;
   background: var(--theme-bg-f7f7f7, #f7f7f7);
@@ -388,16 +365,8 @@ a {
   padding-bottom: 74px;
 }
 
-.siteSection.compact {
-  padding-top: 28px;
-}
-
 .siteSectionTitle {
   margin-bottom: 42px;
-}
-
-.siteSectionTitle.centered {
-  text-align: center;
 }
 
 .siteSectionTitle h2 {
@@ -414,7 +383,6 @@ a {
   font-size: 16px;
 }
 
-.benefitGrid,
 .stepsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -427,7 +395,6 @@ a {
   gap: 22px;
 }
 
-.benefitCard,
 .serviceTile,
 .stepCard,
 .quoteForm,
@@ -438,23 +405,12 @@ a {
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
 }
 
-.benefitCard {
-  min-height: 160px;
-  padding: 26px;
-}
-
-.benefitCard.featured {
-  border-color: var(--yellow);
-}
-
-.benefitCard svg,
 .serviceTile span,
 .contactList svg,
 .siteFooter svg {
   color: var(--yellow);
 }
 
-.benefitCard h3,
 .serviceTile h3,
 .stepCard h3 {
   margin: 22px 0 8px;
@@ -463,7 +419,6 @@ a {
   font-weight: 950;
 }
 
-.benefitCard p,
 .serviceTile p,
 .stepCard p {
   margin: 0;
@@ -570,57 +525,70 @@ a {
   color: #e7e7e7;
 }
 
-.siteCta {
-  padding: 72px 0;
-  text-align: center;
-  background: var(--yellow);
+.siteHowItWorks {
+  padding-block: clamp(32px, 5vw, 56px);
+  background: var(--surface);
 }
 
+.siteHowItWorks .siteContainer,
+.siteCta .siteContainer {
+  max-width: 960px;
+}
+
+.siteHowItWorks h2,
 .siteCta h2 {
   margin: 0;
-  font-size: clamp(31px, 3vw, 39px);
-  font-weight: 950;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  font-weight: 850;
+  text-wrap: balance;
 }
 
-.siteCta p {
-  max-width: 560px;
-  margin: 24px auto;
-  line-height: 1.55;
-}
-
-.siteCtaActions {
-  justify-content: center;
-}
-
-.siteCtaActions a {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 150px;
-  min-height: 42px;
-  border-radius: 8px;
-  border: 1px solid #111111;
-  font-weight: 900;
-}
-
-.siteCtaActions a:first-child {
-  color: #ffffff;
-  background: #111111;
-}
-
-.siteCtaChecks {
+.siteDeliverySteps {
   display: flex;
-  justify-content: center;
-  gap: 28px;
   flex-wrap: wrap;
-  margin-top: 46px;
+  gap: 12px 22px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(16px, 2vw, 20px);
   font-weight: 700;
 }
 
-.siteCtaChecks span {
+.siteDeliverySteps li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 22px;
+}
+
+.siteDeliverySteps li:not(:last-child)::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  color: var(--body-2);
+  transform: rotate(45deg);
+}
+
+.siteHowItWorks p {
+  margin: 0;
+  color: var(--body-2);
+  line-height: 1.55;
+}
+
+.siteCta {
+  padding-block: clamp(32px, 4vw, 52px);
+  border-top: 1px solid var(--card-border);
+}
+
+.siteCta .siteContainer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
 }
 
 .contactGrid {
@@ -799,6 +767,10 @@ a {
   gap: 10px;
   margin-top: 12px;
   color: #ffffff;
+}
+
+.siteFooter .siteFooterTop {
+  display: none;
 }
 
 .siteCopyright {
@@ -3233,6 +3205,8 @@ tbody tr:hover {
     display: grid;
     gap: 4px;
     padding: 10px;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
     background: var(--theme-bg-ffffff, #ffffff);
     border: 1px solid var(--theme-border-dedede, #dedede);
     border-radius: 12px;
@@ -3254,7 +3228,6 @@ tbody tr:hover {
   }
 
   .siteNav a {
-    min-height: 44px;
     padding: 12px 14px;
     border-radius: 8px;
   }
@@ -3268,27 +3241,28 @@ tbody tr:hover {
     display: grid;
   }
 
-  .siteHeroInner,
+  .siteHeaderWhatsapp {
+    display: inline-grid;
+  }
+
+  .siteNav .appearancePreferences {
+    margin: 4px 14px;
+  }
+
+  .siteNav .languagePreferenceValue,
+  .siteNav .themePreference {
+    min-height: 44px;
+  }
+
+  .siteNav .themePreference {
+    width: 44px;
+  }
+
   .companiesGrid,
   .contactGrid {
     grid-template-columns: 1fr;
   }
 
-  .siteHeroInner {
-    gap: 28px;
-    padding: 40px 0 56px;
-  }
-
-  .siteHeroVisual {
-    min-height: 290px;
-    order: -1;
-  }
-
-  .siteBikeBadge {
-    width: 250px;
-  }
-
-  .benefitGrid,
   .stepsGrid,
   .servicesGrid,
   .footerGrid {
@@ -3407,17 +3381,8 @@ tbody tr:hover {
     min-height: 64px;
   }
 
-  .siteActions .siteGhostButton {
-    display: none;
-  }
-
   .siteActions {
     gap: 6px;
-  }
-
-  .siteYellowButton.small {
-    min-height: 42px;
-    padding-inline: 13px;
   }
 
   .siteBrand strong {
@@ -3428,24 +3393,7 @@ tbody tr:hover {
     font-size: 9px;
   }
 
-  .siteHero {
-    min-height: auto;
-  }
-
-  .siteHeroInner {
-    min-height: auto;
-  }
-
-  .siteHero h1 {
-    font-size: 42px;
-  }
-
-  .siteHero p {
-    font-size: 17px;
-  }
-
   .siteStats,
-  .benefitGrid,
   .stepsGrid,
   .servicesGrid,
   .footerGrid,
@@ -3453,26 +3401,15 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 
-  .siteHeroActions,
-  .siteCtaActions {
+  .siteHeroActions {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .siteHeroActions > *,
-  .siteCtaActions > * {
+  .siteHeroActions > * {
     width: 100%;
   }
 
-  .siteBikeBadge {
-    width: min(72vw, 230px);
-  }
-
-  .siteHeroVisual {
-    min-height: 250px;
-  }
-
-  .benefitCard,
   .serviceTile,
   .stepCard,
   .quoteForm,
@@ -3526,17 +3463,8 @@ tbody tr:hover {
     padding: 54px 0;
   }
 
-  .siteSection.compact {
-    padding-top: 54px;
-  }
-
   .companiesGrid {
     gap: 36px;
-  }
-
-  .siteCtaChecks {
-    justify-content: flex-start;
-    text-align: left;
   }
 
   .appHeader,
@@ -3626,6 +3554,7 @@ tbody tr:hover {
   .siteContainer,
   .siteHeader .siteContainer,
   .siteHero .siteContainer,
+  .siteHowItWorks .siteContainer,
   .siteSection .siteContainer,
   .siteCta .siteContainer,
   .siteFooter .siteContainer,
@@ -3644,10 +3573,6 @@ tbody tr:hover {
 
   .siteBrand small {
     display: none;
-  }
-
-  .siteHero h1 {
-    font-size: 36px;
   }
 
   .appHeader,

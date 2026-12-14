@@ -336,10 +336,6 @@
 
 .appearancePreferences { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .siteActions > a { white-space: nowrap; }
-:root[data-theme="dark"] .siteCta,
-:root[data-theme="dark"] .siteCta h2,
-:root[data-theme="dark"] .siteCta p,
-:root[data-theme="dark"] .siteCta .siteOutlineButton { color: #181a1e; }
 .languagePreference { position: relative; display: inline-flex; color: var(--ink); }
 .languagePreferenceValue, .themePreference { color: var(--ink); background: var(--surface); border: 1px solid var(--input-border); border-radius: 8px; min-height: 40px; }
 .languagePreferenceValue { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; padding: 6px 10px; font: 600 13px/1 var(--font-ui); }
@@ -352,11 +348,9 @@
 :root[data-theme="dark"] input, :root[data-theme="dark"] textarea, :root[data-theme="dark"] select { color-scheme: dark; }
 :root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder { color: #a7afbc; }
 :root[data-theme="dark"] input:-webkit-autofill { -webkit-text-fill-color: #f1f2f4; box-shadow: 0 0 0 1000px #202329 inset; }
-@media (max-width: 1280px) { .siteActions .siteGhostButton { display: none; } }
 @media (max-width: 700px) {
   .siteHeaderInner { gap: 8px; }
   .siteActions { gap: 6px; }
-  .siteActions .themePreference { width: 36px; }
   .appPreferencesBar { padding: 8px 16px 0; }
 }
 @media (max-width: 560px) {

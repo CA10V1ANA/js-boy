@@ -1,5 +1,15 @@
 # Estado do JS Boy
 
+## Home pública orientada ao orçamento — 14/12/2026
+
+- Os quatro cards do portal deram lugar à faixa “Como funciona”, com trajeto, valor e acompanhamento. As duas chamadas “Pedir orçamento” abrem o formulário público existente. As informações sobre a conta e os pagamentos continuam na página Para clientes.
+- Os 139 testes do frontend, a checagem TypeScript e o build passaram. No Edge, o botão principal ficou visível em seis larguras de 320 a 1440 px. Os dois botões abriram o formulário no topo e a página foi conferida nos temas claro e escuro e nos três idiomas.
+
+## Navegação e chamada principal do site público — 14/12/2026
+
+- Os links públicos do rodapé abrem o destino no topo e levam o foco ao conteúdo. O botão Voltar do navegador recupera a posição anterior. A home destaca “Pedir orçamento” e leva ao formulário de contato. No celular, o WhatsApp fica no cabeçalho fixo e o atalho para voltar ao topo fica no rodapé.
+- Os 138 testes do frontend, a checagem TypeScript e o build passaram. O Edge confirmou a navegação do rodapé, o acesso ao WhatsApp sem sobreposição e o layout em sete larguras de 320 a 1440 px, além do menu em modo paisagem. A validação foi local.
+
 ## Correção das verificações e validação local — 14/12/2026
 
 - Spring Boot 4.0.10 com Spring MVC 7.0.11 e Java 21. Adaptados os módulos de Flyway, clientes HTTP, segurança, Jackson e Testcontainers. Removidas as duas exceções do Trivy. As migrations V1 a V26 já constavam como bem-sucedidas no Supabase.

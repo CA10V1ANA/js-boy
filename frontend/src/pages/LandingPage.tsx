@@ -1,12 +1,12 @@
 import { message, useLocale } from '../i18n';
 import { AppearancePreferences } from '../components/AppearancePreferences';
 import {
+  ArrowRight,
   Bike,
   Building2,
   Clock3,
   History,
   Instagram,
-  LockKeyhole,
   Mail,
   MapPin,
   Menu,
@@ -16,8 +16,8 @@ import {
   Route,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { businessConfig, BusinessContact } from '../config/business';
 
@@ -33,7 +33,6 @@ const getBenefits = () => ([
   { icon: Route, title: message('site.publico.solicitar'), text: message('site.publico.solicitar.texto') },
   { icon: PackageCheck, title: message('site.publico.acompanhar'), text: message('site.publico.acompanhar.texto') },
   { icon: History, title: message('site.publico.pagamentos'), text: message('site.publico.pagamentos.texto') },
-  { icon: LockKeyhole, title: message('site.publico.conta'), text: message('site.publico.conta.texto') },
 ]);
 
 const getServices = () => ([
@@ -95,12 +94,18 @@ export function Brand() {
   );
 }
 
-export function PublicHeader() {
+export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
   const locale = useLocale();
-  const { pathname, key } = useLocation();
+  const { pathname, key, hash } = useLocation();
+  const navigationType = useNavigationType();
   const [menuOpen, setMenuOpen] = useState(false);
   const siteNav = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (navigationType === 'POP' || hash) return;
+    document.getElementById('conteudo-principal')?.focus({ preventScroll: true });
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  }, [key, hash, navigationType]);
   useEffect(() => { setMenuOpen(false); }, [key]);
   useEffect(() => {
     const navigation = siteNav.current;
@@ -158,11 +163,15 @@ export function PublicHeader() {
               {label}
             </NavLink>
           ))}
+          <AppearancePreferences />
         </nav>
         <div className="siteActions">
-          <AppearancePreferences />
-          <Link className="siteGhostButton" to="/contato">{message("site.solicitar.contato")}</Link>
-          <Link className="siteYellowButton small" to="/login">{message("site.entrar")}</Link>
+          {whatsappHref && (
+            <a className="siteHeaderWhatsapp" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={message('site.falar.com.a.js.boy.pelo.whatsapp')}>
+              <MessageCircle size={22} aria-hidden="true" />
+            </a>
+          )}
+          <Link className="siteLoginLink" to="/login">{message("site.entrar")}</Link>
         </div>
         <button
           ref={menuButton}
@@ -180,7 +189,7 @@ export function PublicHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ topLink = false }: { topLink?: boolean }) {
   useLocale();
   const contacts = configuredContacts();
 
@@ -200,7 +209,6 @@ export function SiteFooter() {
         <div>
           <h3>{message("site.acesso")}</h3>
           <Link to="/login">{message("site.entrar.no.sistema")}</Link>
-          <Link to="/contato">{message("site.solicitar.contato")}</Link>
           <Link to="/politica-de-privacidade">{message("site.politica.de.privacidade")}</Link>
         </div>
         <div>
@@ -214,6 +222,7 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
+      {topLink && <a className="siteFooterTop" href="#top">{message('site.voltar.ao.topo')}</a>}
       <div className="siteCopyright">© {new Date().getFullYear()} JS Boy. <img src="/assets/js-boy-logo-oficial-2026.jpg" alt="" aria-hidden="true" /></div>
     </footer>
   );
@@ -253,9 +262,9 @@ export function PublicLayout() {
   return (
     <div className="sitePage">
       <a className="skipLink" href="#conteudo-principal">{message("site.pular.para.o.conteudo")}</a>
-      <PublicHeader />
-      <main id="conteudo-principal"><Outlet /></main>
-      <SiteFooter />
+      <PublicHeader whatsappHref={whatsapp?.href} />
+      <main id="conteudo-principal" tabIndex={-1}><Outlet /></main>
+      <SiteFooter topLink />
       {whatsapp?.href && pathname !== '/contato' ? <a className="floatingAction floatingWhatsapp" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.falar.com.a.js.boy.pelo.whatsapp")}><MessageCircle size={22} aria-hidden="true" /></a> : null}
       {showTop ? <button className="floatingAction floatingTop" type="button" aria-label={message("site.voltar.ao.topo")} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>↑</button> : null}
     </div>
@@ -277,58 +286,41 @@ export function NotFoundPage() {
 
 export function LandingPage() {
   useLocale();
-  const whatsapp = businessConfig.whatsapp;
 
   return (
     <>
       <section className="siteHero">
         <div className="siteContainer siteHeroInner">
-          <div className="siteHeroText">
-            <span className="sitePill"><Bike size={14} /> JS BOY</span>
-            <h1>{message("landing.entregas")} <mark>{message("landing.organizadas")}</mark>{message("site.com.responsabilidade")}</h1>
-            <p>
-              {message('site.publico.inicio.descricao')} </p>
-            <div className="siteHeroActions">
-              <Link className="siteYellowButton" to="/contato">{message("site.solicitar.contato")} <span>→</span></Link>
-              {whatsapp ? (
-                <a className="siteOutlineButton" href={whatsapp.href} target="_blank" rel="noreferrer">
-                  <MessageCircle size={17} /> {message("site.whatsapp")} </a>
-              ) : null}
-            </div>
-          </div>
-          <div className="siteHeroVisual">
-            {whatsapp ? (
-              <a className="siteBikeBadge officialLogoLink" href={whatsapp.href} target="_blank" rel="noreferrer" aria-label={message("site.conversar.com.a.js.boy.pelo.whatsapp")}>
-                <img src="/assets/js-boy-logo-oficial-2026.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
-              </a>
-            ) : (
-              <div className="siteBikeBadge">
-                <img src="/assets/js-boy-logo-oficial-2026.jpg" alt={message("site.logo.oficial.da.js.boy.entregas")} />
-              </div>
-            )}
+          <h1>{message('site.publico.inicio.titulo')}</h1>
+          <p>{message('site.publico.inicio.descricao')}</p>
+          <div className="siteHeroActions">
+            <Link className="siteYellowButton" to="/contato">
+              {message('site.publico.orcamento')} <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="siteSection compact">
+      <section className="siteHowItWorks" aria-labelledby="home-delivery-steps">
         <div className="siteContainer">
-          <div className="siteSectionTitle centered">
-            <h2>{message('site.publico.beneficios')}</h2>
-            <p>{message('site.publico.beneficios.descricao')}</p>
-          </div>
-          <div className="benefitGrid">
-            {getBenefits().map((benefit, index) => (
-              <article className={index === 0 ? 'benefitCard featured' : 'benefitCard'} key={benefit.title}>
-                <benefit.icon size={37} />
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
-              </article>
-            ))}
-          </div>
+          <h2 id="home-delivery-steps">{message('site.como.funciona')}</h2>
+          <ol className="siteDeliverySteps" role="list">
+            <li>{message('site.publico.inicio.etapa.trajeto')}</li>
+            <li>{message('site.publico.inicio.etapa.valor')}</li>
+            <li>{message('site.publico.inicio.etapa.acompanhar')}</li>
+          </ol>
+          <p>{message('site.publico.inicio.paradas')}</p>
         </div>
       </section>
 
-      <SiteCta />
+      <section className="siteCta">
+        <div className="siteContainer">
+          <h2>{message('site.publico.inicio.convite')}</h2>
+          <Link className="siteYellowButton" to="/contato">
+            {message('site.publico.orcamento')} <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
     </>
   );
 }
@@ -396,7 +388,7 @@ export function CompaniesPage() {
           <Link to="/login" className="siteGhostButton">{message('site.publico.ja.cliente')}</Link>
         </div>
         <div className="servicesGrid customerTaskGrid">
-          {getBenefits().slice(0, 3).map(item => (
+          {getBenefits().map(item => (
             <article className="serviceTile" key={item.title}>
               <span><item.icon size={23} aria-hidden="true" /></span>
               <h2>{item.title}</h2>
@@ -456,22 +448,6 @@ export function ContactPage() {
             {contacts.length === 0 && !businessConfig.city && !businessConfig.hours ? (
               <p className="contactFallback">{message("site.o.formulario.ao.lado.e.o.canal.de.contato.disponivel")}</p>
             ) : null}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SiteCta() {
-  useLocale();
-  return (
-    <section className="siteCta">
-      <div className="siteContainer">
-        <h2>{message("site.precisa.conversar.sobre.uma.entrega")}</h2>
-        <p>{message("site.envie.as.informacoes.para.a.js.boy.analisar")}</p>
-        <div className="siteCtaActions">
-          <Link to="/contato">{message("site.solicitar.contato")}</Link>
-          <Link to="/login">{message("site.ja.tenho.acesso")}</Link>
         </div>
       </div>
     </section>
