@@ -1,4 +1,3 @@
-import { CadastroClientePage } from './pages/CadastroClientePage';
 import './preferences';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -18,7 +17,6 @@ import './landing.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './layouts/AppLayout';
-import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ClientesPage } from './pages/ClientesPage';
 import { ContatosPage } from './pages/ContatosPage';
@@ -50,6 +48,7 @@ import { ProtectedRoute } from './routes/ProtectedRoute';
 import { RoleRoute } from './routes/RoleRoute';
 import { roleHomePath } from './routes/roleHome';
 import { useAreaOperacional } from './hooks/useAreaOperacional';
+import { AuthSplitPage } from './pages/AuthSplitPage';
 import {
   CompaniesPage, ContactPage, HowItWorksPage, LandingPage, NotFoundPage, PublicLayout, ServicesPage,
 } from './pages/LandingPage';
@@ -79,9 +78,14 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '/cadastro', element: <CadastroClientePage /> },
+  {
+    element: <AuthSplitPage />,
+    children: [
+      { path: '/login', element: null },
+      { path: '/cadastro', element: null },
+    ],
+  },
   { path: '/verificar-email', element: <Navigate to="/login" replace /> },
-  { path: '/login', element: <LoginPage /> },
   { path: '/esqueci-senha', element: <EsqueciSenhaPage /> },
   { path: '/redefinir-senha', element: <Navigate to="/esqueci-senha" replace /> },
   { path: '/rastrear/:token', element: <RastreamentoPage /> },

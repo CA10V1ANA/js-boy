@@ -44,9 +44,9 @@ export function EsqueciSenhaPage() {
   }
 
   return (
-    <div className="sitePage">
+    <div className="sitePage jsb-page jsb-auth-page jsb-recovery-page">
       <PublicHeader />
-      <main className="clientArea" id="conteudo-principal" tabIndex={-1}>
+      <main className="clientArea jsb-auth-main" id="conteudo-principal" tabIndex={-1}>
         <div className="siteContainer">
           <h1>{message("senha.recuperar.recuperar.senha")}</h1>
           <section className="clientLoginCard passwordRecoveryCard">
