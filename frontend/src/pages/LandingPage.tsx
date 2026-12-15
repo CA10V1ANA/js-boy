@@ -11,14 +11,13 @@ import {
   MessageCircle,
   Navigation,
   Phone,
-  ShieldCheck,
   Truck,
   Wallet,
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import type { ContactDraft, ContactFormData } from '../components/ContactForm';
 import { businessConfig, BusinessContact } from '../config/business';
@@ -35,10 +34,10 @@ function serviceIcon(index: 1 | 2 | 3) {
 
 const getNavItems = () => ([
   ['/', message('site.inicio')],
-  ['/servicos', message('site.v2.nav.servicos')],
-  ['/como-funciona', message('site.v2.nav.fluxo')],
-  ['/para-empresas', message('site.v2.nav.portal')],
-  ['/contato', message('site.v2.nav.contato')],
+  ['/#servicos', message('site.v2.nav.servicos')],
+  ['/#fluxo', message('site.v2.nav.fluxo')],
+  ['/#portal', message('site.v2.nav.portal')],
+  ['/#contato', message('site.v2.nav.contato')],
 ] as const);
 
 function contactIcon(contact: BusinessContact) {
@@ -121,8 +120,17 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
   }, [key, hash, navigationType]);
 
   useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const reduced = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }, [pathname, hash, key]);
+
+  useEffect(() => {
     setMenuOpen(false);
-  }, [key]);
+  }, [key, hash]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -171,6 +179,12 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
 
   const navItems = getNavItems();
 
+  function isNavItemActive(to: string) {
+    if (normalizedPath !== '/') return false;
+    if (to === '/') return !hash;
+    return hash === to.slice(1);
+  }
+
   return (
     <header className="jsb-header">
       <div className="jsb-container jsb-header-inner">
@@ -180,14 +194,13 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
           <>
             <nav className="jsb-nav" aria-label={message('site.navegacao.do.site')}>
               {navItems.map(([to, label]) => (
-                <NavLink
-                  className={({ isActive }: { isActive: boolean }) => (isActive ? 'jsb-nav-link active' : 'jsb-nav-link')}
-                  end={to === '/'}
+                <Link
+                  className={isNavItemActive(to) ? 'jsb-nav-link active' : 'jsb-nav-link'}
                   to={to}
                   key={to}
                 >
                   {label}
-                </NavLink>
+                </Link>
               ))}
             </nav>
 
@@ -234,15 +247,14 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
         <div ref={drawerRef} className="jsb-mobile-drawer is-open" id="site-navigation">
           <nav className="jsb-mobile-drawer-links" aria-label={message('site.navegacao.do.site')}>
             {navItems.map(([to, label]) => (
-              <NavLink
-                className={({ isActive }: { isActive: boolean }) => (isActive ? 'active' : '')}
-                end={to === '/'}
+              <Link
+                className={isNavItemActive(to) ? 'active' : ''}
                 to={to}
                 key={to}
                 onClick={() => setMenuOpen(false)}
               >
                 {label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
           <div className="jsb-mobile-drawer-actions">
@@ -308,10 +320,10 @@ export function SiteFooter({ topLink = false }: { topLink?: boolean }) {
             <strong>JS Boy {message('site.entregas')}</strong> / {message('site.v2.rodape.nota')}
           </div>
           <nav className="jsb-footer-links" aria-label={message('site.navegacao')}>
-            <Link to="/servicos">{message('site.v2.nav.servicos')}</Link>
-            <Link to="/como-funciona">{message('site.v2.nav.fluxo')}</Link>
-            <Link to="/para-empresas">{message('site.v2.nav.portal')}</Link>
-            <Link to="/contato">{message('site.v2.nav.contato')}</Link>
+            <Link to="/#servicos">{message('site.v2.nav.servicos')}</Link>
+            <Link to="/#fluxo">{message('site.v2.nav.fluxo')}</Link>
+            <Link to="/#portal">{message('site.v2.nav.portal')}</Link>
+            <Link to="/#contato">{message('site.v2.nav.contato')}</Link>
             <Link to="/cadastro">{message('site.v2.nav.criar.conta')}</Link>
             <Link to="/login">{message('site.entrar.no.sistema')}</Link>
             <Link to="/politica-de-privacidade">{message('site.politica.de.privacidade')}</Link>
@@ -335,16 +347,12 @@ export function PublicLayout() {
 
   useEffect(() => {
     const path = normalizePath(pathname);
-    if (path !== '/contato' && path !== '/politica-de-privacidade') contactDraft.current = null;
+    if (path !== '/' && path !== '/politica-de-privacidade') contactDraft.current = null;
   }, [pathname]);
 
   useEffect(() => {
     const pages: Record<string, [string, string]> = {
       '/': [message('site.js.boy.entregas.empresariais'), message('site.gestao.de.entregas.empresariais.com.acompanhamento.pix.direto.e.cont')],
-      '/servicos': [message('site.servicos.de.entrega.js.boy'), message('site.conheca.os.servicos.de.coleta.entrega.e.acompanhamento.operacional.d')],
-      '/como-funciona': [message('site.como.funciona.js.boy'), message('site.entenda.como.contratar.e.acompanhar.entregas.com.a.js.boy')],
-      '/para-empresas': [message('site.solucoes.para.clientes.js.boy'), message('site.operacao.de.entregas.para.pessoas.e.empresas.com.acesso.protegido')],
-      '/contato': [message('site.contato.js.boy'), message('site.fale.com.a.js.boy.e.solicite.uma.avaliacao.da.sua.necessidade.de.ent')],
       '/politica-de-privacidade': [message('site.politica.de.privacidade.js.boy'), message('site.saiba.como.a.js.boy.trata.e.protege.dados.pessoais')],
     };
     const page = pages[normalizePath(pathname)];
@@ -377,7 +385,7 @@ export function PublicLayout() {
       <PublicHeader whatsappHref={whatsapp?.href} />
       <main id="conteudo-principal" tabIndex={-1}><Outlet context={contactDraft} /></main>
       <SiteFooter topLink />
-      {whatsapp?.href && pathname !== '/contato' ? (
+      {whatsapp?.href ? (
         <a
           className="floatingAction floatingWhatsapp"
           href={whatsapp.href}
@@ -462,6 +470,7 @@ function PortalLedgerPreview() {
 
 export function LandingPage() {
   const locale = useLocale();
+  const draft = useOutletContext<ContactDraft | undefined>();
   const [activeFlowIndex, setActiveFlowIndex] = useState(0);
   const [portalMode, setPortalMode] = useState<'portal' | 'avulso'>('portal');
   const [inkBar, setInkBar] = useState({ left: 0, width: 0 });
@@ -508,7 +517,7 @@ export function LandingPage() {
                 <span>{message('site.v2.hero.cta.primario')}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link to="/contato" className="jsb-btn jsb-btn-outline-dark">
+              <Link to="/#contato" className="jsb-btn jsb-btn-outline-dark">
                 {message('site.v2.hero.cta.secundario')}
               </Link>
             </div>
@@ -710,7 +719,7 @@ export function LandingPage() {
                 ))}
               </ul>
               <div className="jsb-btn-row">
-                <Link to="/contato" className="jsb-btn jsb-btn-ink">
+                <Link to="/#contato" className="jsb-btn jsb-btn-ink">
                   {message('site.v2.portal.avulso.cta1')}
                 </Link>
                 {businessConfig.whatsapp?.href && (
@@ -742,7 +751,7 @@ export function LandingPage() {
               <div className="jsb-ledger-sheet" aria-label={message('site.v2.ledger.avulso.aria')}>
                 <div className="jsb-ledger-head">
                   <span className="jsb-ledger-title">{message('site.v2.ledger.avulso.titulo')}</span>
-                  <span className="jsb-ledger-meta jsb-mono">/contato</span>
+                  <span className="jsb-ledger-meta jsb-mono">#contato</span>
                 </div>
                 <div className="jsb-quote-grid">
                   <div className="jsb-quote-cell">
@@ -776,7 +785,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="jsb-closing jsb-closing-home" aria-labelledby="fechamento-title">
+      <section className="jsb-closing jsb-closing-home" id="contato" aria-labelledby="fechamento-title">
         <div className="jsb-container">
           <div className="jsb-closing-grid">
             <div>
@@ -797,15 +806,14 @@ export function LandingPage() {
                 </div>
               </div>
               <p className="jsb-closing-copy">{message('site.v2.fechamento.descricao')}</p>
-            </div>
 
-            <div>
-              <div className="jsb-btn-row">
+              <div className="jsb-btn-row" style={{ marginTop: 24 }}>
                 <Link to="/cadastro" className="jsb-btn jsb-btn-brass">
-                  {message('site.v2.fechamento.cta.primario')}
+                  <span>{message('site.v2.fechamento.cta.primario')}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link to="/contato" className="jsb-btn jsb-btn-outline-dark">
-                  {message('site.v2.fechamento.cta.secundario')}
+                <Link to="/login" className="jsb-btn jsb-btn-outline-dark">
+                  {message('site.v2.portal.conta.cta2')}
                 </Link>
               </div>
 
@@ -844,7 +852,33 @@ export function LandingPage() {
                     </a>
                   </div>
                 )}
+                {businessConfig.city && (
+                  <div className="jsb-contact-line">
+                    <span className="jsb-contact-k">
+                      <MapPin size={13} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                      {message('landing.cidade')}
+                    </span>
+                    <span className="jsb-contact-v">{businessConfig.city}</span>
+                  </div>
+                )}
+                {businessConfig.hours && (
+                  <div className="jsb-contact-line">
+                    <span className="jsb-contact-k">
+                      <Clock3 size={13} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                      {message('site.horario')}
+                    </span>
+                    <span className="jsb-contact-v">{businessConfig.hours}</span>
+                  </div>
+                )}
               </div>
+            </div>
+
+            <div className="jsb-contact-form-panel">
+              <div className="jsb-contact-form-head">
+                <h3 className="jsb-h3">{message('site.publico.contato.titulo')}</h3>
+                <p className="jsb-body">{message('site.publico.contato.introducao')}</p>
+              </div>
+              <ContactForm draft={draft} />
             </div>
           </div>
         </div>
@@ -853,307 +887,3 @@ export function LandingPage() {
   );
 }
 
-export function ServicesPage() {
-  useLocale();
-  return (
-    <>
-      <section className="jsb-subpage-hero">
-        <div className="jsb-container">
-          <p className="jsb-hero-badge">
-            <span className="jsb-hero-badge-dot" aria-hidden="true" />
-            {message('site.v2.servicos.eyebrow')}
-          </p>
-          <h1 className="jsb-h1">{message('site.servicos')}</h1>
-          <p className="jsb-lead">{message('site.v2.servicos.descricao')}</p>
-          <div className="jsb-btn-row">
-            <Link className="jsb-btn jsb-btn-brass" to="/cadastro">
-              <span>{message('site.v2.hero.cta.primario')}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link className="jsb-btn jsb-btn-outline-dark" to="/contato">{message('site.publico.orcamento')}</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="jsb-section-paper" aria-labelledby="servicos-lista-titulo">
-        <div className="jsb-container">
-          <div className="jsb-section-head">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.hero.cidade')}</p>
-              <h2 className="jsb-h2" id="servicos-lista-titulo">{message('site.v2.servicos.titulo')}</h2>
-            </div>
-            <p className="jsb-body">{message('site.publico.servicos.descricao')}</p>
-          </div>
-
-          <ul className="jsb-bento-grid" role="list">
-            {SERVICE_INDICES.map((index) => (
-              <li className={index === 1 ? 'jsb-bento-card is-featured' : 'jsb-bento-card'} key={index}>
-                <div className="jsb-bento-card-top">
-                  <span className="jsb-icon-chip">{serviceIcon(index)}</span>
-                  <span className="jsb-row-tag">{message(`site.v2.servicos.item${index}.tag`)}</span>
-                </div>
-                <h3 className="jsb-h3">{message(`site.v2.servicos.item${index}.titulo`)}</h3>
-                <p className="jsb-body">{message(`site.v2.servicos.item${index}.texto`)}</p>
-                <div className="jsb-row-footnote">{message(`site.v2.servicos.item${index}.nota`)}</div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="jsb-section-white">
-        <div className="jsb-container">
-          <div className="jsb-cta-banner">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.portal.eyebrow')}</p>
-              <h2 className="jsb-h2">{message('site.v2.portal.titulo')}</h2>
-              <p className="jsb-body">{message('site.v2.portal.avulso.descricao')}</p>
-            </div>
-            <div className="jsb-btn-row">
-              <Link className="jsb-btn jsb-btn-brass" to="/como-funciona">{message('site.v2.nav.fluxo')}</Link>
-              <Link className="jsb-btn jsb-btn-outline-dark" to="/para-empresas">{message('site.publico.cliente.conhecer.portal')}</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function HowItWorksPage() {
-  useLocale();
-  const [activeFlowIndex, setActiveFlowIndex] = useState(0);
-
-  return (
-    <>
-      <section className="jsb-subpage-hero">
-        <div className="jsb-container">
-          <p className="jsb-hero-badge">
-            <span className="jsb-hero-badge-dot" aria-hidden="true" />
-            {message('site.v2.fluxo.eyebrow')}
-          </p>
-          <h1 className="jsb-h1">{message('site.como.funciona')}</h1>
-          <p className="jsb-lead">{message('site.publico.como.descricao')}</p>
-          <div className="jsb-btn-row">
-            <Link className="jsb-btn jsb-btn-brass" to="/contato">
-              <span>{message('site.publico.orcamento')}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link className="jsb-btn jsb-btn-outline-dark" to="/para-empresas">
-              {message('site.publico.cliente.conhecer.portal')}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="jsb-section-paper" aria-labelledby="como-funciona-etapas">
-        <div className="jsb-container">
-          <div className="jsb-flow-header">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.hero.cidade')}</p>
-              <h2 className="jsb-h2" id="como-funciona-etapas">{message('site.v2.fluxo.titulo')}</h2>
-            </div>
-            <p className="jsb-body">{message('site.publico.passo.acompanhar')}</p>
-          </div>
-
-          <div className="jsb-flow-rail-wrap">
-            <div
-              className="jsb-flow-rail-indicator"
-              aria-hidden="true"
-              style={{ transform: `translateX(${activeFlowIndex * 100}%)` }}
-            />
-            <ol className="jsb-flow-columns" role="list">
-              {FLOW_INDICES.map((index) => (
-                <li key={index}>
-                  <button
-                    type="button"
-                    className={activeFlowIndex === index ? 'jsb-flow-col is-focused' : 'jsb-flow-col'}
-                    aria-pressed={activeFlowIndex === index}
-                    onClick={() => setActiveFlowIndex(index)}
-                    onMouseEnter={() => setActiveFlowIndex(index)}
-                    onFocus={() => setActiveFlowIndex(index)}
-                  >
-                    <div className="jsb-flow-step-head">
-                      <span className="jsb-flow-num" aria-hidden="true">{`0${index + 1}`}</span>
-                      <span className="jsb-flow-k">{message(`site.v2.fluxo.etapa${index + 1}.tag`)}</span>
-                    </div>
-                    <h3 className="jsb-flow-title">{message(`site.v2.fluxo.etapa${index + 1}.titulo`)}</h3>
-                    <p className="jsb-flow-text">{message(`site.v2.fluxo.etapa${index + 1}.texto`)}</p>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="jsb-cta-banner jsb-cta-banner-spaced">
-            <p className="jsb-body">{message('site.v2.portal.avulso.descricao')}</p>
-            <Link className="jsb-btn jsb-btn-brass" to="/cadastro">
-              <span>{message('site.v2.hero.cta.primario')}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function CompaniesPage() {
-  useLocale();
-
-  const portalPillars = [
-    {
-      tag: message('site.v2.portal.conta.spec1.k'),
-      title: message('site.v2.servicos.item1.titulo'),
-      text: message('site.v2.portal.conta.spec1.v'),
-      icon: <MapPin size={18} aria-hidden="true" />,
-    },
-    {
-      tag: message('site.v2.servicos.item2.tag'),
-      title: message('site.v2.servicos.item2.titulo'),
-      text: message('site.v2.servicos.item2.texto'),
-      icon: <Navigation size={18} aria-hidden="true" />,
-    },
-    {
-      tag: message('site.v2.portal.conta.spec2.k'),
-      title: message('site.v2.servicos.item3.titulo'),
-      text: message('site.v2.portal.conta.spec2.v'),
-      icon: <Wallet size={18} aria-hidden="true" />,
-    },
-    {
-      tag: message('site.v2.portal.conta.spec3.k'),
-      title: message('site.v2.fluxo.etapa3.titulo'),
-      text: message('site.v2.portal.conta.spec3.v'),
-      icon: <ShieldCheck size={18} aria-hidden="true" />,
-    },
-  ];
-
-  return (
-    <>
-      <section className="jsb-subpage-hero">
-        <div className="jsb-container">
-          <p className="jsb-hero-badge">
-            <span className="jsb-hero-badge-dot" aria-hidden="true" />
-            {message('site.v2.nav.portal')}
-          </p>
-          <h1 className="jsb-h1">{message('site.publico.cliente.titulo')}</h1>
-          <p className="jsb-lead">{message('site.v2.portal.conta.descricao')}</p>
-          <div className="jsb-btn-row">
-            <Link to="/cadastro" className="jsb-btn jsb-btn-brass">
-              <span>{message('site.publico.criar.conta')}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link to="/login" className="jsb-btn jsb-btn-outline-dark">
-              {message('site.publico.cliente.entrar.portal')}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="jsb-section-paper" aria-labelledby="portal-pilares-titulo">
-        <div className="jsb-container">
-          <div className="jsb-flow-header">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.portal.eyebrow')}</p>
-              <h2 className="jsb-h2" id="portal-pilares-titulo">{message('site.v2.portal.titulo')}</h2>
-            </div>
-            <p className="jsb-body">{message('site.publico.cliente.descricao')}</p>
-          </div>
-
-          <ul className="jsb-pillar-grid" role="list">
-            {portalPillars.map((pillar) => (
-              <li className="jsb-pillar-item" key={pillar.tag}>
-                <div className="jsb-bento-card-top">
-                  <span className="jsb-icon-chip">{pillar.icon}</span>
-                  <span className="jsb-row-tag">{pillar.tag}</span>
-                </div>
-                <h3 className="jsb-h3">{pillar.title}</h3>
-                <p className="jsb-body">{pillar.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="jsb-section-white">
-        <div className="jsb-container jsb-portal-split">
-          <div>
-            <p className="jsb-eyebrow">{message('site.v2.hero.fato2.label')}</p>
-            <h2 className="jsb-h2">{message('site.v2.ledger.portal.titulo')}</h2>
-            <p className="jsb-body" style={{ marginBottom: 24 }}>{message('site.v2.ledger.portal.rodape')}</p>
-            <div className="jsb-btn-row">
-              <Link to="/cadastro" className="jsb-btn jsb-btn-brass">
-                <span>{message('site.v2.portal.conta.cta1')}</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link to="/contato" className="jsb-btn jsb-btn-outline-dark">{message('site.v2.portal.avulso.cta1')}</Link>
-            </div>
-          </div>
-          <PortalLedgerPreview />
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function ContactPage() {
-  useLocale();
-  const contacts = configuredContacts();
-  const draft = useOutletContext<ContactDraft | undefined>();
-
-  return (
-    <section className="jsb-contact-page">
-      <div className="jsb-container jsb-contact-layout">
-        <div className="jsb-contact-intro">
-          <p className="jsb-hero-badge">
-            <span className="jsb-hero-badge-dot" aria-hidden="true" />
-            {message('site.v2.faixa3.label')}
-          </p>
-          <h1 className="jsb-h1">{message('site.publico.contato.titulo')}</h1>
-          <p className="jsb-lead">{message('site.publico.contato.introducao')}</p>
-        </div>
-
-        <div className="jsb-contact-form-panel">
-          <ContactForm draft={draft} />
-        </div>
-
-        <div className="jsb-contact-channels">
-          {contacts.map((contact) => (
-            <article className="jsb-contact-card" key={contact.label}>
-              <span className="jsb-icon-chip">{contactIcon(contact)}</span>
-              <div className="jsb-contact-card-body">
-                <span>{contact.label.toUpperCase()}</span>
-                <strong>
-                  <a href={contact.href} target={contact.href?.startsWith('https://') ? '_blank' : undefined} rel="noreferrer">
-                    {contact.value}
-                  </a>
-                </strong>
-              </div>
-            </article>
-          ))}
-          {businessConfig.city ? (
-            <article className="jsb-contact-card">
-              <span className="jsb-icon-chip"><MapPin size={18} aria-hidden="true" /></span>
-              <div className="jsb-contact-card-body">
-                <span>{message('landing.cidade')}</span>
-                <strong>{businessConfig.city}</strong>
-              </div>
-            </article>
-          ) : null}
-          {businessConfig.hours ? (
-            <article className="jsb-contact-card">
-              <span className="jsb-icon-chip"><Clock3 size={18} aria-hidden="true" /></span>
-              <div className="jsb-contact-card-body">
-                <span>{message('site.horario')}</span>
-                <strong>{businessConfig.hours}</strong>
-              </div>
-            </article>
-          ) : null}
-          {contacts.length === 0 && !businessConfig.city && !businessConfig.hours ? (
-            <p className="jsb-contact-fallback">{message('site.o.formulario.ao.lado.e.o.canal.de.contato.disponivel')}</p>
-          ) : null}
-        </div>
-      </div>
-    </section>
-  );
-}

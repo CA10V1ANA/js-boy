@@ -1438,8 +1438,19 @@
   min-width: 0;
 }
 
+.jsb-page section[id] {
+  scroll-margin-top: 76px;
+}
+
+.jsb-contact-form-head {
+  margin-bottom: 20px;
+}
+
+.jsb-contact-form-head .jsb-body {
+  font-size: 14px;
+}
+
 .jsb-contact-form-panel {
-  grid-area: form;
   min-width: 0;
   padding: 32px;
   border-radius: 18px;

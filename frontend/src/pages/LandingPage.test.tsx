@@ -1,20 +1,16 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  CompaniesPage,
-  ContactPage,
-  HowItWorksPage,
   LandingPage,
   PublicHeader,
   PublicLayout,
-  ServicesPage,
 } from './LandingPage';
 import { PoliticaPrivacidadePage } from './PoliticaPrivacidadePage';
 
 describe('PublicHeader', () => {
-  it('abre e fecha a navegação móvel de forma acessível e expõe CTA de cadastro', async () => {
+  it('abre e fecha a navegação móvel de forma acessível e expõe âncoras da página única e CTA de cadastro', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><PublicHeader whatsappHref="https://wa.me/5585988071980" /></MemoryRouter>);
 
@@ -28,7 +24,9 @@ describe('PublicHeader', () => {
     expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Início' })).toHaveFocus();
 
-    await user.click(screen.getByRole('link', { name: 'Serviços' }));
+    const servicosLink = screen.getByRole('link', { name: 'Serviços' });
+    expect(servicosLink).toHaveAttribute('href', '/#servicos');
+    await user.click(servicosLink);
     expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -55,8 +53,8 @@ describe('PublicHeader', () => {
   });
 });
 
-describe('Jornada pública do cliente', () => {
-  it('renderiza a vitrine refinada com rota interativa, serviços, fluxo e abas do portal', async () => {
+describe('Jornada pública em página única', () => {
+  it('renderiza a vitrine única com rota interativa, serviços, fluxo, abas do portal e formulário de orçamento integrado', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><LandingPage /></MemoryRouter>);
 
@@ -68,7 +66,7 @@ describe('Jornada pública do cliente', () => {
     const cadastroLinks = screen.getAllByRole('link', { name: 'Criar conta de cliente' });
     expect(cadastroLinks.length).toBeGreaterThanOrEqual(2);
     expect(cadastroLinks.every((link) => link.getAttribute('href') === '/cadastro')).toBe(true);
-    expect(screen.getByRole('link', { name: 'Pedir orçamento sem cadastro' })).toHaveAttribute('href', '/contato');
+    expect(screen.getByRole('link', { name: 'Pedir orçamento sem cadastro' })).toHaveAttribute('href', '/#contato');
 
     const servicesSection = screen.getByRole('region', { name: 'O que colocamos na rua todos os dias.' });
     expect(within(servicesSection).getByText('Coleta e entrega direta')).toBeInTheDocument();
@@ -95,7 +93,7 @@ describe('Jornada pública do cliente', () => {
     await user.click(avulsoTab);
     expect(avulsoTab).toHaveAttribute('aria-selected', 'true');
     expect(portalTab).toHaveAttribute('aria-selected', 'false');
-    expect(within(portalSection).getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/contato');
+    expect(within(portalSection).getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/#contato');
     expect(within(portalSection).getByText('Orçamento avulso / Sem cadastro')).toBeInTheDocument();
 
     const closingSection = screen.getByRole('region', { name: 'Precisa colocar uma entrega na rua hoje?' });
@@ -104,77 +102,40 @@ describe('Jornada pública do cliente', () => {
       'href',
       'mailto:empresajsboy@gmail.com',
     );
+    expect(within(closingSection).getByRole('textbox', { name: 'Nome' })).toBeInTheDocument();
+    expect(within(closingSection).getByRole('textbox', { name: 'Detalhes da entrega' })).toHaveAccessibleDescription(/coleta e entrega/);
+    expect(within(closingSection).getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/politica-de-privacidade');
   });
 
-  it('abre o contato pelo rodapé no topo, transfere o foco para o conteúdo e oferece cadastro no rodapé', async () => {
-    const user = userEvent.setup();
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-    vi.stubGlobal('scrollY', 1000);
-    try {
-      render(
-        <MemoryRouter>
-          <Routes>
-            <Route element={<PublicLayout />}>
-              <Route index element={<LandingPage />} />
-              <Route path="contato" element={<ContactPage />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>,
-      );
-      const footer = screen.getByRole('contentinfo');
-      expect(within(footer).getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/cadastro');
-      await user.click(within(footer).getByRole('link', { name: 'Contato' }));
-      expect(screen.getByRole('heading', { level: 1, name: 'Peça seu orçamento' })).toBeInTheDocument();
-      expect(scrollTo).toHaveBeenCalledWith(0, 0);
-      expect(screen.getByRole('main')).toHaveFocus();
-    } finally {
-      vi.unstubAllGlobals();
-      scrollTo.mockRestore();
-    }
+  it('expõe âncoras e cadastro no rodapé sem subpáginas separadas', () => {
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route index element={<LandingPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Serviços' })).toHaveAttribute('href', '/#servicos');
+    expect(within(footer).getByRole('link', { name: 'Fluxo da entrega' })).toHaveAttribute('href', '/#fluxo');
+    expect(within(footer).getByRole('link', { name: 'Portal do cliente' })).toHaveAttribute('href', '/#portal');
+    expect(within(footer).getByRole('link', { name: 'Contato' })).toHaveAttribute('href', '/#contato');
+    expect(within(footer).getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/cadastro');
   });
 
-  it('explica o portal com CTA principal para cadastro e apresenta os 4 pilares reais', () => {
-    render(<MemoryRouter><CompaniesPage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { level: 1, name: 'Suas entregas e pagamentos em um só lugar' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Criar minha conta' })).toHaveAttribute('href', '/cadastro');
-    expect(screen.getByRole('link', { name: 'Entrar no portal' })).toHaveAttribute('href', '/login');
-    const pillarsSection = screen.getByRole('region', { name: 'Use com conta no Portal ou peça avulso.' });
-    expect(within(pillarsSection).getAllByRole('listitem')).toHaveLength(4);
-  });
-
-  it('explica o fluxo da entrega em 4 etapas e oferece orçamento antes do cadastro', () => {
-    render(<MemoryRouter><HowItWorksPage /></MemoryRouter>);
-    expect(screen.getByText('Você pode pedir orçamento sem criar conta.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/contato');
-    expect(screen.getByRole('link', { name: 'Conhecer o portal' })).toHaveAttribute('href', '/para-empresas');
-    expect(screen.getAllByRole('listitem')).toHaveLength(4);
-  });
-
-  it('mostra os três pilares de serviço e oferece orçamento e cadastro', () => {
-    render(<MemoryRouter><ServicesPage /></MemoryRouter>);
-    expect(screen.getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/contato');
-    expect(screen.getByRole('link', { name: 'Criar conta de cliente' })).toHaveAttribute('href', '/cadastro');
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-  });
-
-  it('apresenta o formulário antes dos canais alternativos e orienta o uso dos dados', () => {
-    render(<MemoryRouter><ContactPage /></MemoryRouter>);
-    expect(screen.getByRole('textbox', { name: 'Nome' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/politica-de-privacidade');
-    expect(screen.getByRole('textbox', { name: 'Detalhes da entrega' })).toHaveAccessibleDescription(/coleta e entrega/);
-  });
-
-  it('preserva o orçamento ao abrir a política e voltar', async () => {
+  it('preserva o rascunho de orçamento na Home ao abrir a política e voltar', async () => {
     const user = userEvent.setup();
     const router = createMemoryRouter([
       {
         element: <PublicLayout />,
         children: [
-          { path: '/contato', element: <ContactPage /> },
+          { path: '/', element: <LandingPage /> },
           { path: '/politica-de-privacidade', element: <PoliticaPrivacidadePage /> },
         ],
       },
-    ], { initialEntries: ['/contato'] });
+    ], { initialEntries: ['/'] });
     render(<RouterProvider router={router} />);
 
     const form = within(screen.getByRole('form', { name: 'Pedir orçamento' }));

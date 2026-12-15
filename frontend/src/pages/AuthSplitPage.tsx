@@ -530,7 +530,7 @@ export function AuthSplitPage({ defaultMode }: { defaultMode?: AuthMode }) {
                         </Link>
                       </p>
                       <p>
-                        <Link to="/contato">{message('site.publico.orcamento.sem.cadastro')}</Link>
+                        <Link to="/#contato">{message('site.publico.orcamento.sem.cadastro')}</Link>
                       </p>
                     </div>
                   )}

@@ -50,7 +50,7 @@ import { roleHomePath } from './routes/roleHome';
 import { useAreaOperacional } from './hooks/useAreaOperacional';
 import { AuthSplitPage } from './pages/AuthSplitPage';
 import {
-  CompaniesPage, ContactPage, HowItWorksPage, LandingPage, NotFoundPage, PublicLayout, ServicesPage,
+  LandingPage, NotFoundPage, PublicLayout,
 } from './pages/LandingPage';
 
 function HomeRedirect() {
@@ -71,9 +71,11 @@ const router = createBrowserRouter([
     path: '/',
     element: <PublicLayout />,
     children: [
-      { index: true, element: <LandingPage /> }, { path: 'servicos', element: <ServicesPage /> },
-      { path: 'como-funciona', element: <HowItWorksPage /> }, { path: 'para-empresas', element: <CompaniesPage /> },
-      { path: 'contato', element: <ContactPage /> },
+      { index: true, element: <LandingPage /> },
+      { path: 'servicos', element: <Navigate to="/#servicos" replace /> },
+      { path: 'como-funciona', element: <Navigate to="/#fluxo" replace /> },
+      { path: 'para-empresas', element: <Navigate to="/#portal" replace /> },
+      { path: 'contato', element: <Navigate to="/#contato" replace /> },
       { path: 'politica-de-privacidade', element: <PoliticaPrivacidadePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
