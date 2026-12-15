@@ -1,5 +1,12 @@
 # Estado do JS Boy
 
+## Nova vitrine pública com rota interativa — 15/12/2026
+
+- A frente pública adotou identidade preto fosco e latão do selo oficial 2026 em rolagem editorial enxuta, sem emojis, sem passos numerados e sem grades genéricas de cards, destacando o acesso a `/cadastro` e `/contato` desde a primeira dobra.
+- Adicionado `InteractiveRouteHero` com moto SVG animada por mola criticamente amortecida via `ref` (zero `setState` em `requestAnimationFrame`, interrompível em movimento e compatível com `prefers-reduced-motion`), além de barra deslizante em Fluxo da entrega e abas de sublinhado `2px` alternando Conta no Portal e Pedido avulso.
+- Corrigidos bugs de contraste/alinhamento no cabeçalho e rodapé públicos, separação de superfícies no tema escuro, `H1` em `<= 360px` e exibição do atalho de WhatsApp no header mobile de `/login` e `/cadastro`; adicionadas 152 chaves `site.v2.*` com paridade PT/EN/ES.
+- Validação local em cópia isolada: 40/40 testes focados (8 arquivos, incluindo `LandingPage.test.tsx`, `InteractiveRouteHero.test.tsx` e `messages.test.ts`), checagem TypeScript e build Vite aprovados; Playwright em Chrome headless validou 21 combinações de rotas (1440px, 390px e 320px, claro e escuro), stress-test de e-mail longo + fonte 150% em 320px sem overflow e interações reais. Sem `git commit` e sem homologação em produção.
+
 ## Jornada pública até o cadastro — 14/12/2026
 
 - Serviços e Como funciona priorizam o orçamento sem cadastro. Para clientes prioriza a entrada no portal. O formulário de orçamento começa pelos detalhes da entrega e mantém o rascunho em memória ao consultar a Política de Privacidade.

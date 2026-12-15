@@ -73,27 +73,27 @@
   --theme-bg-f4fbf8: hsl(154 25% 18%);
   --theme-bg-f5f3ee: #292d34;
   --theme-bg-f5fbf7: hsl(140 25% 18%);
-  --theme-bg-f7f7f7: #202329;
+  --theme-bg-f7f7f7: #15171b;
   --theme-bg-f8e6e2: hsl(11 25% 18%);
   --theme-bg-f8f2e7: #292d34;
-  --theme-bg-f8f8f8: #202329;
+  --theme-bg-f8f8f8: #15171b;
   --theme-bg-f9e9bd: hsl(44 25% 18%);
-  --theme-bg-faf8f2: #202329;
-  --theme-bg-faf8f3: #202329;
-  --theme-bg-faf9f5: #202329;
-  --theme-bg-faf9f6: #202329;
-  --theme-bg-fafaf8: #202329;
+  --theme-bg-faf8f2: #1a1d23;
+  --theme-bg-faf8f3: #1a1d23;
+  --theme-bg-faf9f5: #1a1d23;
+  --theme-bg-faf9f6: #1a1d23;
+  --theme-bg-fafaf8: #1a1d23;
   --theme-bg-fbe9e6: hsl(9 25% 18%);
   --theme-bg-fbecea: hsl(7 25% 18%);
   --theme-bg-fbefd3: hsl(42 25% 18%);
-  --theme-bg-fbfaf6: #202329;
+  --theme-bg-fbfaf6: #1a1d23;
   --theme-bg-fce8e4: hsl(10 25% 18%);
   --theme-bg-fcf3d6: hsl(46 25% 18%);
   --theme-bg-fcf6e7: hsl(43 25% 18%);
   --theme-bg-fcf7ea: hsl(43 25% 18%);
   --theme-bg-fee2e2: hsl(0 25% 18%);
   --theme-bg-ffedb9: hsl(45 25% 18%);
-  --theme-bg-fff: #202329;
+  --theme-bg-fff: #22262e;
   --theme-bg-fff0bb: hsl(47 25% 18%);
   --theme-bg-fff0bc: hsl(47 25% 18%);
   --theme-bg-fff0bd: hsl(46 25% 18%);
@@ -132,7 +132,7 @@
   --theme-bg-fffdf7: hsl(45 25% 18%);
   --theme-bg-fffdf8: hsl(43 25% 18%);
   --theme-bg-fffefa: hsl(48 25% 18%);
-  --theme-bg-ffffff: #202329;
+  --theme-bg-ffffff: #22262e;
   --theme-border-b8b9c4: #414752;
   --theme-border-b9d8c5: hsl(143 30% 35%);
   --theme-border-b9ded3: hsl(162 30% 35%);
@@ -352,10 +352,4 @@
   .siteHeaderInner { gap: 8px; }
   .siteActions { gap: 6px; }
   .appPreferencesBar { padding: 8px 16px 0; }
-}
-@media (max-width: 560px) {
-  .siteHeaderInner { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
-  .siteHeaderInner > .siteBrand { grid-column: 1; grid-row: 1; }
-  .siteHeaderInner > .siteMenuButton { grid-column: 2; grid-row: 1; }
-  .siteHeaderInner > .siteActions { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; width: 100%; }
 }

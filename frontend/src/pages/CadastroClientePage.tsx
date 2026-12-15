@@ -6,6 +6,7 @@ import { message, useLocale } from '../i18n';
 import { api } from '../services/api';
 import { apiErrorMessage } from '../services/apiError';
 import { formatEmailInput, formatPhone, onlyDigits } from '../utils/inputMasks';
+import { businessConfig } from '../config/business';
 import { PublicHeader, SiteFooter } from './LandingPage';
 
 export function CadastroClientePage() {
@@ -47,7 +48,7 @@ export function CadastroClientePage() {
 
   return (
     <div className="sitePage">
-      <PublicHeader />
+      <PublicHeader whatsappHref={businessConfig.whatsapp?.href} />
       <main className="clientArea clientRegistrationArea" id="conteudo-principal" tabIndex={-1}>
         <div className="siteContainer">
           <h1>{message('cliente.cadastro.criar.conta.como.cliente')}</h1>

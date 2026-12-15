@@ -9,6 +9,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LoginFormData, loginSchema } from '../schemas/loginSchema';
 import { formatEmailInput } from '../utils/inputMasks';
+import { businessConfig } from '../config/business';
 import { PublicHeader, SiteFooter } from './LandingPage';
 
 export function LoginPage() {
@@ -51,7 +52,7 @@ export function LoginPage() {
 
   return (
     <div className="sitePage">
-      <PublicHeader />
+      <PublicHeader whatsappHref={businessConfig.whatsapp?.href} />
       <main className="clientArea" id="conteudo-principal" tabIndex={-1}>
         <div className="siteContainer">
           <h1>{message("login.acesso.a.js.boy")}</h1>

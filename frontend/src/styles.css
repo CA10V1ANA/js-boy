@@ -689,6 +689,8 @@ a {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
+  color: var(--ink);
+  background: var(--surface-input);
   border: 1px solid var(--theme-border-d8d8d8, #d8d8d8);
   border-radius: 8px;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -748,12 +750,25 @@ a {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr 1fr;
   gap: 54px;
-  padding: 56px 0 48px;
+  padding: 56px 72px 48px 0;
+}
+
+.siteFooter .siteBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.siteFooter .siteBrand > span:last-child {
+  display: block;
+  margin-top: 0;
 }
 
 .siteFooter .siteBrandMark {
   width: 40px;
   height: 40px;
+  margin-top: 0;
 }
 
 .siteFooter .siteBrandMark svg {
@@ -774,8 +789,8 @@ a {
   font-size: 16px;
 }
 
-.siteFooter a,
-.siteFooter span {
+.siteFooter .footerGrid > div > a:not(.siteBrand),
+.siteFooter .footerGrid > div > span {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -3250,6 +3265,7 @@ tbody tr:hover {
 
   .footerGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-right: 0;
   }
 
   .appShell {
