@@ -2070,7 +2070,7 @@
   overflow: hidden;
 }
 
-/* Painel visual deslizante com vídeos motoca.mp4 (Login) <-> localizacao.mp4 (Cadastro) */
+/* Painel visual deslizante: escultura JS Boy em estúdio claro (Login) <-> motoca.mp4 (Cadastro) */
 .jsb-auth-showcase {
   position: absolute;
   top: 0;
@@ -2085,8 +2085,15 @@
   background-color: #0b0b0d;
   overflow: hidden;
   transform: translateX(0%);
-  transition: transform 520ms var(--jsb-ease-out);
+  transition:
+    transform 520ms var(--jsb-ease-out),
+    background-color 420ms var(--jsb-ease-out);
   will-change: transform;
+}
+
+.jsb-auth-showcase.is-light-showcase {
+  background-color: #ededed;
+  border-right: 1px solid var(--jsb-line);
 }
 
 .jsb-auth-stage.is-register .jsb-auth-showcase {
@@ -2107,6 +2114,14 @@
     transform 520ms var(--jsb-ease-out);
 }
 
+.jsb-auth-video-layer-sculpture {
+  background: linear-gradient(180deg, #f3f3f3 0%, #ececec 52%, #e8e8e8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 12px 168px;
+}
+
 .jsb-auth-video-layer.is-active {
   opacity: 1;
   transform: scale(1);
@@ -2125,6 +2140,11 @@
   display: block;
 }
 
+.jsb-auth-video-el-contain {
+  object-fit: contain;
+  object-position: center center;
+}
+
 .jsb-auth-video-scrim {
   position: absolute;
   inset: 0;
@@ -2135,6 +2155,27 @@
     rgba(9, 9, 11, 0.84) 100%
   );
   pointer-events: none;
+  transition: opacity 360ms var(--jsb-ease-out);
+}
+
+.jsb-auth-showcase.is-light-showcase .jsb-auth-video-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(243, 243, 243, 0.72) 0%,
+    rgba(236, 236, 236, 0) 22%,
+    rgba(236, 236, 236, 0) 62%,
+    rgba(242, 242, 242, 0.94) 86%,
+    rgba(245, 245, 245, 0.98) 100%
+  );
+}
+
+.jsb-auth-showcase-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .jsb-auth-showcase-brand {
@@ -2143,6 +2184,12 @@
   display: inline-flex;
   align-items: center;
   gap: 11px;
+}
+
+.jsb-auth-replay {
+  position: static;
+  width: 34px;
+  height: 34px;
 }
 
 .jsb-auth-showcase-copy {
@@ -2170,6 +2217,14 @@
   max-width: 36ch;
 }
 
+.jsb-auth-showcase.is-light-showcase .jsb-auth-copy-pane h2 {
+  color: var(--jsb-ink);
+}
+
+.jsb-auth-showcase.is-light-showcase .jsb-auth-copy-pane p {
+  color: var(--jsb-ink-body);
+}
+
 .jsb-auth-switch-cta {
   display: inline-flex;
   align-items: center;
@@ -2190,7 +2245,14 @@
   transition:
     transform 150ms var(--jsb-ease-out),
     background-color 180ms var(--jsb-ease-out),
+    border-color 180ms var(--jsb-ease-out),
     color 180ms var(--jsb-ease-out);
+}
+
+.jsb-auth-showcase.is-light-showcase .jsb-auth-switch-cta {
+  border-color: #111113;
+  background-color: #111113;
+  color: #ffffff;
 }
 
 .jsb-auth-switch-cta:active {

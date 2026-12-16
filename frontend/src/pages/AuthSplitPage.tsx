@@ -1,6 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, MapPin, RotateCcw } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLoginButton } from '../components/GoogleLoginButton';
@@ -54,6 +54,20 @@ export function AuthSplitPage({ defaultMode }: { defaultMode?: AuthMode }) {
   const mode: AuthMode = credencial ? 'cadastro' : localMode;
   const isRegister = mode === 'cadastro';
 
+  const sculptureVideoRef = useRef<HTMLVideoElement>(null);
+  const [sculptureEnded, setSculptureEnded] = useState(false);
+
+  function replaySculpture() {
+    const video = sculptureVideoRef.current;
+    if (!video) return;
+    setSculptureEnded(false);
+    video.currentTime = 0;
+    const playResult = video.play?.();
+    if (playResult && typeof playResult.catch === 'function') {
+      playResult.catch(() => undefined);
+    }
+  }
+
   // Login form state
   const [loginErro, setLoginErro] = useState('');
   const [loginSenhaVisivel, setLoginSenhaVisivel] = useState(false);
@@ -92,7 +106,10 @@ export function AuthSplitPage({ defaultMode }: { defaultMode?: AuthMode }) {
     setLocalMode(next);
     setLoginErro('');
     setRegErro('');
-    if (next === 'login') setContaCriada(false);
+    if (next === 'login') {
+      setContaCriada(false);
+      replaySculpture();
+    }
     const targetPath = next === 'cadastro' ? '/cadastro' : '/login';
     if (normalizedPath !== targetPath) {
       navigate(targetPath, { state: next === 'login' ? { from: redirectTo } : undefined });
@@ -156,24 +173,52 @@ export function AuthSplitPage({ defaultMode }: { defaultMode?: AuthMode }) {
           </div>
 
           <section className={isRegister ? 'jsb-auth-stage is-register' : 'jsb-auth-stage'}>
-            {/* Sliding Brand Showcase Panel (Left on Login -> glides to Right on Cadastro) */}
-            <aside className="jsb-auth-showcase" aria-hidden="false">
+            {/* Sliding Brand Showcase Panel (Left studio sculpture on Login -> glides to Right dark moto on Cadastro) */}
+            <aside
+              className={!isRegister ? 'jsb-auth-showcase is-light-showcase' : 'jsb-auth-showcase'}
+              aria-hidden="false"
+            >
               <div className="jsb-auth-video-bg" aria-hidden="true">
-                <div className={isRegister ? 'jsb-auth-video-layer is-inactive' : 'jsb-auth-video-layer is-active'}>
-                  <AmbientVideo src="/assets/media/motoca.mp4" className="jsb-auth-video-el" />
+                <div
+                  className={
+                    isRegister
+                      ? 'jsb-auth-video-layer jsb-auth-video-layer-sculpture is-inactive'
+                      : 'jsb-auth-video-layer jsb-auth-video-layer-sculpture is-active'
+                  }
+                >
+                  <AmbientVideo
+                    src="/assets/media/escultura-jsboy.mp4"
+                    className="jsb-auth-video-el jsb-auth-video-el-contain"
+                    loop={false}
+                    videoRef={sculptureVideoRef}
+                    onEnded={() => setSculptureEnded(true)}
+                  />
                 </div>
                 <div className={isRegister ? 'jsb-auth-video-layer is-active' : 'jsb-auth-video-layer is-inactive'}>
-                  <AmbientVideo src="/assets/media/localizacao.mp4" className="jsb-auth-video-el" />
+                  <AmbientVideo src="/assets/media/motoca.mp4" className="jsb-auth-video-el" />
                 </div>
                 <div className="jsb-auth-video-scrim" />
               </div>
 
-              <div className="jsb-auth-showcase-brand">
-                <BrandMotoMark size={36} inverted />
-                <span className="jsb-brand-wordmark is-inverted">
-                  <strong>JS BOY</strong>
-                  <small>{message('site.entregas')}</small>
-                </span>
+              <div className="jsb-auth-showcase-top">
+                <div className="jsb-auth-showcase-brand">
+                  <BrandMotoMark size={36} inverted={isRegister} />
+                  <span className={isRegister ? 'jsb-brand-wordmark is-inverted' : 'jsb-brand-wordmark'}>
+                    <strong>JS BOY</strong>
+                    <small>{message('site.entregas')}</small>
+                  </span>
+                </div>
+
+                {!isRegister && sculptureEnded && (
+                  <button
+                    type="button"
+                    className="jsb-video-replay jsb-auth-replay"
+                    onClick={replaySculpture}
+                    aria-label="Rever animação JS Boy"
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                  </button>
+                )}
               </div>
 
               <div className="jsb-auth-showcase-copy">
