@@ -115,19 +115,20 @@ export function AmbientVideo({
 }
 
 export function BrandMotoMark({ size = 38, inverted = false }: { size?: number; inverted?: boolean }) {
-  const bg = inverted ? 'rgba(255, 255, 255, 0.14)' : '#111113';
-  const stroke = inverted ? 'rgba(255, 255, 255, 0.28)' : '#111113';
+  const bg = inverted ? 'rgba(17, 17, 19, 0.78)' : '#111113';
+  const stroke = inverted ? 'rgba(242, 183, 5, 0.55)' : '#111113';
+  const accent = '#F2B705';
   const fg = '#FFFFFF';
   return (
     <span className="jsb-brand-mark" aria-hidden="true" style={{ width: size, height: size }}>
       <svg viewBox="0 0 48 48" width={size} height={size} fill="none">
-        <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill={bg} stroke={stroke} strokeWidth="1.2" />
-        <path d="M8 24H14M6 28.5H12.5M10 33H15" stroke={fg} strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
+        <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill={bg} stroke={stroke} strokeWidth="1.3" />
+        <path d="M8 24H14M6 28.5H12.5M10 33H15" stroke={accent} strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
         <circle cx="18.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
         <circle cx="35.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
-        <path d="M18.5 31.5L23.5 24.5H30.5L35.5 31.5" stroke={fg} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M18.5 31.5L23.5 24.5H30.5L35.5 31.5" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M23.5 24.5L27 19.5H32.5L35.5 23.5" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="29.5" cy="15.2" r="2.6" fill="#DC2626" />
+        <circle cx="29.5" cy="15.2" r="2.6" fill={accent} />
       </svg>
     </span>
   );

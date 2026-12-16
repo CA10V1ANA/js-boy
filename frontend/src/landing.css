@@ -1,9 +1,8 @@
 /* ==========================================================
-   JS BOY ENTREGAS — IDENTIDADE BRANCA MINIMALISTA (.jsb-*)
-   Branco puro (#FFFFFF), superfícies neutras (#F7F7F8),
-   fios 1px (#E4E4E7), tipografia grafite (#111113) e acento
-   sutil carmesim (#DC2626) harmonizado com os vídeos da moto.
-   Zero preto com amarelo. Isolado em .jsb-*.
+   JS BOY ENTREGAS — FUNDO BRANCO + DETALHES PRETO E AMARELO (.jsb-*)
+   Fundo branco puro (#FFFFFF) e neutro claro (#F7F7F8),
+   fios 1px (#E4E4E7) e detalhes da marca em preto (#111113)
+   e amarelo JS Boy (#F2B705). Isolado em .jsb-*.
 ========================================================== */
 
 :root {
@@ -16,7 +15,7 @@
   --jsb-surface: #ffffff;
   --jsb-surface-elevated: #ffffff;
   --jsb-surface-hover: #fafafa;
-  --jsb-header-bg: rgba(255, 255, 255, 0.88);
+  --jsb-header-bg: rgba(255, 255, 255, 0.9);
 
   --jsb-ink: #111113;
   --jsb-ink-body: #52525b;
@@ -26,12 +25,17 @@
   --jsb-line-soft: #efefef;
   --jsb-line-strong: #d4d4d8;
 
-  /* Primário monocromático limpo (preto grafite) + micro-acento carmesim da Crosser */
+  /* Detalhes da marca: Preto (#111113) + Amarelo JS Boy (#F2B705) sobre fundo branco */
   --jsb-accent: #111113;
   --jsb-accent-hover: #27272a;
   --jsb-accent-contrast: #ffffff;
-  --jsb-live: #dc2626;
-  --jsb-live-soft: rgba(220, 38, 38, 0.12);
+  --jsb-yellow: #f2b705;
+  --jsb-yellow-hover: #e0a600;
+  --jsb-yellow-soft: rgba(242, 183, 5, 0.18);
+  --jsb-yellow-border: rgba(242, 183, 5, 0.55);
+  --jsb-yellow-text: #946600;
+  --jsb-live: #f2b705;
+  --jsb-live-soft: rgba(242, 183, 5, 0.24);
 
   --jsb-shadow-sm: 0 2px 10px -4px rgba(17, 17, 19, 0.06);
   --jsb-shadow-md: 0 20px 50px -28px rgba(17, 17, 19, 0.16), 0 4px 14px -6px rgba(17, 17, 19, 0.06);
@@ -42,7 +46,7 @@
   --jsb-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
 }
 
-/* Dark mode opcional (monocromático grafite limpo, sem amarelo) */
+/* Dark mode opcional (caso o usuário ative o botão de tema escuro) */
 :root[data-theme="dark"] {
   --jsb-bg: #0c0c0f;
   --jsb-bg-subtle: #121216;
@@ -63,6 +67,7 @@
   --jsb-accent: #ffffff;
   --jsb-accent-hover: #e4e4e7;
   --jsb-accent-contrast: #0c0c0f;
+  --jsb-yellow-text: #f2b705;
 
   --jsb-shadow-sm: 0 4px 16px -6px rgba(0, 0, 0, 0.45);
   --jsb-shadow-md: 0 24px 60px -30px rgba(0, 0, 0, 0.72);
@@ -231,7 +236,13 @@
   transform: scale(0.97);
 }
 
-.jsb-btn-brass,
+.jsb-btn-brass {
+  background-color: var(--jsb-yellow);
+  border-color: var(--jsb-yellow);
+  color: #111113;
+  font-weight: 700;
+}
+
 .jsb-btn-ink {
   background-color: var(--jsb-accent);
   border-color: var(--jsb-accent);
@@ -310,10 +321,10 @@
 .jsb-brand-wordmark span,
 .jsb-brand-wordmark small {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jsb-ink-muted);
+  color: var(--jsb-yellow-text);
   margin-top: 2px;
 }
 
@@ -322,7 +333,7 @@
 }
 
 .jsb-brand-wordmark.is-inverted small {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--jsb-yellow);
 }
 
 .jsb-nav {
@@ -338,7 +349,7 @@
   font-weight: 500;
   color: var(--jsb-ink-body);
   padding: 6px 0;
-  border-bottom: 1.5px solid transparent;
+  border-bottom: 2px solid transparent;
   transition:
     color 160ms var(--jsb-ease-out),
     border-color 160ms var(--jsb-ease-out);
@@ -347,7 +358,7 @@
 .jsb-nav a.active,
 .jsb-nav-link.active {
   color: var(--jsb-ink);
-  border-bottom-color: var(--jsb-ink);
+  border-bottom-color: var(--jsb-yellow);
 }
 
 .jsb-header-actions {
@@ -610,7 +621,7 @@
   height: 7px;
   border-radius: 50%;
   background-color: var(--jsb-live);
-  box-shadow: 0 0 8px rgba(220, 38, 38, 0.8);
+  box-shadow: 0 0 8px rgba(242, 183, 5, 0.85);
   flex-shrink: 0;
 }
 
@@ -736,18 +747,18 @@
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background-color: var(--jsb-bg-subtle);
-  border: 1px solid var(--jsb-line);
-  color: var(--jsb-ink);
+  background-color: #111113;
+  border: 1px solid #111113;
+  color: var(--jsb-yellow);
   flex-shrink: 0;
 }
 
 .jsb-row-tag {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-ink-muted);
+  color: var(--jsb-yellow-text);
 }
 
 .jsb-row-footnote {
@@ -788,9 +799,9 @@
   position: absolute;
   top: -1px;
   left: 0;
-  height: 2px;
+  height: 2.5px;
   width: 25%;
-  background-color: var(--jsb-ink);
+  background-color: var(--jsb-yellow);
   transition: transform 240ms var(--jsb-ease-out);
   pointer-events: none;
 }
@@ -858,9 +869,9 @@
 }
 
 .jsb-flow-col.is-focused .jsb-flow-num {
-  background-color: var(--jsb-accent);
-  border-color: var(--jsb-accent);
-  color: var(--jsb-accent-contrast);
+  background-color: var(--jsb-yellow);
+  border-color: var(--jsb-yellow);
+  color: #111113;
 }
 
 .jsb-flow-k {
@@ -873,7 +884,7 @@
 }
 
 .jsb-flow-col.is-focused .jsb-flow-k {
-  color: var(--jsb-ink);
+  color: var(--jsb-yellow-text);
 }
 
 .jsb-flow-title {
@@ -973,9 +984,9 @@
 }
 
 .jsb-btn-sim.is-running {
-  background-color: var(--jsb-accent);
-  border-color: var(--jsb-accent);
-  color: var(--jsb-accent-contrast);
+  background-color: var(--jsb-yellow);
+  border-color: var(--jsb-yellow);
+  color: #111113;
 }
 
 .jsb-route-canvas-wrap {
@@ -1073,8 +1084,8 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background-color: var(--jsb-ink);
+  height: 2.5px;
+  background-color: var(--jsb-yellow);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 200ms var(--jsb-ease-out);
@@ -1218,9 +1229,9 @@
   position: absolute;
   left: 0;
   bottom: -1px;
-  height: 2px;
+  height: 2.5px;
   width: 0;
-  background-color: var(--jsb-ink);
+  background-color: var(--jsb-yellow);
   transform-origin: left center;
   transition: transform 200ms var(--jsb-ease-out);
   pointer-events: none;
@@ -1611,7 +1622,7 @@
   outline: none;
   background-color: var(--jsb-surface);
   border-color: var(--jsb-ink);
-  box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.08);
+  box-shadow: 0 0 0 3px var(--jsb-yellow-soft);
 }
 
 .jsb-contact-form-panel .quoteCompany {
@@ -1631,10 +1642,10 @@
 .jsb-contact-form-panel .quoteForm button[type="submit"] {
   min-height: 48px;
   border-radius: 999px;
-  background-color: var(--jsb-accent);
-  color: var(--jsb-accent-contrast);
-  font-size: 14px;
-  font-weight: 600;
+  background-color: var(--jsb-yellow);
+  color: #111113;
+  font-size: 14.5px;
+  font-weight: 700;
   transition:
     transform 150ms var(--jsb-ease-out),
     background-color 180ms var(--jsb-ease-out);
@@ -2017,7 +2028,7 @@
   outline: none;
   background-color: var(--jsb-surface);
   border-color: var(--jsb-ink);
-  box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.08);
+  box-shadow: 0 0 0 3px var(--jsb-yellow-soft);
 }
 
 .jsb-auth-form .passwordInputWrap .passwordVisibilityButton,
@@ -2074,11 +2085,11 @@
   padding: 10px 20px;
   border: 0;
   border-radius: 999px;
-  background-color: var(--jsb-accent);
-  color: var(--jsb-accent-contrast);
+  background-color: var(--jsb-yellow);
+  color: #111113;
   font-family: var(--jsb-font-sans);
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
   cursor: pointer;
   transition:
@@ -2263,19 +2274,23 @@
   }
 
   .jsb-btn-brass:hover,
-  .jsb-btn-ink:hover,
   .jsb-auth-submit:hover,
   .jsb-auth-form button[type="submit"]:hover,
   .jsb-contact-form-panel .quoteForm button[type="submit"]:hover,
   .jsb-recovery-page .clientLoginForm button[type="submit"]:hover {
+    background-color: var(--jsb-yellow-hover);
+    border-color: var(--jsb-yellow-hover);
+  }
+
+  .jsb-btn-ink:hover {
     background-color: var(--jsb-accent-hover);
     border-color: var(--jsb-accent-hover);
   }
 
   .jsb-auth-switch-cta:hover {
-    background-color: #ffffff;
+    background-color: var(--jsb-yellow);
     color: #111113;
-    border-color: #ffffff;
+    border-color: var(--jsb-yellow);
   }
 
   .jsb-bento-card:hover {
