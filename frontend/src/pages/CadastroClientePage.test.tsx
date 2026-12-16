@@ -50,7 +50,7 @@ describe('CadastroClientePage', () => {
     renderCadastro();
 
     expect(screen.getByText('Fortaleza, CE')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pedir orçamento sem cadastro' })).toHaveAttribute('href', '/#contato');
+    expect(screen.getByRole('link', { name: 'Pedir orçamento sem cadastro' })).toHaveAttribute('href', '/#orcamento');
     expect(screen.getByRole('textbox', { name: 'Nome' })).toBeRequired();
     expect(screen.queryByRole('textbox', { name: /cpf|cnpj|logradouro|bairro|cidade|número/i })).not.toBeInTheDocument();
 

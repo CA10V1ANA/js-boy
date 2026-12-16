@@ -54,57 +54,31 @@ describe('PublicHeader', () => {
 });
 
 describe('Jornada pública em página única', () => {
-  it('renderiza a vitrine única com rota interativa, serviços, fluxo, abas do portal e formulário de orçamento integrado', async () => {
+  it('prioriza o cadastro, diferencia as rotas e aponta o orçamento direto ao formulário', async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><LandingPage /></MemoryRouter>);
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Entregas em Fortaleza com rota clara e acerto direto.' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Entregas em Fortaleza, com uma ou várias paradas.');
     expect(screen.getByRole('region', { name: 'Simulação interativa de rota em Fortaleza' })).toBeInTheDocument();
-
-    const cadastroLinks = screen.getAllByRole('link', { name: 'Criar conta de cliente' });
-    expect(cadastroLinks.length).toBeGreaterThanOrEqual(2);
-    expect(cadastroLinks.every((link) => link.getAttribute('href') === '/cadastro')).toBe(true);
-    expect(screen.getByRole('link', { name: 'Pedir orçamento sem cadastro' })).toHaveAttribute('href', '/#contato');
-
-    const servicesSection = screen.getByRole('region', { name: 'O que colocamos na rua todos os dias.' });
-    expect(within(servicesSection).getByText('Coleta e entrega direta')).toBeInTheDocument();
-    expect(within(servicesSection).getByText('Vários destinos em um único pedido')).toBeInTheDocument();
-    expect(within(servicesSection).getByText('Pagamento claro e baixa objetiva')).toBeInTheDocument();
-
-    const flowSection = screen.getByRole('region', { name: 'Do endereço inicial até a baixa confirmada.' });
-    const flowButtons = within(flowSection.querySelector('.jsb-flow-columns') as HTMLElement).getAllByRole('button');
-    expect(flowButtons).toHaveLength(4);
-    expect(flowButtons[0]).toHaveAttribute('aria-pressed', 'true');
-    await user.click(flowButtons[2]);
-    expect(flowButtons[2]).toHaveAttribute('aria-pressed', 'true');
-    expect(flowButtons[0]).toHaveAttribute('aria-pressed', 'false');
-
-    const portalSection = screen.getByRole('region', { name: 'Use com conta no Portal ou peça avulso.' });
-    const tablist = within(portalSection).getByRole('tablist', {
-      name: 'Alternar entre Conta no Portal e Pedido avulso',
-    });
-    const portalTab = within(tablist).getByRole('tab', { name: 'Conta no Portal' });
-    const avulsoTab = within(tablist).getByRole('tab', { name: 'Pedido avulso' });
-    expect(portalTab).toHaveAttribute('aria-selected', 'true');
-    expect(within(portalSection).getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute('href', '/login');
-
-    await user.click(avulsoTab);
-    expect(avulsoTab).toHaveAttribute('aria-selected', 'true');
-    expect(portalTab).toHaveAttribute('aria-selected', 'false');
-    expect(within(portalSection).getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/#contato');
-    expect(within(portalSection).getByText('Orçamento avulso / Sem cadastro')).toBeInTheDocument();
-
-    const closingSection = screen.getByRole('region', { name: 'Precisa colocar uma entrega na rua hoje?' });
-    expect(within(closingSection).getByRole('link', { name: '+55 85 98807-1980' })).toBeInTheDocument();
-    expect(within(closingSection).getByRole('link', { name: 'empresajsboy@gmail.com' })).toHaveAttribute(
-      'href',
-      'mailto:empresajsboy@gmail.com',
-    );
-    expect(within(closingSection).getByRole('textbox', { name: 'Nome' })).toBeInTheDocument();
-    expect(within(closingSection).getByRole('textbox', { name: 'Detalhes da entrega' })).toHaveAccessibleDescription(/coleta e entrega/);
-    expect(within(closingSection).getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/politica-de-privacidade');
+    const links = screen.getAllByRole('link', { name: 'Criar minha conta' });
+    expect(links).toHaveLength(3);
+    links.forEach(link => expect(link).toHaveAttribute('href', '/cadastro'));
+    const services = screen.getByRole('region', { name: 'Uma entrega ou várias na mesma rota?' });
+    expect(within(services).getByText('Entrega direta')).toBeInTheDocument();
+    expect(within(services).getByText('Múltiplas paradas')).toBeInTheDocument();
+    expect(within(services).getByRole('link')).toHaveAttribute('href', '/#fluxo');
+    const portal = screen.getByRole('region', { name: 'Suas entregas em um só lugar.' });
+    expect(within(portal).getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute('href', '/login');
+    expect(within(portal).getByText('Exemplo do portal')).toBeInTheDocument();
+    expect(within(portal).getByRole('link', { name: 'Pedir orçamento' })).toHaveAttribute('href', '/#orcamento');
+    const question = screen.getByText('Como acompanho minha entrega?');
+    await user.click(question);
+    expect(question.closest('details')).toHaveAttribute('open');
+    expect(screen.getByText(/Abra o link de acompanhamento/)).toBeVisible();
+    const form = screen.getByRole('form');
+    expect(form.closest('#orcamento')).not.toBeNull();
+    expect(within(form).getByRole('textbox', { name: 'Nome' })).toBeInTheDocument();
+    expect(within(form).getByRole('textbox', { name: 'Detalhes da entrega' })).toHaveAccessibleDescription(/coleta e entrega/);
+    expect(within(form).getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/politica-de-privacidade');
   });
 
   it('expõe âncoras e cadastro no rodapé sem subpáginas separadas', () => {
@@ -118,8 +92,9 @@ describe('Jornada pública em página única', () => {
       </MemoryRouter>,
     );
     const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByText('empresajsboy@gmail.com').closest('a')).toHaveAttribute('href', 'mailto:empresajsboy@gmail.com');
     expect(within(footer).getByRole('link', { name: 'Serviços' })).toHaveAttribute('href', '/#servicos');
-    expect(within(footer).getByRole('link', { name: 'Fluxo da entrega' })).toHaveAttribute('href', '/#fluxo');
+    expect(within(footer).getByRole('link', { name: 'Como funciona' })).toHaveAttribute('href', '/#fluxo');
     expect(within(footer).getByRole('link', { name: 'Portal do cliente' })).toHaveAttribute('href', '/#portal');
     expect(within(footer).getByRole('link', { name: 'Contato' })).toHaveAttribute('href', '/#contato');
     expect(within(footer).getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/cadastro');

@@ -14,6 +14,7 @@ import './themes.css';
 import './account.css';
 import './responsive.css';
 import './landing.css';
+import './home.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './layouts/AppLayout';

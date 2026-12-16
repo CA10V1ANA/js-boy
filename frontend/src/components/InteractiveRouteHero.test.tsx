@@ -41,8 +41,6 @@ describe('InteractiveRouteHero', () => {
     const panel = screen.getByRole('tabpanel');
     expect(panel).toHaveAttribute('aria-live', 'polite');
     expect(panel).toHaveTextContent(message('site.v2.rota.parada0.titulo'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada0.v1'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada0.v2'));
   });
 
   it('troca de parada por clique e atualiza o status operacional', async () => {
@@ -58,14 +56,10 @@ describe('InteractiveRouteHero', () => {
 
     const panel = screen.getByRole('tabpanel');
     expect(panel).toHaveTextContent(message('site.v2.rota.parada1.titulo'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada1.tag'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada1.v1'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada1.v2'));
 
     await user.click(tabs[2]);
     expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
     expect(panel).toHaveTextContent(message('site.v2.rota.parada2.titulo'));
-    expect(panel).toHaveTextContent(message('site.v2.rota.parada2.v1'));
   });
 
   it('dispara e cancela a simulação completa da rota sem avançar após cancelamento', () => {
@@ -78,8 +72,7 @@ describe('InteractiveRouteHero', () => {
     fireEvent.click(simButton);
 
     expect(simButton).toHaveAttribute('aria-pressed', 'true');
-    expect(simButton).toHaveTextContent(message('site.v2.rota.btn.em.percurso'));
-    expect(simButton).toHaveClass('is-running');
+    expect(simButton).toHaveTextContent(message('site.home.stop'));
     expect(screen.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveTextContent(message('site.v2.rota.parada1.titulo'));
 
@@ -87,8 +80,7 @@ describe('InteractiveRouteHero', () => {
     fireEvent.click(simButton);
 
     expect(simButton).toHaveAttribute('aria-pressed', 'false');
-    expect(simButton).toHaveTextContent(message('site.v2.rota.btn.simular'));
-    expect(simButton).not.toHaveClass('is-running');
+    expect(simButton).toHaveTextContent(message('site.home.again'));
 
     act(() => {
       vi.advanceTimersByTime(3000);
@@ -118,22 +110,23 @@ describe('InteractiveRouteHero', () => {
       vi.advanceTimersByTime(1500);
     });
     expect(simButton).toHaveAttribute('aria-pressed', 'false');
-    expect(simButton).toHaveTextContent(message('site.v2.rota.btn.simular'));
+    expect(simButton).toHaveTextContent(message('site.home.again'));
   });
 
-  it('ativa parada por teclado (Enter e Espaço) nos nós SVG da pista', () => {
+  it('ativa parada por teclado (Enter e Espaço) nos marcadores do mapa', async () => {
+    const user = userEvent.setup();
     render(<InteractiveRouteHero />);
 
     const stop2Node = screen.getByRole('button', { name: message('site.v2.rota.parada2.aria') });
     stop2Node.focus();
-    fireEvent.keyDown(stop2Node, { key: 'Enter' });
+    await user.keyboard('{Enter}');
 
     expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveTextContent(message('site.v2.rota.parada2.titulo'));
 
     const stop1Node = screen.getByRole('button', { name: message('site.v2.rota.parada1.aria') });
     stop1Node.focus();
-    fireEvent.keyDown(stop1Node, { key: ' ' });
+    await user.keyboard(' ');
 
     expect(screen.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveTextContent(message('site.v2.rota.parada1.titulo'));
@@ -205,8 +198,8 @@ describe('InteractiveRouteHero', () => {
       vi.advanceTimersByTime(320);
     });
 
-    const progressLine = container.querySelector('.jsb-route-progress-line');
-    const midX = Number(progressLine?.getAttribute('x2') ?? '0');
+    const progressLine = container.querySelector('.demo-progress');
+    const midX = Number(progressLine?.getAttribute('width') ?? '0');
     expect(midX).toBeGreaterThan(68);
     expect(midX).toBeLessThan(472);
 
@@ -218,6 +211,6 @@ describe('InteractiveRouteHero', () => {
       vi.advanceTimersByTime(2200);
     });
 
-    expect(Number(progressLine?.getAttribute('x2') ?? '0')).toBeCloseTo(68, 0);
+    expect(Number(progressLine?.getAttribute('width') ?? '0')).toBeCloseTo(68, 0);
   });
 });
