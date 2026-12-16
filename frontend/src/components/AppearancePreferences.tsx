@@ -2,7 +2,7 @@ import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { message, useLocale } from '../i18n';
 import { isLocale, setLocale, setTheme, useTheme } from '../preferences';
 
-export function AppearancePreferences() {
+export function AppearancePreferences({ showThemeToggle = true }: { showThemeToggle?: boolean } = {}) {
   const locale = useLocale();
   const theme = useTheme();
   return (
@@ -16,9 +16,11 @@ export function AppearancePreferences() {
           <option value="es" lang="es">Español</option>
         </select>
       </label>
-      <button type="button" className="themePreference" aria-label={message('preferencias.tema.escuro')} aria-pressed={theme === 'dark'} title={message(theme === 'dark' ? 'preferencias.usar.tema.claro' : 'preferencias.usar.tema.escuro')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-        {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
-      </button>
+      {showThemeToggle && (
+        <button type="button" className="themePreference" aria-label={message('preferencias.tema.escuro')} aria-pressed={theme === 'dark'} title={message(theme === 'dark' ? 'preferencias.usar.tema.claro' : 'preferencias.usar.tema.escuro')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+          {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+        </button>
+      )}
     </div>
   );
 }

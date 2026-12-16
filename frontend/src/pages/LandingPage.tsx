@@ -11,12 +11,13 @@ import {
   MessageCircle,
   Navigation,
   Phone,
+  RotateCcw,
   Truck,
   Wallet,
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import { Link, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import type { ContactDraft, ContactFormData } from '../components/ContactForm';
@@ -72,12 +73,19 @@ export function AmbientVideo({
   src,
   poster,
   className,
+  loop = true,
+  videoRef: externalRef,
+  onEnded,
 }: {
   src: string;
   poster?: string;
   className?: string;
+  loop?: boolean;
+  videoRef?: RefObject<HTMLVideoElement>;
+  onEnded?: () => void;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const internalRef = useRef<HTMLVideoElement>(null);
+  const videoRef = externalRef ?? internalRef;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -96,7 +104,7 @@ export function AmbientVideo({
     sync();
     mq.addEventListener?.('change', sync);
     return () => mq.removeEventListener?.('change', sync);
-  }, [src]);
+  }, [src, videoRef]);
 
   return (
     <video
@@ -106,9 +114,10 @@ export function AmbientVideo({
       poster={poster}
       autoPlay
       muted
-      loop
+      loop={loop}
       playsInline
-      preload="metadata"
+      preload={loop ? 'metadata' : 'auto'}
+      onEnded={onEnded}
       aria-hidden="true"
     />
   );
@@ -249,7 +258,7 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
             </nav>
 
             <div className="jsb-header-actions">
-              <AppearancePreferences />
+              <AppearancePreferences showThemeToggle={false} />
               {!isLoginPage && (
                 <Link className="jsb-header-login" to="/login">{message('site.entrar')}</Link>
               )}
@@ -320,7 +329,7 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
             )}
           </div>
           <div className="jsb-mobile-drawer-prefs">
-            <AppearancePreferences />
+            <AppearancePreferences showThemeToggle={false} />
           </div>
         </div>
       )}
@@ -520,6 +529,19 @@ export function LandingPage() {
   const [inkBar, setInkBar] = useState({ left: 0, width: 0 });
   const portalTabRef = useRef<HTMLButtonElement>(null);
   const avulsoTabRef = useRef<HTMLButtonElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [heroEnded, setHeroEnded] = useState(false);
+
+  function replayHeroVideo() {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    setHeroEnded(false);
+    video.currentTime = 0;
+    const playResult = video.play?.();
+    if (playResult && typeof playResult.catch === 'function') {
+      playResult.catch(() => undefined);
+    }
+  }
 
   useLayoutEffect(() => {
     const syncBar = () => {
@@ -583,18 +605,24 @@ export function LandingPage() {
           </div>
 
           <div className="jsb-hero-media">
-            <div className="jsb-video-frame">
+            <div className="jsb-video-frame jsb-video-frame-sculpture">
               <AmbientVideo
-                src="/assets/media/andando.mp4"
-                poster="/assets/media/initial.jpg"
+                src="/assets/media/escultura-jsboy.mp4"
                 className="jsb-video-el"
+                loop={false}
+                videoRef={heroVideoRef}
+                onEnded={() => setHeroEnded(true)}
               />
-              <div className="jsb-video-caption">
-                <span className="jsb-video-live-dot" aria-hidden="true" />
-                <span>{message('site.v2.hero.cidade')}</span>
-                <span className="jsb-video-sep" aria-hidden="true">•</span>
-                <span>{message('site.v2.hero.fato1.valor')}</span>
-              </div>
+              {heroEnded && (
+                <button
+                  type="button"
+                  className="jsb-video-replay"
+                  onClick={replayHeroVideo}
+                  aria-label="Rever animação JS Boy"
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </div>

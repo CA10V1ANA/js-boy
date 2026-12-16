@@ -46,32 +46,29 @@
   --jsb-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
 }
 
-/* Dark mode opcional (caso o usuário ative o botão de tema escuro) */
-:root[data-theme="dark"] {
-  --jsb-bg: #0c0c0f;
-  --jsb-bg-subtle: #121216;
-  --jsb-bg-muted: #1a1a20;
-  --jsb-surface: #141418;
-  --jsb-surface-elevated: #18181e;
-  --jsb-surface-hover: #1c1c23;
-  --jsb-header-bg: rgba(12, 12, 15, 0.88);
+/* A vitrine pública e o fluxo de login/cadastro preservam sempre o fundo branco principal,
+   mesmo que o usuário tenha tema escuro salvo para o painel interno autenticado. */
+:root[data-theme="dark"]:has(.jsb-page) {
+  color-scheme: light;
+  background: var(--jsb-bg);
+  color: var(--jsb-ink);
+}
 
-  --jsb-ink: #f7f7f9;
-  --jsb-ink-body: #a1a1aa;
-  --jsb-ink-muted: #71717a;
+:root[data-theme="dark"] .jsb-page,
+:root[data-theme="dark"] .jsb-page input,
+:root[data-theme="dark"] .jsb-page textarea,
+:root[data-theme="dark"] .jsb-page select {
+  color-scheme: light;
+}
 
-  --jsb-line: #24242c;
-  --jsb-line-soft: #1d1d24;
-  --jsb-line-strong: #32323d;
+:root[data-theme="dark"] .jsb-page input::placeholder,
+:root[data-theme="dark"] .jsb-page textarea::placeholder {
+  color: var(--jsb-ink-muted);
+}
 
-  --jsb-accent: #ffffff;
-  --jsb-accent-hover: #e4e4e7;
-  --jsb-accent-contrast: #0c0c0f;
-  --jsb-yellow-text: #f2b705;
-
-  --jsb-shadow-sm: 0 4px 16px -6px rgba(0, 0, 0, 0.45);
-  --jsb-shadow-md: 0 24px 60px -30px rgba(0, 0, 0, 0.72);
-  --jsb-shadow-video: 0 28px 68px -32px rgba(0, 0, 0, 0.8);
+:root[data-theme="dark"] .jsb-page input:-webkit-autofill {
+  -webkit-text-fill-color: var(--jsb-ink);
+  box-shadow: 0 0 0 1000px var(--jsb-surface) inset;
 }
 
 /* ==========================================================
@@ -582,6 +579,51 @@
   background-color: #0b0b0d;
   border: 1px solid var(--jsb-line);
   box-shadow: var(--jsb-shadow-video);
+}
+
+.jsb-video-frame-sculpture {
+  aspect-ratio: 16 / 9;
+  background-color: #ececec;
+  border: 1px solid var(--jsb-line);
+  box-shadow: var(--jsb-shadow-md);
+}
+
+.jsb-video-replay {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 19, 0.14);
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #111113;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--jsb-ease-out),
+    background-color 160ms var(--jsb-ease-out),
+    border-color 160ms var(--jsb-ease-out);
+}
+
+.jsb-video-replay:focus-visible {
+  outline: 2px solid var(--jsb-yellow);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .jsb-video-replay:hover {
+    background-color: #ffffff;
+    border-color: rgba(17, 17, 19, 0.32);
+  }
+}
+
+.jsb-video-replay:active {
+  transform: scale(0.95);
 }
 
 .jsb-video-frame-route {
