@@ -16,17 +16,22 @@ describe('PublicHeader', () => {
 
     const menu = screen.getByRole('button', { name: 'Abrir menu' });
     expect(menu).toHaveAttribute('aria-expanded', 'false');
+    const drawer = document.getElementById('site-navigation');
+    expect(drawer).toHaveAttribute('inert');
     expect(screen.queryByRole('link', { name: 'Sobre' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/cadastro');
-    expect(screen.getByRole('link', { name: 'Falar com a JS Boy pelo WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5585988071980');
 
     await user.click(menu);
     expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Falar com a JS Boy pelo WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5585988071980');
+    expect(drawer).not.toHaveAttribute('inert');
     expect(screen.getByRole('link', { name: 'Início' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'location');
 
     const servicosLink = screen.getByRole('link', { name: 'Serviços' });
     expect(servicosLink).toHaveAttribute('href', '/#servicos');
     await user.click(servicosLink);
+    expect(drawer).toHaveAttribute('inert');
     expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 

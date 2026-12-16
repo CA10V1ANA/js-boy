@@ -9,10 +9,8 @@ import {
   Instagram,
   Mail,
   ArrowUpRight, ArrowRight, ArrowDown, Plus, Package,
-  Menu,
   MessageCircle,
   Phone,
-  X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -23,9 +21,10 @@ import { businessConfig, BusinessContact } from '../config/business';
 
 const getNavItems = () => ([
   ['/', message('site.inicio')],
-  ['/#servicos', message('site.v2.nav.servicos')],
   ['/#fluxo', message('site.como.funciona')],
+  ['/#servicos', message('site.v2.nav.servicos')],
   ['/#portal', message('site.v2.nav.portal')],
+  ['/#duvidas', message('site.home.faq')],
   ['/#contato', message('site.v2.nav.contato')],
 ] as const);
 
@@ -138,6 +137,7 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
   const locale = useLocale();
   const { pathname, key, hash } = useLocation();
   const navigationType = useNavigationType();
+  const [currentSection, setCurrentSection] = useState('/');
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -154,11 +154,37 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
     if (!hash) return;
     const target = document.getElementById(hash.slice(1));
     if (!target) return;
-    if (hash === '#orcamento') target.focus({ preventScroll: true });
+    if (normalizedPath === '/') {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
     const reduced = typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  }, [pathname, hash, key]);
+  }, [normalizedPath, hash, key]);
+
+  useEffect(() => {
+    if (normalizedPath !== '/') return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.home-js > section[id]')).reverse();
+    let frame = 0;
+    function syncSection() {
+      frame = 0;
+      const marker = Math.min(window.innerHeight * 0.35, 280);
+      const current = sections.find(section => section.getBoundingClientRect().top <= marker);
+      setCurrentSection(current ? '/#' + current.id : '/');
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(syncSection);
+    }
+    syncSection();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [normalizedPath, locale]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -177,8 +203,9 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
 
   useEffect(() => {
     if (!menuOpen) return;
-    drawerRef.current?.querySelector('a')?.focus();
-    function closeOutside(event: PointerEvent) {
+    if (drawerRef.current) drawerRef.current.scrollTop = 0;
+    drawerRef.current?.querySelector('a')?.focus({ preventScroll: true });
+    function closeOutside(event: Event) {
       if (
         event.target instanceof Node
         && !drawerRef.current?.contains(event.target)
@@ -193,9 +220,11 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
       menuButton.current?.focus();
     }
     document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     document.addEventListener('keydown', closeWithEscape);
     return () => {
       document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
       document.removeEventListener('keydown', closeWithEscape);
     };
   }, [menuOpen]);
@@ -212,10 +241,7 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
   const navItems = getNavItems();
 
   function isNavItemActive(to: string) {
-    if (normalizedPath !== '/') return false;
-    if (to === '/') return !hash;
-    if (to === '/#fluxo' && !hash) return true;
-    return hash === to.slice(1);
+    return normalizedPath === '/' && currentSection === to;
   }
 
   return (
@@ -226,9 +252,10 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
         {!menuOpen && (
           <>
             <nav className="jsb-nav" aria-label={message('site.navegacao.do.site')}>
-              {navItems.filter(([to]) => to !== '/' && to !== '/#servicos').map(([to, label]) => (
+              {navItems.filter(([to]) => to !== '/' && to !== '/#duvidas').map(([to, label]) => (
                 <Link
-                  className={isNavItemActive(to) ? 'jsb-nav-link active' : 'jsb-nav-link'}
+                  className="jsb-nav-link"
+                  aria-current={isNavItemActive(to) ? 'location' : undefined}
                   to={to}
                   key={to}
                 >
@@ -251,17 +278,7 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
         )}
 
         <div className="publicMobileControls">
-          {whatsappHref && (
-            <a
-              className="jsb-header-whatsapp"
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={message('site.falar.com.a.js.boy.pelo.whatsapp')}
-            >
-              <MessageCircle size={18} aria-hidden="true" />
-            </a>
-          )}
+          {!isLoginPage && <Link className="jsb-mobile-login" to="/login">{message('site.entrar')}</Link>}
           <button
             ref={menuButton}
             className="jsb-mobile-menu-btn"
@@ -271,49 +288,58 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
-            <span>{menuOpen ? message('site.v2.nav.fechar') : message('site.v2.nav.menu')}</span>
+            <svg className="menu-lines" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"
+              fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
+              <path className="menu-upper" d="M5 9H27" />
+              <path className="menu-lower" d="M5 23H27" />
+              <g className="menu-route" stroke="var(--jsb-yellow)">
+                <path d="M5 16H24C32 16 31 28 23 28H16Q10 28 10 35" strokeDasharray="17 80" />
+                <path d="M5 16H24C32 16 31 28 23 28H16Q10 28 10 35" strokeWidth="4" strokeDasharray=".1 80" strokeDashoffset="-21" />
+              </g>
+            </svg>
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div ref={drawerRef} className="jsb-mobile-drawer is-open" id="site-navigation">
-          <nav className="jsb-mobile-drawer-links" aria-label={message('site.navegacao.do.site')}>
-            {navItems.map(([to, label]) => (
-              <Link
-                className={isNavItemActive(to) ? 'active' : ''}
-                to={to}
-                key={to}
-                onClick={() => setMenuOpen(false)}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="jsb-mobile-drawer-actions">
+      <div
+        ref={drawerRef}
+        className={menuOpen ? 'jsb-mobile-drawer is-open' : 'jsb-mobile-drawer'}
+        id="site-navigation"
+        aria-hidden={!menuOpen}
+        {...(!menuOpen ? { inert: '' } : {})}
+      >
+        <nav className="jsb-mobile-drawer-links" aria-label={message('site.navegacao.do.site')}>
+          {navItems.map(([to, label]) => (
             <Link
-              className="jsb-btn jsb-btn-brass jsb-btn-compact"
-              to="/cadastro"
+              aria-current={isNavItemActive(to) ? 'location' : undefined}
+              to={to}
+              key={to}
               onClick={() => setMenuOpen(false)}
             >
-              {message('site.v2.nav.criar.conta')}
+              {label}
             </Link>
-            {!isLoginPage && (
-              <Link
-                className="jsb-btn jsb-btn-outline-dark jsb-btn-compact"
-                to="/login"
-                onClick={() => setMenuOpen(false)}
-              >
-                {message('site.entrar')}
-              </Link>
-            )}
-          </div>
-          <div className="jsb-mobile-drawer-prefs">
-            <AppearancePreferences showThemeToggle={false} />
-          </div>
+          ))}
+        </nav>
+        <div className="jsb-mobile-drawer-actions">
+          <Link
+            className="jsb-btn jsb-btn-brass jsb-btn-compact"
+            to="/cadastro"
+            onClick={() => setMenuOpen(false)}
+          >
+            {message('site.v2.nav.criar.conta')}
+          </Link>
         </div>
-      )}
+        <div className="jsb-mobile-drawer-prefs">
+          {whatsappHref && (
+            <a href={whatsappHref} target="_blank" rel="noreferrer"
+              aria-label={message('site.falar.com.a.js.boy.pelo.whatsapp')}
+              onClick={() => setMenuOpen(false)}>
+              <MessageCircle size={18} aria-hidden="true" /> WhatsApp
+            </a>
+          )}
+          <AppearancePreferences showThemeToggle={false} />
+        </div>
+      </div>
     </header>
   );
 }
