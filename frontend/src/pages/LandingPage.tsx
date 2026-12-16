@@ -1,19 +1,17 @@
 import { message, useLocale } from '../i18n';
 import { AppearancePreferences } from '../components/AppearancePreferences';
 import { InteractiveRouteHero } from '../components/InteractiveRouteHero';
+import { InViewReveal, MagneticWrap, SwapArrow } from '../components/MotionPrimitives';
+import { DirectSettlementIcon, MotoDirectIcon, MotoMultiStopIcon } from '../components/MotoIcons';
 import {
-  ArrowRight,
   Clock3,
   Instagram,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
-  Navigation,
   Phone,
   RotateCcw,
-  Truck,
-  Wallet,
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -28,9 +26,9 @@ const FLOW_INDICES = [0, 1, 2, 3] as const;
 const SPEC_INDICES = [1, 2, 3] as const;
 
 function serviceIcon(index: 1 | 2 | 3) {
-  if (index === 1) return <Truck size={20} aria-hidden="true" />;
-  if (index === 2) return <Navigation size={20} aria-hidden="true" />;
-  return <Wallet size={20} aria-hidden="true" />;
+  if (index === 1) return <MotoDirectIcon size={21} />;
+  if (index === 2) return <MotoMultiStopIcon size={21} />;
+  return <DirectSettlementIcon size={21} />;
 }
 
 const getNavItems = () => ([
@@ -262,8 +260,9 @@ export function PublicHeader({ whatsappHref }: { whatsappHref?: string }) {
               {!isLoginPage && (
                 <Link className="jsb-header-login" to="/login">{message('site.entrar')}</Link>
               )}
-              <Link className="jsb-btn jsb-btn-brass jsb-btn-compact" to="/cadastro">
-                {message('site.v2.nav.criar.conta')}
+              <Link className="jsb-btn jsb-btn-brass jsb-btn-compact jsb-btn-has-arrow" to="/cadastro">
+                <span>{message('site.v2.nav.criar.conta')}</span>
+                <SwapArrow size={13} />
               </Link>
             </div>
           </>
@@ -568,27 +567,45 @@ export function LandingPage() {
 
   return (
     <>
-      <section className="jsb-hero">
-        <div className="jsb-container jsb-hero-grid">
+      <section className="jsb-hero jsb-hero-stage">
+        <div className="jsb-hero-backdrop" aria-hidden="true">
+          <div className="jsb-hero-backdrop-stage">
+            <AmbientVideo
+              src="/assets/media/escultura-jsboy.mp4"
+              className="jsb-hero-backdrop-video"
+              loop={false}
+              videoRef={heroVideoRef}
+              onEnded={() => setHeroEnded(true)}
+            />
+          </div>
+          <div className="jsb-hero-backdrop-fade" />
+        </div>
+
+        <div className="jsb-container jsb-hero-inner">
           <div className="jsb-hero-copy">
-            <p className="jsb-hero-badge">
+            <p className="jsb-hero-badge jsb-hero-enter">
               <span className="jsb-hero-badge-dot" aria-hidden="true" />
               {message('site.v2.hero.cidade')}
             </p>
-            <h1 className="jsb-h1">{message('site.v2.hero.titulo')}</h1>
-            <p className="jsb-lead">{message('site.v2.hero.descricao')}</p>
+            <h1 className="jsb-h1 jsb-hero-enter jsb-hero-enter-d1">{message('site.v2.hero.titulo')}</h1>
+            <p className="jsb-lead jsb-hero-enter jsb-hero-enter-d2">{message('site.v2.hero.descricao')}</p>
 
-            <div className="jsb-btn-row">
-              <Link to="/cadastro" className="jsb-btn jsb-btn-brass">
-                <span>{message('site.v2.hero.cta.primario')}</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link to="/#contato" className="jsb-btn jsb-btn-outline-dark">
-                {message('site.v2.hero.cta.secundario')}
+            <div className="jsb-btn-row jsb-hero-enter jsb-hero-enter-d3">
+              <MagneticWrap>
+                <Link to="/cadastro" className="jsb-btn jsb-btn-brass jsb-btn-cta-primary jsb-btn-has-arrow">
+                  <span>{message('site.v2.hero.cta.primario')}</span>
+                  <span className="jsb-btn-arrow-pill" aria-hidden="true">
+                    <SwapArrow size={14} />
+                  </span>
+                </Link>
+              </MagneticWrap>
+              <Link to="/#contato" className="jsb-btn jsb-btn-outline-dark jsb-btn-dotmorph">
+                <span className="jsb-btn-dot" aria-hidden="true" />
+                <span>{message('site.v2.hero.cta.secundario')}</span>
               </Link>
             </div>
 
-            <div className="jsb-hero-facts">
+            <div className="jsb-hero-facts jsb-hero-enter jsb-hero-enter-d4">
               <div className="jsb-fact-item">
                 <span className="jsb-fact-label">{message('site.v2.hero.fato1.label')}</span>
                 <span className="jsb-fact-val">{message('site.v2.hero.fato1.valor')}</span>
@@ -603,29 +620,18 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-
-          <div className="jsb-hero-media">
-            <div className="jsb-video-frame jsb-video-frame-sculpture">
-              <AmbientVideo
-                src="/assets/media/escultura-jsboy.mp4"
-                className="jsb-video-el"
-                loop={false}
-                videoRef={heroVideoRef}
-                onEnded={() => setHeroEnded(true)}
-              />
-              {heroEnded && (
-                <button
-                  type="button"
-                  className="jsb-video-replay"
-                  onClick={replayHeroVideo}
-                  aria-label="Rever animação JS Boy"
-                >
-                  <RotateCcw size={14} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
         </div>
+
+        {heroEnded && (
+          <button
+            type="button"
+            className="jsb-video-replay jsb-hero-replay"
+            onClick={replayHeroVideo}
+            aria-label="Rever animação JS Boy"
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+          </button>
+        )}
       </section>
 
       <div className="jsb-ticker">
@@ -651,243 +657,253 @@ export function LandingPage() {
 
       <section className="jsb-section-paper" id="servicos" aria-labelledby="servicos-title">
         <div className="jsb-container">
-          <div className="jsb-section-head">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.servicos.eyebrow')}</p>
-              <h2 className="jsb-h2" id="servicos-title">{message('site.v2.servicos.titulo')}</h2>
+          <InViewReveal>
+            <div className="jsb-section-head">
+              <div>
+                <p className="jsb-eyebrow">{message('site.v2.servicos.eyebrow')}</p>
+                <h2 className="jsb-h2" id="servicos-title">{message('site.v2.servicos.titulo')}</h2>
+              </div>
+              <p className="jsb-body">{message('site.v2.servicos.descricao')}</p>
             </div>
-            <p className="jsb-body">{message('site.v2.servicos.descricao')}</p>
-          </div>
 
-          <div className="jsb-bento-grid">
-            {SERVICE_INDICES.map((index) => (
-              <article className={index === 1 ? 'jsb-bento-card is-featured' : 'jsb-bento-card'} key={index}>
-                <div className="jsb-bento-card-top">
-                  <span className="jsb-icon-chip">{serviceIcon(index)}</span>
-                  <span className="jsb-row-tag">{message(`site.v2.servicos.item${index}.tag`)}</span>
-                </div>
-                <h3 className="jsb-h3">{message(`site.v2.servicos.item${index}.titulo`)}</h3>
-                <p className="jsb-body">{message(`site.v2.servicos.item${index}.texto`)}</p>
-                <div className="jsb-row-footnote">{message(`site.v2.servicos.item${index}.nota`)}</div>
-              </article>
-            ))}
-          </div>
+            <div className="jsb-bento-grid">
+              {SERVICE_INDICES.map((index) => (
+                <article className={index === 1 ? 'jsb-bento-card is-featured' : 'jsb-bento-card'} key={index}>
+                  <div className="jsb-bento-card-top">
+                    <span className="jsb-icon-chip">{serviceIcon(index)}</span>
+                    <span className="jsb-row-tag">{message(`site.v2.servicos.item${index}.tag`)}</span>
+                  </div>
+                  <h3 className="jsb-h3">{message(`site.v2.servicos.item${index}.titulo`)}</h3>
+                  <p className="jsb-body">{message(`site.v2.servicos.item${index}.texto`)}</p>
+                  <div className="jsb-row-footnote">{message(`site.v2.servicos.item${index}.nota`)}</div>
+                </article>
+              ))}
+            </div>
+          </InViewReveal>
         </div>
       </section>
 
       <section className="jsb-section-white" id="fluxo" aria-labelledby="fluxo-title">
         <div className="jsb-container">
-          <div className="jsb-flow-header">
-            <div>
-              <p className="jsb-eyebrow">{message('site.v2.fluxo.eyebrow')}</p>
-              <h2 className="jsb-h2" id="fluxo-title">{message('site.v2.fluxo.titulo')}</h2>
+          <InViewReveal>
+            <div className="jsb-flow-header">
+              <div>
+                <p className="jsb-eyebrow">{message('site.v2.fluxo.eyebrow')}</p>
+                <h2 className="jsb-h2" id="fluxo-title">{message('site.v2.fluxo.titulo')}</h2>
+              </div>
+              <p className="jsb-body">{message('site.v2.fluxo.descricao')}</p>
             </div>
-            <p className="jsb-body">{message('site.v2.fluxo.descricao')}</p>
-          </div>
 
-          <div className="jsb-flow-rail-wrap">
-            <div
-              className="jsb-flow-rail-indicator"
-              aria-hidden="true"
-              style={{ transform: `translateX(${activeFlowIndex * 100}%)` }}
-            />
-            <div className="jsb-flow-columns">
-              {FLOW_INDICES.map((index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={activeFlowIndex === index ? 'jsb-flow-col is-focused' : 'jsb-flow-col'}
-                  aria-pressed={activeFlowIndex === index}
-                  onClick={() => setActiveFlowIndex(index)}
-                  onMouseEnter={() => setActiveFlowIndex(index)}
-                  onFocus={() => setActiveFlowIndex(index)}
-                >
-                  <div className="jsb-flow-step-head">
-                    <span className="jsb-flow-num" aria-hidden="true">{`0${index + 1}`}</span>
-                    <span className="jsb-flow-k">{message(`site.v2.fluxo.etapa${index + 1}.tag`)}</span>
-                  </div>
-                  <h3 className="jsb-flow-title">{message(`site.v2.fluxo.etapa${index + 1}.titulo`)}</h3>
-                  <p className="jsb-flow-text">{message(`site.v2.fluxo.etapa${index + 1}.texto`)}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="jsb-route-showcase-grid">
-            <div className="jsb-video-frame jsb-video-frame-route">
-              <AmbientVideo
-                src="/assets/media/localizacao.mp4"
-                className="jsb-video-el"
+            <div className="jsb-flow-rail-wrap">
+              <div
+                className="jsb-flow-rail-indicator"
+                aria-hidden="true"
+                style={{ transform: `translateX(${activeFlowIndex * 100}%)` }}
               />
-              <div className="jsb-video-caption">
-                <span className="jsb-video-live-dot" aria-hidden="true" />
-                <span>{message('site.v2.fluxo.etapa3.titulo')}</span>
+              <div className="jsb-flow-columns">
+                {FLOW_INDICES.map((index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={activeFlowIndex === index ? 'jsb-flow-col is-focused' : 'jsb-flow-col'}
+                    aria-pressed={activeFlowIndex === index}
+                    onClick={() => setActiveFlowIndex(index)}
+                    onMouseEnter={() => setActiveFlowIndex(index)}
+                    onFocus={() => setActiveFlowIndex(index)}
+                  >
+                    <div className="jsb-flow-step-head">
+                      <span className="jsb-flow-num" aria-hidden="true">{`0${index + 1}`}</span>
+                      <span className="jsb-flow-k">{message(`site.v2.fluxo.etapa${index + 1}.tag`)}</span>
+                    </div>
+                    <h3 className="jsb-flow-title">{message(`site.v2.fluxo.etapa${index + 1}.titulo`)}</h3>
+                    <p className="jsb-flow-text">{message(`site.v2.fluxo.etapa${index + 1}.texto`)}</p>
+                  </button>
+                ))}
               </div>
             </div>
-            <InteractiveRouteHero />
-          </div>
+
+            <div className="jsb-route-showcase-grid">
+              <div className="jsb-video-frame jsb-video-frame-route">
+                <AmbientVideo
+                  src="/assets/media/localizacao.mp4"
+                  className="jsb-video-el"
+                />
+                <div className="jsb-video-caption">
+                  <span className="jsb-video-live-dot" aria-hidden="true" />
+                  <span>{message('site.v2.fluxo.etapa3.titulo')}</span>
+                </div>
+              </div>
+              <InteractiveRouteHero />
+            </div>
+          </InViewReveal>
         </div>
       </section>
 
       <section className="jsb-section-paper" id="portal" aria-labelledby="portal-title">
-        <div className="jsb-container jsb-portal-split">
-          <div>
-            <p className="jsb-eyebrow">{message('site.v2.portal.eyebrow')}</p>
-            <h2 className="jsb-h2" id="portal-title">{message('site.v2.portal.titulo')}</h2>
+        <div className="jsb-container">
+          <InViewReveal className="jsb-portal-split">
+            <div>
+              <p className="jsb-eyebrow">{message('site.v2.portal.eyebrow')}</p>
+              <h2 className="jsb-h2" id="portal-title">{message('site.v2.portal.titulo')}</h2>
 
-            <div
-              className="jsb-underline-tabs"
-              role="tablist"
-              aria-label={message('site.v2.portal.tablist.aria')}
-            >
-              <button
-                ref={portalTabRef}
-                id="tab-portal"
-                type="button"
-                className="jsb-u-tab"
-                role="tab"
-                aria-selected={portalMode === 'portal'}
-                aria-controls="panel-portal"
-                onClick={() => setPortalMode('portal')}
-                onKeyDown={handlePortalTabKeyDown}
+              <div
+                className="jsb-underline-tabs"
+                role="tablist"
+                aria-label={message('site.v2.portal.tablist.aria')}
               >
-                {message('site.v2.portal.aba.portal')}
-              </button>
-              <button
-                ref={avulsoTabRef}
-                id="tab-avulso"
-                type="button"
-                className="jsb-u-tab"
-                role="tab"
-                aria-selected={portalMode === 'avulso'}
-                aria-controls="panel-avulso"
-                onClick={() => setPortalMode('avulso')}
-                onKeyDown={handlePortalTabKeyDown}
+                <button
+                  ref={portalTabRef}
+                  id="tab-portal"
+                  type="button"
+                  className="jsb-u-tab"
+                  role="tab"
+                  aria-selected={portalMode === 'portal'}
+                  aria-controls="panel-portal"
+                  onClick={() => setPortalMode('portal')}
+                  onKeyDown={handlePortalTabKeyDown}
+                >
+                  {message('site.v2.portal.aba.portal')}
+                </button>
+                <button
+                  ref={avulsoTabRef}
+                  id="tab-avulso"
+                  type="button"
+                  className="jsb-u-tab"
+                  role="tab"
+                  aria-selected={portalMode === 'avulso'}
+                  aria-controls="panel-avulso"
+                  onClick={() => setPortalMode('avulso')}
+                  onKeyDown={handlePortalTabKeyDown}
+                >
+                  {message('site.v2.portal.aba.avulso')}
+                </button>
+                <span
+                  className="jsb-underline-ink-bar"
+                  aria-hidden="true"
+                  style={{
+                    width: 1,
+                    transform: `translateX(${inkBar.left}px) scaleX(${inkBar.width})`,
+                  }}
+                />
+              </div>
+
+              <div
+                id="panel-portal"
+                role="tabpanel"
+                aria-labelledby="tab-portal"
+                hidden={portalMode !== 'portal'}
+                className={portalMode === 'portal' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
               >
-                {message('site.v2.portal.aba.avulso')}
-              </button>
-              <span
-                className="jsb-underline-ink-bar"
-                aria-hidden="true"
-                style={{
-                  width: 1,
-                  transform: `translateX(${inkBar.left}px) scaleX(${inkBar.width})`,
-                }}
-              />
-            </div>
-
-            <div
-              id="panel-portal"
-              role="tabpanel"
-              aria-labelledby="tab-portal"
-              hidden={portalMode !== 'portal'}
-              className={portalMode === 'portal' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
-            >
-              <p className="jsb-body">{message('site.v2.portal.conta.descricao')}</p>
-              <ul className="jsb-spec-list">
-                {SPEC_INDICES.map((index) => (
-                  <li key={index}>
-                    <span className="jsb-spec-k">{message(`site.v2.portal.conta.spec${index}.k`)}</span>
-                    <span className="jsb-spec-v">{message(`site.v2.portal.conta.spec${index}.v`)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="jsb-btn-row">
-                <Link to="/cadastro" className="jsb-btn jsb-btn-ink">
-                  {message('site.v2.portal.conta.cta1')}
-                </Link>
-                <Link to="/login" className="jsb-btn jsb-btn-outline-light">
-                  {message('site.v2.portal.conta.cta2')}
-                </Link>
-              </div>
-            </div>
-
-            <div
-              id="panel-avulso"
-              role="tabpanel"
-              aria-labelledby="tab-avulso"
-              hidden={portalMode !== 'avulso'}
-              className={portalMode === 'avulso' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
-            >
-              <p className="jsb-body">{message('site.v2.portal.avulso.descricao')}</p>
-              <ul className="jsb-spec-list">
-                {SPEC_INDICES.map((index) => (
-                  <li key={index}>
-                    <span className="jsb-spec-k">{message(`site.v2.portal.avulso.spec${index}.k`)}</span>
-                    <span className="jsb-spec-v">{message(`site.v2.portal.avulso.spec${index}.v`)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="jsb-btn-row">
-                <Link to="/#contato" className="jsb-btn jsb-btn-ink">
-                  {message('site.v2.portal.avulso.cta1')}
-                </Link>
-                {businessConfig.whatsapp?.href && (
-                  <a
-                    href={businessConfig.whatsapp.href}
-                    className="jsb-btn jsb-btn-outline-light"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {message('site.v2.portal.avulso.cta2')}
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div
-              hidden={portalMode !== 'portal'}
-              className={portalMode === 'portal' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
-            >
-              <PortalLedgerPreview />
-            </div>
-
-            <div
-              hidden={portalMode !== 'avulso'}
-              className={portalMode === 'avulso' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
-            >
-              <div className="jsb-ledger-sheet" aria-label={message('site.v2.ledger.avulso.aria')}>
-                <div className="jsb-ledger-head">
-                  <span className="jsb-ledger-title">{message('site.v2.ledger.avulso.titulo')}</span>
-                  <span className="jsb-ledger-meta jsb-mono">#contato</span>
+                <p className="jsb-body">{message('site.v2.portal.conta.descricao')}</p>
+                <ul className="jsb-spec-list">
+                  {SPEC_INDICES.map((index) => (
+                    <li key={index}>
+                      <span className="jsb-spec-k">{message(`site.v2.portal.conta.spec${index}.k`)}</span>
+                      <span className="jsb-spec-v">{message(`site.v2.portal.conta.spec${index}.v`)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="jsb-btn-row">
+                  <Link to="/cadastro" className="jsb-btn jsb-btn-ink jsb-btn-has-arrow">
+                    <span>{message('site.v2.portal.conta.cta1')}</span>
+                    <SwapArrow size={14} />
+                  </Link>
+                  <Link to="/login" className="jsb-btn jsb-btn-outline-light jsb-btn-dotmorph">
+                    <span className="jsb-btn-dot" aria-hidden="true" />
+                    <span>{message('site.v2.portal.conta.cta2')}</span>
+                  </Link>
                 </div>
-                <div className="jsb-quote-grid">
-                  <div className="jsb-quote-cell">
-                    <span className="jsb-quote-k">{message('site.v2.ledger.avulso.coleta.k')}</span>
-                    <span className="jsb-quote-v">{message('site.v2.ledger.avulso.coleta.v')}</span>
-                  </div>
-                  <div className="jsb-quote-cell">
-                    <span className="jsb-quote-k">{message('site.v2.ledger.avulso.paradas.k')}</span>
-                    <span className="jsb-quote-v">{message('site.v2.ledger.avulso.paradas.v')}</span>
-                  </div>
-                  <div className="jsb-quote-cell">
-                    <span className="jsb-quote-k">{message('site.v2.ledger.avulso.acerto.k')}</span>
-                    <span className="jsb-quote-v">{message('site.v2.ledger.avulso.acerto.v')}</span>
-                  </div>
-                  <div className="jsb-quote-cell">
-                    <span className="jsb-quote-k">{message('site.v2.ledger.avulso.baixa.k')}</span>
-                    <span className="jsb-quote-v">{message('site.v2.ledger.avulso.baixa.v')}</span>
-                  </div>
-                  <div className="jsb-quote-cell jsb-quote-cell-wide">
-                    <span className="jsb-quote-k">{message('site.v2.ledger.avulso.link.k')}</span>
-                    <span className="jsb-quote-v jsb-mono">jsboy.com.br/rastreio/JS-421</span>
-                  </div>
-                </div>
-                <div className="jsb-ledger-foot">
-                  <span>{message('site.v2.ledger.avulso.rodape')}</span>
-                  {phoneDisplay && <span className="jsb-tabular">{phoneDisplay}</span>}
+              </div>
+
+              <div
+                id="panel-avulso"
+                role="tabpanel"
+                aria-labelledby="tab-avulso"
+                hidden={portalMode !== 'avulso'}
+                className={portalMode === 'avulso' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
+              >
+                <p className="jsb-body">{message('site.v2.portal.avulso.descricao')}</p>
+                <ul className="jsb-spec-list">
+                  {SPEC_INDICES.map((index) => (
+                    <li key={index}>
+                      <span className="jsb-spec-k">{message(`site.v2.portal.avulso.spec${index}.k`)}</span>
+                      <span className="jsb-spec-v">{message(`site.v2.portal.avulso.spec${index}.v`)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="jsb-btn-row">
+                  <Link to="/#contato" className="jsb-btn jsb-btn-ink jsb-btn-has-arrow">
+                    <span>{message('site.v2.portal.avulso.cta1')}</span>
+                    <SwapArrow size={14} />
+                  </Link>
+                  {businessConfig.whatsapp?.href && (
+                    <a
+                      href={businessConfig.whatsapp.href}
+                      className="jsb-btn jsb-btn-outline-light jsb-btn-dotmorph"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="jsb-btn-dot" aria-hidden="true" />
+                      <span>{message('site.v2.portal.avulso.cta2')}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
-          </div>
+
+            <div>
+              <div
+                hidden={portalMode !== 'portal'}
+                className={portalMode === 'portal' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
+              >
+                <PortalLedgerPreview />
+              </div>
+
+              <div
+                hidden={portalMode !== 'avulso'}
+                className={portalMode === 'avulso' ? 'jsb-mode-pane is-active' : 'jsb-mode-pane'}
+              >
+                <div className="jsb-ledger-sheet" aria-label={message('site.v2.ledger.avulso.aria')}>
+                  <div className="jsb-ledger-head">
+                    <span className="jsb-ledger-title">{message('site.v2.ledger.avulso.titulo')}</span>
+                    <span className="jsb-ledger-meta jsb-mono">#contato</span>
+                  </div>
+                  <div className="jsb-quote-grid">
+                    <div className="jsb-quote-cell">
+                      <span className="jsb-quote-k">{message('site.v2.ledger.avulso.coleta.k')}</span>
+                      <span className="jsb-quote-v">{message('site.v2.ledger.avulso.coleta.v')}</span>
+                    </div>
+                    <div className="jsb-quote-cell">
+                      <span className="jsb-quote-k">{message('site.v2.ledger.avulso.paradas.k')}</span>
+                      <span className="jsb-quote-v">{message('site.v2.ledger.avulso.paradas.v')}</span>
+                    </div>
+                    <div className="jsb-quote-cell">
+                      <span className="jsb-quote-k">{message('site.v2.ledger.avulso.acerto.k')}</span>
+                      <span className="jsb-quote-v">{message('site.v2.ledger.avulso.acerto.v')}</span>
+                    </div>
+                    <div className="jsb-quote-cell">
+                      <span className="jsb-quote-k">{message('site.v2.ledger.avulso.baixa.k')}</span>
+                      <span className="jsb-quote-v">{message('site.v2.ledger.avulso.baixa.v')}</span>
+                    </div>
+                    <div className="jsb-quote-cell jsb-quote-cell-wide">
+                      <span className="jsb-quote-k">{message('site.v2.ledger.avulso.link.k')}</span>
+                      <span className="jsb-quote-v jsb-mono">jsboy.com.br/rastreio/JS-421</span>
+                    </div>
+                  </div>
+                  <div className="jsb-ledger-foot">
+                    <span>{message('site.v2.ledger.avulso.rodape')}</span>
+                    {phoneDisplay && <span className="jsb-tabular">{phoneDisplay}</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </InViewReveal>
         </div>
       </section>
 
       <section className="jsb-closing jsb-closing-home" id="contato" aria-labelledby="fechamento-title">
         <div className="jsb-container">
-          <div className="jsb-closing-grid">
+          <InViewReveal className="jsb-closing-grid">
             <div>
               <div className="jsb-closing-brand-row">
                 <BrandMotoMark size={56} />
@@ -901,12 +917,17 @@ export function LandingPage() {
               <p className="jsb-closing-copy">{message('site.v2.fechamento.descricao')}</p>
 
               <div className="jsb-btn-row" style={{ marginTop: 24 }}>
-                <Link to="/cadastro" className="jsb-btn jsb-btn-brass">
-                  <span>{message('site.v2.fechamento.cta.primario')}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link to="/login" className="jsb-btn jsb-btn-outline-dark">
-                  {message('site.v2.portal.conta.cta2')}
+                <MagneticWrap>
+                  <Link to="/cadastro" className="jsb-btn jsb-btn-brass jsb-btn-cta-primary jsb-btn-has-arrow">
+                    <span>{message('site.v2.fechamento.cta.primario')}</span>
+                    <span className="jsb-btn-arrow-pill" aria-hidden="true">
+                      <SwapArrow size={14} />
+                    </span>
+                  </Link>
+                </MagneticWrap>
+                <Link to="/login" className="jsb-btn jsb-btn-outline-dark jsb-btn-dotmorph">
+                  <span className="jsb-btn-dot" aria-hidden="true" />
+                  <span>{message('site.v2.portal.conta.cta2')}</span>
                 </Link>
               </div>
 
@@ -973,7 +994,7 @@ export function LandingPage() {
               </div>
               <ContactForm draft={draft} />
             </div>
-          </div>
+          </InViewReveal>
         </div>
       </section>
     </>
