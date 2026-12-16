@@ -74,7 +74,7 @@ describe('Jornada pública em página única', () => {
     expect(within(servicesSection).getByText('Pagamento claro e baixa objetiva')).toBeInTheDocument();
 
     const flowSection = screen.getByRole('region', { name: 'Do endereço inicial até a baixa confirmada.' });
-    const flowButtons = within(flowSection).getAllByRole('button');
+    const flowButtons = within(flowSection.querySelector('.jsb-flow-columns') as HTMLElement).getAllByRole('button');
     expect(flowButtons).toHaveLength(4);
     expect(flowButtons[0]).toHaveAttribute('aria-pressed', 'true');
     await user.click(flowButtons[2]);

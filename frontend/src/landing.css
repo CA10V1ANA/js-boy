@@ -1,68 +1,84 @@
 /* ==========================================================
-   JS BOY ENTREGAS — OBSIDIAN & MATTE GOLD DESIGN SYSTEM (.jsb-*)
-   Paleta unificada: obsidiana (#09090B), grafite (#121216),
-   fios 1px (#23232C) e dourado metálico fosco (#E5B84B).
-   Isolado em .jsb-* para preservar o painel autenticado interno.
+   JS BOY ENTREGAS — IDENTIDADE BRANCA MINIMALISTA (.jsb-*)
+   Branco puro (#FFFFFF), superfícies neutras (#F7F7F8),
+   fios 1px (#E4E4E7), tipografia grafite (#111113) e acento
+   sutil carmesim (#DC2626) harmonizado com os vídeos da moto.
+   Zero preto com amarelo. Isolado em .jsb-*.
 ========================================================== */
 
 :root {
   --jsb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --jsb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --jsb-obsidian: #09090b;
-  --jsb-obsidian-soft: #0d0d11;
-  --jsb-obsidian-panel: #121216;
-  --jsb-obsidian-elevated: #17171d;
-  --jsb-obsidian-hover: #1b1b22;
+  --jsb-bg: #ffffff;
+  --jsb-bg-subtle: #f7f7f8;
+  --jsb-bg-muted: #f1f1f4;
+  --jsb-surface: #ffffff;
+  --jsb-surface-elevated: #ffffff;
+  --jsb-surface-hover: #fafafa;
+  --jsb-header-bg: rgba(255, 255, 255, 0.88);
 
-  /* Unificação Obsidian em toda a vitrine pública */
-  --jsb-paper: #0c0c0f;
-  --jsb-paper-soft: #111116;
-  --jsb-white: #09090b;
-  --jsb-sheet-bg: #121216;
+  --jsb-ink: #111113;
+  --jsb-ink-body: #52525b;
+  --jsb-ink-muted: #71717a;
 
-  --jsb-ink: #f7f7f9;
-  --jsb-ink-body: #a8aab4;
-  --jsb-ink-muted: #7d808c;
+  --jsb-line: #e4e4e7;
+  --jsb-line-soft: #efefef;
+  --jsb-line-strong: #d4d4d8;
 
-  --jsb-line: #22222b;
-  --jsb-line-soft: #1c1c24;
-  --jsb-line-dark: #22222b;
-  --jsb-line-dark-strong: #32323e;
+  /* Primário monocromático limpo (preto grafite) + micro-acento carmesim da Crosser */
+  --jsb-accent: #111113;
+  --jsb-accent-hover: #27272a;
+  --jsb-accent-contrast: #ffffff;
+  --jsb-live: #dc2626;
+  --jsb-live-soft: rgba(220, 38, 38, 0.12);
 
-  /* Dourado metálico fosco oficial JS Boy */
-  --jsb-brass: #e5b84b;
-  --jsb-brass-hover: #f0c966;
-  --jsb-brass-rule: #e5b84b;
-  --jsb-brass-text-light: #e5b84b;
-  --jsb-brass-soft: rgba(229, 184, 75, 0.12);
-  --jsb-brass-border: rgba(229, 184, 75, 0.32);
-
-  --jsb-on-dark: #f7f7f9;
-  --jsb-on-dark-body: #a8aab4;
-  --jsb-on-dark-muted: #7d808c;
-
-  --jsb-btn-ink-bg: #e5b84b;
-  --jsb-btn-ink-text: #09090b;
-  --jsb-btn-ink-hover: #f0c966;
-  --jsb-btn-outline-light-border: #32323e;
-  --jsb-btn-outline-light-hover-bg: rgba(255, 255, 255, 0.06);
+  --jsb-shadow-sm: 0 2px 10px -4px rgba(17, 17, 19, 0.06);
+  --jsb-shadow-md: 0 20px 50px -28px rgba(17, 17, 19, 0.16), 0 4px 14px -6px rgba(17, 17, 19, 0.06);
+  --jsb-shadow-video: 0 28px 64px -30px rgba(17, 17, 19, 0.28), 0 6px 18px -8px rgba(17, 17, 19, 0.1);
 
   --jsb-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --jsb-font-display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --jsb-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
 }
 
+/* Dark mode opcional (monocromático grafite limpo, sem amarelo) */
+:root[data-theme="dark"] {
+  --jsb-bg: #0c0c0f;
+  --jsb-bg-subtle: #121216;
+  --jsb-bg-muted: #1a1a20;
+  --jsb-surface: #141418;
+  --jsb-surface-elevated: #18181e;
+  --jsb-surface-hover: #1c1c23;
+  --jsb-header-bg: rgba(12, 12, 15, 0.88);
+
+  --jsb-ink: #f7f7f9;
+  --jsb-ink-body: #a1a1aa;
+  --jsb-ink-muted: #71717a;
+
+  --jsb-line: #24242c;
+  --jsb-line-soft: #1d1d24;
+  --jsb-line-strong: #32323d;
+
+  --jsb-accent: #ffffff;
+  --jsb-accent-hover: #e4e4e7;
+  --jsb-accent-contrast: #0c0c0f;
+
+  --jsb-shadow-sm: 0 4px 16px -6px rgba(0, 0, 0, 0.45);
+  --jsb-shadow-md: 0 24px 60px -30px rgba(0, 0, 0, 0.72);
+  --jsb-shadow-video: 0 28px 68px -32px rgba(0, 0, 0, 0.8);
+}
+
 /* ==========================================================
-   BASE E TIPOGRAFIA EDITORIAL
+   BASE E TIPOGRAFIA MINIMALISTA
 ========================================================== */
 .jsb-page {
   min-height: 100vh;
-  background-color: var(--jsb-obsidian);
+  background-color: var(--jsb-bg);
   color: var(--jsb-ink);
   font-family: var(--jsb-font-sans);
   font-size: 15px;
-  line-height: 1.58;
+  line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -70,6 +86,10 @@
 
 .jsb-page > main {
   scroll-margin-top: 72px;
+}
+
+.jsb-page section[id] {
+  scroll-margin-top: 76px;
 }
 
 .jsb-container {
@@ -83,60 +103,57 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-line-dark-strong);
-  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--jsb-line);
+  background-color: var(--jsb-bg-subtle);
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.3;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-hero-badge-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--jsb-brass);
-  box-shadow: 0 0 10px rgba(229, 184, 75, 0.75);
+  background-color: var(--jsb-live);
+  box-shadow: 0 0 0 3px var(--jsb-live-soft);
   flex-shrink: 0;
 }
 
-.jsb-eyebrow {
+.jsb-eyebrow,
+.jsb-eyebrow-dark {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   line-height: 1.4;
-  color: var(--jsb-brass);
-}
-
-.jsb-eyebrow-dark {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
 }
 
 .jsb-h1 {
   margin: 0 0 18px;
   font-family: var(--jsb-font-display);
-  font-size: clamp(34px, 4.3vw, 54px);
+  font-size: clamp(34px, 4.2vw, 54px);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.038em;
-  color: var(--jsb-on-dark);
+  letter-spacing: -0.04em;
+  color: var(--jsb-ink);
   overflow-wrap: break-word;
 }
 
 .jsb-h2 {
   margin: 0 0 14px;
   font-family: var(--jsb-font-display);
-  font-size: clamp(26px, 2.9vw, 36px);
+  font-size: clamp(26px, 2.8vw, 36px);
   font-weight: 650;
   line-height: 1.12;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   color: var(--jsb-ink);
   overflow-wrap: break-word;
 }
@@ -144,7 +161,7 @@
 .jsb-h3 {
   margin: 0 0 8px;
   font-family: var(--jsb-font-display);
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -154,10 +171,10 @@
 
 .jsb-lead {
   margin: 0 0 28px;
-  max-width: 48ch;
-  font-size: 16px;
+  max-width: 46ch;
+  font-size: 16.5px;
   line-height: 1.62;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-body {
@@ -177,7 +194,7 @@
 }
 
 /* ==========================================================
-   BOTÕES PÍLULA REFINADOS (DOURADO METÁLICO FOSCO & GLASS)
+   BOTÕES PÍLULA FINOS E MONOCROMÁTICOS
 ========================================================== */
 .jsb-btn-row {
   display: flex;
@@ -193,7 +210,7 @@
   gap: 8px;
   min-height: 46px;
   max-width: 100%;
-  padding: 10px 22px;
+  padding: 10px 24px;
   border-radius: 999px;
   font-family: var(--jsb-font-sans);
   font-size: 14px;
@@ -207,8 +224,7 @@
     transform 150ms var(--jsb-ease-out),
     background-color 180ms var(--jsb-ease-out),
     border-color 180ms var(--jsb-ease-out),
-    color 180ms var(--jsb-ease-out),
-    box-shadow 180ms var(--jsb-ease-out);
+    color 180ms var(--jsb-ease-out);
 }
 
 .jsb-btn:active {
@@ -217,17 +233,16 @@
 
 .jsb-btn-brass,
 .jsb-btn-ink {
-  background-color: var(--jsb-brass);
-  border-color: var(--jsb-brass);
-  color: var(--jsb-obsidian);
-  box-shadow: 0 8px 24px -10px rgba(229, 184, 75, 0.55);
+  background-color: var(--jsb-accent);
+  border-color: var(--jsb-accent);
+  color: var(--jsb-accent-contrast);
 }
 
 .jsb-btn-outline-dark,
 .jsb-btn-outline-light {
-  background-color: rgba(255, 255, 255, 0.03);
-  border-color: var(--jsb-line-dark-strong);
-  color: var(--jsb-on-dark);
+  background-color: var(--jsb-surface);
+  border-color: var(--jsb-line-strong);
+  color: var(--jsb-ink);
 }
 
 .jsb-btn-compact {
@@ -237,17 +252,17 @@
 }
 
 /* ==========================================================
-   CABEÇALHO OBSIDIANA TRANSLÚCIDO
+   CABEÇALHO BRANCO TRANSLÚCIDO (ULTRA-CLEAN)
 ========================================================== */
 .jsb-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background-color: rgba(9, 9, 11, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: var(--jsb-on-dark);
-  border-bottom: 1px solid var(--jsb-line-dark);
+  background-color: var(--jsb-header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--jsb-ink);
+  border-bottom: 1px solid var(--jsb-line);
   font-family: var(--jsb-font-sans);
 }
 
@@ -256,15 +271,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  min-height: 72px;
+  min-height: 70px;
 }
 
 .jsb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   flex-shrink: 0;
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
 }
 
 .jsb-brand-mark {
@@ -288,24 +303,32 @@
 .jsb-brand-wordmark strong {
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--jsb-on-dark);
+  letter-spacing: 0.04em;
+  color: var(--jsb-ink);
 }
 
 .jsb-brand-wordmark span,
 .jsb-brand-wordmark small {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
   margin-top: 2px;
+}
+
+.jsb-brand-wordmark.is-inverted strong {
+  color: #ffffff;
+}
+
+.jsb-brand-wordmark.is-inverted small {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .jsb-nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 28px;
   min-width: 0;
 }
 
@@ -313,9 +336,9 @@
 .jsb-nav-link {
   font-size: 14px;
   font-weight: 500;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
   padding: 6px 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1.5px solid transparent;
   transition:
     color 160ms var(--jsb-ease-out),
     border-color 160ms var(--jsb-ease-out);
@@ -323,14 +346,14 @@
 
 .jsb-nav a.active,
 .jsb-nav-link.active {
-  color: var(--jsb-brass);
-  border-bottom-color: var(--jsb-brass);
+  color: var(--jsb-ink);
+  border-bottom-color: var(--jsb-ink);
 }
 
 .jsb-header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -341,12 +364,12 @@
   min-height: 38px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-line-dark-strong);
-  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--jsb-line-strong);
+  background-color: var(--jsb-surface);
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   white-space: nowrap;
   transition:
     color 160ms var(--jsb-ease-out),
@@ -361,9 +384,9 @@
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-line-dark-strong);
-  background-color: transparent;
-  color: var(--jsb-on-dark);
+  border: 1px solid var(--jsb-line-strong);
+  background-color: var(--jsb-surface);
+  color: var(--jsb-ink);
   flex-shrink: 0;
   transition:
     transform 150ms var(--jsb-ease-out),
@@ -375,7 +398,6 @@
   transform: scale(0.97);
 }
 
-/* Preferências de idioma/tema integradas ao cabeçalho obsidiana */
 .jsb-header .appearancePreferences {
   gap: 6px;
 }
@@ -383,13 +405,13 @@
 .jsb-header .languagePreference,
 .jsb-header .languagePreferenceValue,
 .jsb-header .themePreference {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
 }
 
 .jsb-header .languagePreferenceValue,
 .jsb-header .themePreference {
-  background-color: var(--jsb-obsidian-panel);
-  border-color: var(--jsb-line-dark-strong);
+  background-color: var(--jsb-bg-subtle);
+  border-color: var(--jsb-line);
   border-radius: 999px;
   min-height: 36px;
   transition:
@@ -407,8 +429,8 @@
 }
 
 .jsb-header .themePreference[aria-pressed="true"] {
-  border-color: var(--jsb-brass);
-  color: var(--jsb-brass);
+  border-color: var(--jsb-ink);
+  color: var(--jsb-ink);
 }
 
 .jsb-mobile-menu-btn {
@@ -419,17 +441,16 @@
   min-height: 38px;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-line-dark-strong);
-  background-color: transparent;
-  color: var(--jsb-on-dark);
+  border: 1px solid var(--jsb-line-strong);
+  background-color: var(--jsb-surface);
+  color: var(--jsb-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
   transition:
     transform 150ms var(--jsb-ease-out),
-    border-color 160ms var(--jsb-ease-out),
-    color 160ms var(--jsb-ease-out);
+    border-color 160ms var(--jsb-ease-out);
 }
 
 .jsb-mobile-menu-btn:active {
@@ -438,9 +459,9 @@
 
 .jsb-mobile-drawer {
   display: none;
-  border-top: 1px solid var(--jsb-line-dark);
+  border-top: 1px solid var(--jsb-line);
   padding: 14px 20px 18px;
-  background-color: var(--jsb-obsidian);
+  background-color: var(--jsb-bg);
 }
 
 .jsb-mobile-drawer.is-open {
@@ -458,13 +479,13 @@
   padding: 11px 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--jsb-on-dark-body);
-  border-bottom: 1px solid var(--jsb-line-dark);
-  transition: color 160ms var(--jsb-ease-out);
+  color: var(--jsb-ink-body);
+  border-bottom: 1px solid var(--jsb-line-soft);
 }
 
 .jsb-mobile-drawer-links a.active {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink);
+  font-weight: 600;
 }
 
 .jsb-mobile-drawer-actions {
@@ -476,7 +497,7 @@
 .jsb-mobile-drawer-prefs {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid var(--jsb-line-dark);
+  border-top: 1px solid var(--jsb-line-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -484,23 +505,19 @@
 }
 
 /* ==========================================================
-   HERO OBSIDIANA COM GLOW AMBIENTE + PALCO INTERATIVO DA ROTA
+   HERO BRANCO MINIMALISTA + PALCO DE VÍDEO CINEMATOGRÁFICO
 ========================================================== */
 .jsb-hero {
-  position: relative;
-  background:
-    radial-gradient(640px 380px at 14% 12%, rgba(229, 184, 75, 0.11), transparent 68%),
-    radial-gradient(540px 360px at 88% 82%, rgba(229, 184, 75, 0.08), transparent 72%),
-    var(--jsb-obsidian);
-  color: var(--jsb-on-dark);
-  padding: 64px 0 70px;
-  border-bottom: 1px solid var(--jsb-line-dark);
+  background-color: var(--jsb-bg);
+  color: var(--jsb-ink);
+  padding: 72px 0 80px;
+  border-bottom: 1px solid var(--jsb-line);
 }
 
 .jsb-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 56px;
   align-items: center;
 }
 
@@ -509,12 +526,12 @@
 }
 
 .jsb-hero-facts {
-  margin-top: 38px;
+  margin-top: 40px;
   padding-top: 22px;
-  border-top: 1px solid var(--jsb-line-dark);
+  border-top: 1px solid var(--jsb-line);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .jsb-fact-item {
@@ -528,313 +545,84 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
 }
 
 .jsb-fact-val {
   display: block;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   line-height: 1.45;
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   overflow-wrap: break-word;
 }
 
-/* Palco interativo da moto (Obsidian glass bento card) */
-.jsb-route-stage {
+/* Moldura minimalista de galeria para os vídeos (andando.mp4 / localizacao.mp4) */
+.jsb-hero-media {
   min-width: 0;
-  border: 1px solid var(--jsb-line-dark-strong);
-  border-radius: 16px;
-  background-color: var(--jsb-obsidian-panel);
-  box-shadow: 0 28px 64px -32px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 184, 75, 0.08);
+}
+
+.jsb-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
   overflow: hidden;
+  background-color: #0b0b0d;
+  border: 1px solid var(--jsb-line);
+  box-shadow: var(--jsb-shadow-video);
 }
 
-.jsb-route-stage-head {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--jsb-line-dark);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  background-color: rgba(255, 255, 255, 0.015);
+.jsb-video-frame-route {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 360px;
 }
 
-.jsb-route-stage-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 200px;
+.jsb-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.jsb-route-stage-k {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--jsb-brass);
-}
-
-.jsb-route-stage-sub {
-  font-size: 13px;
-  color: var(--jsb-on-dark-body);
-}
-
-.jsb-btn-sim {
+.jsb-video-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 15px;
+  gap: 8px;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-brass-border);
-  background-color: var(--jsb-brass-soft);
-  color: var(--jsb-brass);
-  font-family: var(--jsb-font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    transform 150ms var(--jsb-ease-out),
-    background-color 180ms var(--jsb-ease-out),
-    color 180ms var(--jsb-ease-out);
-}
-
-.jsb-btn-sim:active {
-  transform: scale(0.97);
-}
-
-.jsb-btn-sim.is-running {
-  background-color: var(--jsb-brass);
-  color: var(--jsb-obsidian);
-}
-
-.jsb-route-canvas-wrap {
-  padding: 14px 18px 10px;
-  background:
-    radial-gradient(360px 160px at 50% 60%, rgba(229, 184, 75, 0.07), transparent 72%),
-    var(--jsb-obsidian);
-  border-bottom: 1px solid var(--jsb-line-dark);
-}
-
-.jsb-route-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  user-select: none;
-}
-
-.jsb-svg-stop-hit {
-  cursor: pointer;
-  outline: none;
-}
-
-.jsb-svg-stop-hit:focus-visible .jsb-svg-node-box {
-  stroke: var(--jsb-on-dark);
-  stroke-width: 2.5;
-}
-
-.jsb-svg-canvas-meta {
-  font-family: var(--jsb-font-mono);
-  font-variant-numeric: tabular-nums;
+  background-color: rgba(12, 12, 15, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   font-size: 12px;
   font-weight: 500;
-  fill: var(--jsb-on-dark-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 
-.jsb-svg-canvas-meta-brass {
-  fill: var(--jsb-brass);
-}
-
-.jsb-svg-station-label {
-  font-family: var(--jsb-font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  fill: var(--jsb-on-dark-muted);
-  transition: fill 180ms var(--jsb-ease-out);
-}
-
-.jsb-svg-station-label.is-active {
-  fill: var(--jsb-on-dark);
-}
-
-.jsb-svg-station-sub {
-  font-family: var(--jsb-font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  fill: var(--jsb-on-dark-muted);
-}
-
-/* Seletor interativo de paradas sob a pista */
-.jsb-stop-selector {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid var(--jsb-line-dark);
-}
-
-.jsb-stop-btn {
-  position: relative;
-  min-width: 0;
-  padding: 14px 16px;
-  border: 0;
-  border-right: 1px solid var(--jsb-line-dark);
-  background-color: transparent;
-  color: var(--jsb-on-dark-muted);
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  transition:
-    background-color 180ms var(--jsb-ease-out),
-    color 180ms var(--jsb-ease-out),
-    transform 150ms var(--jsb-ease-out);
-}
-
-.jsb-stop-btn:last-child {
-  border-right: 0;
-}
-
-.jsb-stop-btn:active {
-  transform: scale(0.98);
-}
-
-.jsb-stop-btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-color: var(--jsb-brass);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 200ms var(--jsb-ease-out);
-}
-
-.jsb-stop-btn[aria-selected="true"] {
-  background-color: var(--jsb-obsidian-elevated);
-  color: var(--jsb-on-dark);
-}
-
-.jsb-stop-btn[aria-selected="true"]::before {
-  transform: scaleX(1);
-}
-
-.jsb-stop-btn-role {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--jsb-on-dark-muted);
-  margin-bottom: 3px;
-}
-
-.jsb-stop-btn[aria-selected="true"] .jsb-stop-btn-role {
-  color: var(--jsb-brass);
-}
-
-.jsb-stop-btn-name {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: inherit;
-  overflow-wrap: break-word;
-}
-
-.jsb-stop-btn-street {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--jsb-on-dark-muted);
-  overflow-wrap: anywhere;
-}
-
-/* Painel de status operacional sincronizado com a moto */
-.jsb-route-status {
-  padding: 16px 20px 18px;
-  transition:
-    opacity 160ms var(--jsb-ease-out),
-    transform 160ms var(--jsb-ease-out);
-}
-
-.jsb-route-status.is-swapping {
-  opacity: 0.35;
-  transform: translateY(3px);
-}
-
-.jsb-route-status-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--jsb-line-dark);
-  margin-bottom: 12px;
-}
-
-.jsb-route-status-headline {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--jsb-on-dark);
-  min-width: 0;
-}
-
-.jsb-route-status-tag {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--jsb-brass);
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--jsb-brass-border);
-  background-color: var(--jsb-brass-soft);
+.jsb-video-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--jsb-live);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.8);
   flex-shrink: 0;
 }
 
-.jsb-route-status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 18px;
-}
-
-.jsb-route-status-grid > div {
-  min-width: 0;
-}
-
-.jsb-route-status-k {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--jsb-on-dark-muted);
-  margin-bottom: 3px;
-}
-
-.jsb-route-status-v {
-  display: block;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--jsb-on-dark-body);
-  overflow-wrap: anywhere;
+.jsb-video-sep {
+  opacity: 0.45;
 }
 
 /* ==========================================================
    FAIXA DE COORDENADAS OPERACIONAIS
 ========================================================== */
 .jsb-ticker {
-  background-color: var(--jsb-paper-soft);
+  background-color: var(--jsb-bg-subtle);
   border-bottom: 1px solid var(--jsb-line);
   overflow: hidden;
 }
@@ -846,7 +634,7 @@
 
 .jsb-ticker-item {
   min-width: 0;
-  padding: 18px 20px 18px 0;
+  padding: 20px 20px 20px 0;
   border-right: 1px solid var(--jsb-line);
   margin-right: 24px;
 }
@@ -863,7 +651,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
   margin-bottom: 3px;
 }
 
@@ -876,38 +664,20 @@
 }
 
 /* ==========================================================
-   FAIXAS EDITORIAIS, BENTO GRID E SUBPÁGINAS
+   SEÇÕES BRANCAS & NEUTRAS + BENTO GRID LIMPO
 ========================================================== */
 .jsb-section-paper {
-  background-color: var(--jsb-paper);
+  background-color: var(--jsb-bg);
   color: var(--jsb-ink);
-  padding: 80px 0;
+  padding: 88px 0;
   border-bottom: 1px solid var(--jsb-line);
 }
 
 .jsb-section-white {
-  background-color: var(--jsb-white);
+  background-color: var(--jsb-bg-subtle);
   color: var(--jsb-ink);
-  padding: 80px 0;
+  padding: 88px 0;
   border-bottom: 1px solid var(--jsb-line);
-}
-
-.jsb-subpage-hero {
-  background:
-    radial-gradient(640px 320px at 14% 12%, rgba(229, 184, 75, 0.12), transparent 68%),
-    var(--jsb-obsidian);
-  color: var(--jsb-on-dark);
-  padding: 60px 0 56px;
-  border-bottom: 1px solid var(--jsb-line-dark);
-}
-
-.jsb-subpage-hero .jsb-lead {
-  max-width: 58ch;
-  margin-bottom: 26px;
-}
-
-.jsb-subpage-hero .jsb-lead:last-child {
-  margin-bottom: 0;
 }
 
 .jsb-section-head {
@@ -915,14 +685,13 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   gap: 20px 48px;
   align-items: end;
-  margin-bottom: 40px;
+  margin-bottom: 44px;
 }
 
 .jsb-section-head > * {
   min-width: 0;
 }
 
-/* Bento Grid Modular (3 colunas) */
 .jsb-bento-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -937,21 +706,19 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 28px;
-  border-radius: 16px;
-  background-color: var(--jsb-obsidian-panel);
+  padding: 30px;
+  border-radius: 18px;
+  background-color: var(--jsb-surface);
   border: 1px solid var(--jsb-line);
+  box-shadow: var(--jsb-shadow-sm);
   transition:
     border-color 180ms var(--jsb-ease-out),
-    background-color 180ms var(--jsb-ease-out),
+    box-shadow 180ms var(--jsb-ease-out),
     transform 180ms var(--jsb-ease-out);
 }
 
 .jsb-bento-card.is-featured {
-  border-color: var(--jsb-brass-border);
-  background:
-    linear-gradient(180deg, rgba(229, 184, 75, 0.07) 0%, rgba(18, 18, 22, 1) 38%),
-    var(--jsb-obsidian-panel);
+  border-color: var(--jsb-line-strong);
 }
 
 .jsb-bento-card-top {
@@ -959,7 +726,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .jsb-icon-chip {
@@ -969,9 +736,9 @@
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background-color: var(--jsb-brass-soft);
-  border: 1px solid var(--jsb-brass-border);
-  color: var(--jsb-brass);
+  background-color: var(--jsb-bg-subtle);
+  border: 1px solid var(--jsb-line);
+  color: var(--jsb-ink);
   flex-shrink: 0;
 }
 
@@ -980,7 +747,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
 }
 
 .jsb-row-footnote {
@@ -996,50 +763,8 @@
   margin-bottom: 18px;
 }
 
-/* Banner de conversão em vidro escuro */
-.jsb-cta-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px 36px;
-  padding: 32px 36px;
-  border-radius: 18px;
-  border: 1px solid var(--jsb-brass-border);
-  background:
-    radial-gradient(500px 200px at 0% 50%, rgba(229, 184, 75, 0.1), transparent 70%),
-    var(--jsb-obsidian-panel);
-}
-
-.jsb-cta-banner > div:first-child {
-  max-width: 56ch;
-}
-
-.jsb-cta-banner-spaced {
-  margin-top: 32px;
-}
-
-/* Grade Bento 2x2 de pilares (/para-empresas) */
-.jsb-pillar-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.jsb-pillar-item {
-  min-width: 0;
-  padding: 28px;
-  border-radius: 16px;
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line);
-  transition: border-color 180ms var(--jsb-ease-out);
-}
-
 /* ==========================================================
-   FLUXO DA ENTREGA — 4 ETAPAS CONECTADAS COM INDICADOR DOURADO
+   FLUXO DA ENTREGA (4 ETAPAS) + VÍDEO DE ROTA + SIMULADOR LIMPO
 ========================================================== */
 .jsb-flow-header {
   display: grid;
@@ -1065,8 +790,7 @@
   left: 0;
   height: 2px;
   width: 25%;
-  background-color: var(--jsb-brass);
-  box-shadow: 0 0 12px rgba(229, 184, 75, 0.7);
+  background-color: var(--jsb-ink);
   transition: transform 240ms var(--jsb-ease-out);
   pointer-events: none;
 }
@@ -1080,31 +804,26 @@
   padding: 0;
 }
 
-.jsb-flow-columns > li {
-  display: flex;
-  min-width: 0;
-}
-
 .jsb-flow-col {
   width: 100%;
   min-width: 0;
-  padding: 22px;
-  border-radius: 14px;
+  padding: 24px;
+  border-radius: 16px;
   border: 1px solid var(--jsb-line);
-  background-color: var(--jsb-obsidian-panel);
+  background-color: var(--jsb-surface);
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   transition:
     border-color 180ms var(--jsb-ease-out),
-    background-color 180ms var(--jsb-ease-out),
+    box-shadow 180ms var(--jsb-ease-out),
     transform 150ms var(--jsb-ease-out);
 }
 
 .jsb-flow-col.is-focused {
-  border-color: var(--jsb-brass-border);
-  background-color: var(--jsb-obsidian-elevated);
+  border-color: var(--jsb-ink);
+  box-shadow: var(--jsb-shadow-sm);
 }
 
 .jsb-flow-col:active {
@@ -1125,12 +844,12 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid var(--jsb-line-dark-strong);
-  background-color: var(--jsb-obsidian);
+  border: 1px solid var(--jsb-line-strong);
+  background-color: var(--jsb-bg-subtle);
   font-family: var(--jsb-font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: var(--jsb-ink-muted);
+  color: var(--jsb-ink-body);
   flex-shrink: 0;
   transition:
     background-color 180ms var(--jsb-ease-out),
@@ -1139,9 +858,9 @@
 }
 
 .jsb-flow-col.is-focused .jsb-flow-num {
-  background-color: var(--jsb-brass);
-  border-color: var(--jsb-brass);
-  color: var(--jsb-obsidian);
+  background-color: var(--jsb-accent);
+  border-color: var(--jsb-accent);
+  color: var(--jsb-accent-contrast);
 }
 
 .jsb-flow-k {
@@ -1151,11 +870,10 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--jsb-ink-muted);
-  transition: color 180ms var(--jsb-ease-out);
 }
 
 .jsb-flow-col.is-focused .jsb-flow-k {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink);
 }
 
 .jsb-flow-title {
@@ -1173,8 +891,307 @@
   color: var(--jsb-ink-body);
 }
 
+/* Grid com localizacao.mp4 + InteractiveRouteHero branco */
+.jsb-route-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 24px;
+  margin-top: 32px;
+  align-items: stretch;
+}
+
+.jsb-route-stage {
+  min-width: 0;
+  border: 1px solid var(--jsb-line);
+  border-radius: 20px;
+  background-color: var(--jsb-surface);
+  box-shadow: var(--jsb-shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.jsb-route-stage-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--jsb-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  background-color: var(--jsb-bg-subtle);
+}
+
+.jsb-route-stage-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.jsb-route-stage-k {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jsb-ink-muted);
+}
+
+.jsb-route-stage-sub {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--jsb-ink);
+}
+
+.jsb-btn-sim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--jsb-line-strong);
+  background-color: var(--jsb-surface);
+  color: var(--jsb-ink);
+  font-family: var(--jsb-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform 150ms var(--jsb-ease-out),
+    background-color 180ms var(--jsb-ease-out),
+    border-color 180ms var(--jsb-ease-out),
+    color 180ms var(--jsb-ease-out);
+}
+
+.jsb-btn-sim:active {
+  transform: scale(0.97);
+}
+
+.jsb-btn-sim.is-running {
+  background-color: var(--jsb-accent);
+  border-color: var(--jsb-accent);
+  color: var(--jsb-accent-contrast);
+}
+
+.jsb-route-canvas-wrap {
+  padding: 14px 18px 10px;
+  background-color: var(--jsb-surface);
+  border-bottom: 1px solid var(--jsb-line);
+}
+
+.jsb-route-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+.jsb-svg-stop-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.jsb-svg-stop-hit:focus-visible .jsb-svg-node-box {
+  stroke: var(--jsb-ink);
+  stroke-width: 2.5;
+}
+
+.jsb-svg-canvas-meta {
+  font-family: var(--jsb-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--jsb-ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.jsb-svg-canvas-meta-brass {
+  fill: var(--jsb-ink);
+  font-weight: 600;
+}
+
+.jsb-svg-station-label {
+  font-family: var(--jsb-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--jsb-ink-muted);
+  transition: fill 180ms var(--jsb-ease-out);
+}
+
+.jsb-svg-station-label.is-active {
+  fill: var(--jsb-ink);
+}
+
+.jsb-svg-station-sub {
+  font-family: var(--jsb-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--jsb-ink-muted);
+}
+
+.jsb-stop-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--jsb-line);
+}
+
+.jsb-stop-btn {
+  position: relative;
+  min-width: 0;
+  padding: 13px 16px;
+  border: 0;
+  border-right: 1px solid var(--jsb-line);
+  background-color: transparent;
+  color: var(--jsb-ink-muted);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition:
+    background-color 180ms var(--jsb-ease-out),
+    color 180ms var(--jsb-ease-out),
+    transform 150ms var(--jsb-ease-out);
+}
+
+.jsb-stop-btn:last-child {
+  border-right: 0;
+}
+
+.jsb-stop-btn:active {
+  transform: scale(0.98);
+}
+
+.jsb-stop-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--jsb-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms var(--jsb-ease-out);
+}
+
+.jsb-stop-btn[aria-selected="true"] {
+  background-color: var(--jsb-bg-subtle);
+  color: var(--jsb-ink);
+}
+
+.jsb-stop-btn[aria-selected="true"]::before {
+  transform: scaleX(1);
+}
+
+.jsb-stop-btn-role {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--jsb-ink-muted);
+  margin-bottom: 3px;
+}
+
+.jsb-stop-btn[aria-selected="true"] .jsb-stop-btn-role {
+  color: var(--jsb-ink);
+}
+
+.jsb-stop-btn-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  overflow-wrap: break-word;
+}
+
+.jsb-stop-btn-street {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--jsb-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.jsb-route-status {
+  padding: 16px 20px 18px;
+  transition:
+    opacity 160ms var(--jsb-ease-out),
+    transform 160ms var(--jsb-ease-out);
+}
+
+.jsb-route-status.is-swapping {
+  opacity: 0.35;
+  transform: translateY(3px);
+}
+
+.jsb-route-status-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--jsb-line-soft);
+  margin-bottom: 12px;
+}
+
+.jsb-route-status-headline {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--jsb-ink);
+  min-width: 0;
+}
+
+.jsb-route-status-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--jsb-ink);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--jsb-line);
+  background-color: var(--jsb-bg-subtle);
+  flex-shrink: 0;
+}
+
+.jsb-route-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.jsb-route-status-grid > div {
+  min-width: 0;
+}
+
+.jsb-route-status-k {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--jsb-ink-muted);
+  margin-bottom: 3px;
+}
+
+.jsb-route-status-v {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--jsb-ink-body);
+  overflow-wrap: anywhere;
+}
+
 /* ==========================================================
-   PORTAL VS. PEDIDO AVULSO — SPLIT + SUBLINHADO DOURADO
+   PORTAL VS. PEDIDO AVULSO — SPLIT LIMPO EM BRANCO
 ========================================================== */
 .jsb-portal-split {
   display: grid;
@@ -1203,7 +1220,7 @@
   bottom: -1px;
   height: 2px;
   width: 0;
-  background-color: var(--jsb-brass);
+  background-color: var(--jsb-ink);
   transform-origin: left center;
   transition: transform 200ms var(--jsb-ease-out);
   pointer-events: none;
@@ -1228,7 +1245,7 @@
 }
 
 .jsb-u-tab[aria-selected="true"] {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink);
 }
 
 .jsb-mode-pane {
@@ -1258,11 +1275,11 @@
 }
 
 .jsb-spec-k {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
   padding-top: 2px;
 }
 
@@ -1272,18 +1289,17 @@
   overflow-wrap: break-word;
 }
 
-/* Registro operacional (Painel do Cliente Preview) */
 .jsb-ledger-sheet {
-  background-color: var(--jsb-sheet-bg);
-  border: 1px solid var(--jsb-line-dark-strong);
-  border-radius: 16px;
-  box-shadow: 0 24px 56px -32px rgba(0, 0, 0, 0.85);
+  background-color: var(--jsb-surface);
+  border: 1px solid var(--jsb-line);
+  border-radius: 18px;
+  box-shadow: var(--jsb-shadow-md);
   overflow: hidden;
 }
 
 .jsb-ledger-head {
   padding: 15px 22px;
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--jsb-bg-subtle);
   border-bottom: 1px solid var(--jsb-line);
   display: flex;
   flex-wrap: wrap;
@@ -1300,7 +1316,7 @@
 
 .jsb-ledger-meta {
   font-size: 12px;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
 }
 
 .jsb-ledger-row {
@@ -1325,7 +1341,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink);
   padding-top: 2px;
 }
 
@@ -1347,9 +1363,9 @@
 .jsb-ledger-status {
   font-size: 11.5px;
   font-weight: 600;
-  color: #6ee7b7;
-  background-color: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #15803d;
+  background-color: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.2);
   border-radius: 999px;
   padding: 3px 10px;
   text-align: right;
@@ -1358,14 +1374,14 @@
 }
 
 .jsb-ledger-status-active {
-  color: var(--jsb-brass);
-  background-color: var(--jsb-brass-soft);
-  border-color: var(--jsb-brass-border);
+  color: var(--jsb-ink);
+  background-color: var(--jsb-bg-muted);
+  border-color: var(--jsb-line-strong);
 }
 
 .jsb-ledger-foot {
   padding: 14px 22px;
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--jsb-bg-subtle);
   border-top: 1px solid var(--jsb-line);
   display: flex;
   flex-wrap: wrap;
@@ -1399,7 +1415,7 @@
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-muted);
   margin-bottom: 4px;
 }
 
@@ -1413,219 +1429,20 @@
 }
 
 /* ==========================================================
-   PÁGINA DE CONTATO EM OBSIDIAN & MATTE GOLD
-========================================================== */
-.jsb-contact-page {
-  background:
-    radial-gradient(620px 360px at 12% 10%, rgba(229, 184, 75, 0.1), transparent 70%),
-    var(--jsb-obsidian);
-  padding: 64px 0 84px;
-  border-bottom: 1px solid var(--jsb-line);
-}
-
-.jsb-contact-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  grid-template-areas:
-    "intro form"
-    "channels form";
-  gap: 28px 48px;
-  align-items: start;
-}
-
-.jsb-contact-intro {
-  grid-area: intro;
-  min-width: 0;
-}
-
-.jsb-page section[id] {
-  scroll-margin-top: 76px;
-}
-
-.jsb-contact-form-head {
-  margin-bottom: 20px;
-}
-
-.jsb-contact-form-head .jsb-body {
-  font-size: 14px;
-}
-
-.jsb-contact-form-panel {
-  min-width: 0;
-  padding: 32px;
-  border-radius: 18px;
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line-dark-strong);
-  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
-}
-
-.jsb-contact-channels {
-  grid-area: channels;
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.jsb-contact-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line);
-  transition: border-color 180ms var(--jsb-ease-out);
-}
-
-.jsb-contact-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.jsb-contact-card-body span {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--jsb-ink-muted);
-}
-
-.jsb-contact-card-body strong {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--jsb-ink);
-  overflow-wrap: anywhere;
-}
-
-.jsb-contact-card-body a {
-  color: var(--jsb-ink);
-  transition: color 160ms var(--jsb-ease-out);
-}
-
-.jsb-contact-fallback {
-  margin: 0;
-  padding: 18px;
-  border-radius: 12px;
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line);
-  color: var(--jsb-ink-body);
-}
-
-/* Harmonização do ContactForm dentro do painel Obsidian */
-.jsb-contact-form-panel .quoteForm {
-  display: grid;
-  gap: 18px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.jsb-contact-form-panel .quoteForm label {
-  color: var(--jsb-ink);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.jsb-contact-form-panel .quoteDetails p,
-.jsb-contact-form-panel .contactPrivacy,
-.jsb-contact-form-panel .optionalLabel {
-  color: var(--jsb-ink-muted);
-  font-size: 12.5px;
-}
-
-.jsb-contact-form-panel .contactPrivacy a {
-  color: var(--jsb-brass);
-  text-decoration: underline;
-}
-
-.jsb-contact-form-panel .quoteForm input,
-.jsb-contact-form-panel .quoteForm textarea {
-  color: var(--jsb-ink);
-  background-color: var(--jsb-obsidian);
-  border: 1px solid var(--jsb-line-dark-strong);
-  border-radius: 10px;
-  box-shadow: none;
-  font-size: 14px;
-  font-weight: 400;
-  transition:
-    border-color 160ms var(--jsb-ease-out),
-    box-shadow 160ms var(--jsb-ease-out);
-}
-
-.jsb-contact-form-panel .quoteForm input::placeholder,
-.jsb-contact-form-panel .quoteForm textarea::placeholder {
-  color: #6b6e7b;
-  font-weight: 400;
-}
-
-.jsb-contact-form-panel .quoteForm input:focus,
-.jsb-contact-form-panel .quoteForm textarea:focus {
-  outline: none;
-  border-color: var(--jsb-brass);
-  box-shadow: 0 0 0 3px rgba(229, 184, 75, 0.16);
-}
-
-.jsb-contact-form-panel .quoteCompany {
-  border: 1px solid var(--jsb-line);
-  border-radius: 10px;
-  padding: 12px 14px;
-  background-color: rgba(255, 255, 255, 0.015);
-}
-
-.jsb-contact-form-panel .quoteCompany summary {
-  color: var(--jsb-on-dark-body);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.jsb-contact-form-panel .quoteForm button[type="submit"] {
-  min-height: 48px;
-  border-radius: 999px;
-  background-color: var(--jsb-brass);
-  color: var(--jsb-obsidian);
-  font-size: 14.5px;
-  font-weight: 700;
-  box-shadow: 0 10px 26px -12px rgba(229, 184, 75, 0.65);
-  transition:
-    transform 150ms var(--jsb-ease-out),
-    background-color 180ms var(--jsb-ease-out);
-}
-
-.jsb-contact-form-panel .quoteForm button[type="submit"]:active {
-  transform: scale(0.98);
-}
-
-/* ==========================================================
-   BOTÕES FLUTUANTES INTEGRADOS AO TEMA OBSIDIAN & GOLD
-========================================================== */
-.jsb-page .floatingWhatsapp {
-  background-color: var(--jsb-obsidian-panel);
-  color: var(--jsb-brass);
-  border: 1px solid var(--jsb-brass-border);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.85);
-}
-
-.jsb-page .floatingTop {
-  background-color: var(--jsb-obsidian-panel);
-  color: var(--jsb-ink);
-  border: 1px solid var(--jsb-line-dark-strong);
-}
-
-/* ==========================================================
-   FECHAMENTO E RODAPÉ OBSIDIANA
+   FECHAMENTO / CONTATO (#contato) E RODAPÉ BRANCO LIMPO
 ========================================================== */
 .jsb-closing {
-  background-color: var(--jsb-obsidian);
-  color: var(--jsb-on-dark);
-  padding: 72px 0 42px;
+  background-color: var(--jsb-bg-subtle);
+  color: var(--jsb-ink);
+  padding: 84px 0 48px;
+  border-top: 1px solid var(--jsb-line);
   font-family: var(--jsb-font-sans);
 }
 
+.jsb-footer-home,
 .jsb-footer-compact {
-  padding-top: 40px;
+  background-color: var(--jsb-bg);
+  padding: 36px 0 42px;
 }
 
 .jsb-footer-subrow {
@@ -1634,8 +1451,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px 32px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid var(--jsb-line-dark);
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--jsb-line);
 }
 
 .jsb-footer-contacts {
@@ -1649,21 +1466,15 @@
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
   transition: color 160ms var(--jsb-ease-out);
-}
-
-.jsb-footer-contacts a svg {
-  color: var(--jsb-brass);
 }
 
 .jsb-closing-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   gap: 44px 56px;
   align-items: start;
-  padding-bottom: 52px;
-  border-bottom: 1px solid var(--jsb-line-dark);
 }
 
 .jsb-closing-grid > * {
@@ -1673,26 +1484,16 @@
 .jsb-closing-brand-row {
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin-bottom: 22px;
+  gap: 18px;
+  margin-bottom: 20px;
 }
 
 .jsb-closing-brand-row > div {
   min-width: 0;
 }
 
-.jsb-seal-large {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-  border: 1px solid var(--jsb-brass-border);
-}
-
 .jsb-closing .jsb-h2 {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   margin-bottom: 0;
 }
 
@@ -1701,12 +1502,12 @@
   max-width: 44ch;
   font-size: 15px;
   line-height: 1.62;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-contact-directory {
-  margin-top: 26px;
-  border-top: 1px solid var(--jsb-line-dark);
+  margin-top: 28px;
+  border-top: 1px solid var(--jsb-line);
 }
 
 .jsb-contact-line {
@@ -1715,30 +1516,136 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--jsb-line-dark);
+  padding: 13px 0;
+  border-bottom: 1px solid var(--jsb-line);
   font-size: 14px;
 }
 
 .jsb-contact-k {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jsb-on-dark-muted);
+  color: var(--jsb-ink-muted);
   flex-shrink: 0;
 }
 
 .jsb-contact-v {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   font-weight: 500;
   overflow-wrap: anywhere;
   min-width: 0;
-  transition: color 160ms var(--jsb-ease-out);
+  transition: opacity 160ms var(--jsb-ease-out);
+}
+
+/* Cartão branco elevado do ContactForm na Home */
+.jsb-contact-form-panel {
+  min-width: 0;
+  padding: 34px;
+  border-radius: 20px;
+  background-color: var(--jsb-surface);
+  border: 1px solid var(--jsb-line);
+  box-shadow: var(--jsb-shadow-md);
+}
+
+.jsb-contact-form-head {
+  margin-bottom: 22px;
+}
+
+.jsb-contact-form-head .jsb-body {
+  font-size: 14px;
+}
+
+.jsb-contact-form-panel .quoteForm {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.jsb-contact-form-panel .quoteForm label {
+  color: var(--jsb-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jsb-contact-form-panel .quoteDetails p,
+.jsb-contact-form-panel .contactPrivacy,
+.jsb-contact-form-panel .optionalLabel {
+  color: var(--jsb-ink-muted);
+  font-size: 12.5px;
+}
+
+.jsb-contact-form-panel .contactPrivacy a {
+  color: var(--jsb-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.jsb-contact-form-panel .quoteForm input,
+.jsb-contact-form-panel .quoteForm textarea {
+  color: var(--jsb-ink);
+  background-color: var(--jsb-bg-subtle);
+  border: 1px solid var(--jsb-line);
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition:
+    border-color 160ms var(--jsb-ease-out),
+    background-color 160ms var(--jsb-ease-out),
+    box-shadow 160ms var(--jsb-ease-out);
+}
+
+.jsb-contact-form-panel .quoteForm input::placeholder,
+.jsb-contact-form-panel .quoteForm textarea::placeholder {
+  color: #a1a1aa;
+  font-weight: 400;
+}
+
+.jsb-contact-form-panel .quoteForm input:focus,
+.jsb-contact-form-panel .quoteForm textarea:focus {
+  outline: none;
+  background-color: var(--jsb-surface);
+  border-color: var(--jsb-ink);
+  box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.08);
+}
+
+.jsb-contact-form-panel .quoteCompany {
+  border: 1px solid var(--jsb-line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background-color: var(--jsb-bg-subtle);
+}
+
+.jsb-contact-form-panel .quoteCompany summary {
+  color: var(--jsb-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jsb-contact-form-panel .quoteForm button[type="submit"] {
+  min-height: 48px;
+  border-radius: 999px;
+  background-color: var(--jsb-accent);
+  color: var(--jsb-accent-contrast);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    transform 150ms var(--jsb-ease-out),
+    background-color 180ms var(--jsb-ease-out);
+}
+
+.jsb-contact-form-panel .quoteForm button[type="submit"]:active {
+  transform: scale(0.98);
 }
 
 .jsb-footer-bottom {
-  padding-top: 26px;
+  padding-top: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1748,13 +1655,13 @@
 
 .jsb-footer-note {
   font-size: 13px;
-  color: var(--jsb-on-dark-muted);
+  color: var(--jsb-ink-muted);
   line-height: 1.5;
   min-width: 0;
 }
 
 .jsb-footer-note strong {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   font-weight: 600;
 }
 
@@ -1763,7 +1670,7 @@
   flex-wrap: wrap;
   gap: 10px 22px;
   font-size: 13px;
-  color: var(--jsb-on-dark-muted);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-footer-links a {
@@ -1772,22 +1679,29 @@
 
 .jsb-footer-top {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 12.5px;
-  color: var(--jsb-brass);
+  font-weight: 600;
+  color: var(--jsb-ink);
+}
+
+/* Botões flutuantes minimalistas em branco/grafite */
+.jsb-page .floatingWhatsapp,
+.jsb-page .floatingTop {
+  background-color: var(--jsb-surface);
+  color: var(--jsb-ink);
+  border: 1px solid var(--jsb-line-strong);
+  box-shadow: var(--jsb-shadow-md);
 }
 
 /* ==========================================================
-   AUTH UNIFICADO ANIMADO (SPLIT-SCREEN DESLIZANTE LOGIN <-> CADASTRO)
+   AUTH UNIFICADO ANIMADO (BRANCO MINIMALISTA + VÍDEOS DESLIZANTES)
 ========================================================== */
 .jsb-auth-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background:
-    radial-gradient(680px 420px at 18% 18%, rgba(229, 184, 75, 0.1), transparent 68%),
-    radial-gradient(600px 380px at 84% 82%, rgba(229, 184, 75, 0.08), transparent 72%),
-    var(--jsb-obsidian);
+  background-color: var(--jsb-bg-subtle);
 }
 
 .jsb-auth-main {
@@ -1803,7 +1717,7 @@
 }
 
 .jsb-auth-top-bar {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .jsb-auth-home-link {
@@ -1812,7 +1726,7 @@
   gap: 8px;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
   transition: color 160ms var(--jsb-ease-out);
 }
 
@@ -1821,16 +1735,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 620px;
-  border-radius: 22px;
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line-dark-strong);
-  box-shadow:
-    0 34px 90px -36px rgba(0, 0, 0, 0.92),
-    0 0 0 1px rgba(229, 184, 75, 0.08);
+  border-radius: 24px;
+  background-color: var(--jsb-surface);
+  border: 1px solid var(--jsb-line);
+  box-shadow: var(--jsb-shadow-md);
   overflow: hidden;
 }
 
-/* Painel ilustrativo deslizante: Login = esquerda (0%), Cadastro = direita (100%) */
+/* Painel visual deslizante com vídeos motoca.mp4 (Login) <-> localizacao.mp4 (Cadastro) */
 .jsb-auth-showcase {
   position: absolute;
   top: 0;
@@ -1842,10 +1754,8 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 36px 40px;
-  background:
-    radial-gradient(480px 340px at 50% 42%, rgba(229, 184, 75, 0.16), transparent 70%),
-    linear-gradient(155deg, #161513 0%, #0b0b0e 100%);
-  border-right: 1px solid var(--jsb-line-dark-strong);
+  background-color: #0b0b0d;
+  overflow: hidden;
   transform: translateX(0%);
   transition: transform 520ms var(--jsb-ease-out);
   will-change: transform;
@@ -1853,49 +1763,58 @@
 
 .jsb-auth-stage.is-register .jsb-auth-showcase {
   transform: translateX(100%);
-  border-right-color: transparent;
-  border-left: 1px solid var(--jsb-line-dark-strong);
 }
 
-.jsb-auth-showcase-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.jsb-auth-artwork-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 420 / 260;
-  margin: 12px 0;
-}
-
-.jsb-auth-artwork-layer {
+.jsb-auth-video-bg {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    opacity 360ms var(--jsb-ease-out),
-    transform 460ms var(--jsb-ease-out);
+  z-index: 0;
 }
 
-.jsb-auth-artwork-layer.is-active {
+.jsb-auth-video-layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 420ms var(--jsb-ease-out),
+    transform 520ms var(--jsb-ease-out);
+}
+
+.jsb-auth-video-layer.is-active {
   opacity: 1;
   transform: scale(1);
 }
 
-.jsb-auth-artwork-layer.is-inactive {
+.jsb-auth-video-layer.is-inactive {
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(1.04);
   pointer-events: none;
 }
 
-.jsb-auth-artwork-svg {
+.jsb-auth-video-el {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
+}
+
+.jsb-auth-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.56) 0%,
+    rgba(9, 9, 11, 0.16) 44%,
+    rgba(9, 9, 11, 0.84) 100%
+  );
+  pointer-events: none;
+}
+
+.jsb-auth-showcase-brand {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
 }
 
 .jsb-auth-showcase-copy {
@@ -1909,17 +1828,17 @@
 
 .jsb-auth-copy-pane h2 {
   margin: 0 0 8px;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--jsb-on-dark);
+  color: #ffffff;
 }
 
 .jsb-auth-copy-pane p {
   margin: 0 0 22px;
   font-size: 14.5px;
   line-height: 1.55;
-  color: var(--jsb-on-dark-body);
+  color: rgba(255, 255, 255, 0.82);
   max-width: 36ch;
 }
 
@@ -1931,9 +1850,11 @@
   min-height: 42px;
   padding: 9px 22px;
   border-radius: 999px;
-  border: 1px solid var(--jsb-brass);
-  background-color: var(--jsb-brass-soft);
-  color: var(--jsb-brass);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background-color: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
   font-family: var(--jsb-font-sans);
   font-size: 14px;
   font-weight: 600;
@@ -1948,22 +1869,23 @@
   transform: scale(0.97);
 }
 
-/* Slots dos formulários (Esquerda = Cadastro, Direita = Login) */
+/* Slots dos formulários em branco puro */
 .jsb-auth-slot {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 44px;
   min-width: 0;
+  background-color: var(--jsb-surface);
 }
 
 .jsb-auth-panel-inner {
   width: 100%;
-  max-width: 412px;
+  max-width: 410px;
   animation: jsbAuthReveal 300ms var(--jsb-ease-out);
 }
 
-/* Seletor segmentado superior (Entrar | Criar conta) */
+/* Seletor segmentado superior minimalista */
 .jsb-auth-segmented {
   position: relative;
   display: grid;
@@ -1971,8 +1893,8 @@
   padding: 4px;
   margin-bottom: 26px;
   border-radius: 999px;
-  background-color: var(--jsb-obsidian);
-  border: 1px solid var(--jsb-line-dark-strong);
+  background-color: var(--jsb-bg-muted);
+  border: 1px solid var(--jsb-line);
 }
 
 .jsb-auth-segmented-thumb {
@@ -1982,7 +1904,7 @@
   width: calc(50% - 4px);
   height: calc(100% - 8px);
   border-radius: 999px;
-  background-color: var(--jsb-brass);
+  background-color: var(--jsb-accent);
   transition: transform 320ms var(--jsb-ease-out);
   pointer-events: none;
 }
@@ -1997,13 +1919,13 @@
   font-family: var(--jsb-font-sans);
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
   cursor: pointer;
   transition: color 200ms var(--jsb-ease-out);
 }
 
 .jsb-auth-segmented-tab.is-active {
-  color: var(--jsb-obsidian);
+  color: var(--jsb-accent-contrast);
 }
 
 .jsb-auth-form-head {
@@ -2016,7 +1938,7 @@
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   text-align: left;
 }
 
@@ -2024,7 +1946,7 @@
   margin: 0 0 18px;
   font-size: 14px;
   line-height: 1.52;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-auth-city-pill {
@@ -2034,22 +1956,22 @@
   margin: 2px 0 0;
   padding: 5px 12px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--jsb-bg-subtle);
   border: 1px solid var(--jsb-line);
   font-size: 12px;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-auth-city-pill svg {
-  color: var(--jsb-brass);
+  color: var(--jsb-live);
 }
 
 .jsb-auth-city-pill strong {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   font-weight: 600;
 }
 
-/* Inputs e controles uniformes em Obsidian & Matte Gold */
+/* Inputs limpos com placeholders uniformes */
 .jsb-auth-form.clientLoginForm,
 .jsb-auth-form.clientRegistrationForm {
   gap: 16px;
@@ -2060,7 +1982,7 @@
 .jsb-auth-form .registrationPassword > label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   gap: 7px;
 }
 
@@ -2069,9 +1991,9 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
-  color: var(--jsb-on-dark);
-  background-color: var(--jsb-obsidian);
-  border: 1px solid var(--jsb-line-dark-strong);
+  color: var(--jsb-ink);
+  background-color: var(--jsb-bg-subtle);
+  border: 1px solid var(--jsb-line);
   border-radius: 10px;
   box-shadow: none;
   font-family: var(--jsb-font-sans);
@@ -2079,12 +2001,13 @@
   font-weight: 400;
   transition:
     border-color 160ms var(--jsb-ease-out),
+    background-color 160ms var(--jsb-ease-out),
     box-shadow 160ms var(--jsb-ease-out);
 }
 
 .jsb-auth-form input::placeholder,
 .jsb-recovery-page .clientLoginForm input::placeholder {
-  color: #6b6e7b;
+  color: #a1a1aa;
   font-weight: 400;
   opacity: 1;
 }
@@ -2092,8 +2015,9 @@
 .jsb-auth-form input:focus,
 .jsb-recovery-page .clientLoginForm input:focus {
   outline: none;
-  border-color: var(--jsb-brass);
-  box-shadow: 0 0 0 3px rgba(229, 184, 75, 0.16);
+  background-color: var(--jsb-surface);
+  border-color: var(--jsb-ink);
+  box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.08);
 }
 
 .jsb-auth-form .passwordInputWrap .passwordVisibilityButton,
@@ -2103,23 +2027,23 @@
 
 .jsb-auth-form .passwordInputWrap .passwordVisibilityButton:hover,
 .jsb-auth-form .passwordInputWrap .passwordVisibilityButton:focus-visible {
-  color: var(--jsb-brass);
-  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--jsb-ink);
+  background-color: var(--jsb-bg-muted);
 }
 
 .jsb-auth-form .forgotPasswordLink {
   margin-top: 2px;
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-body);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .jsb-auth-form .forgotPasswordLink:hover {
-  color: var(--jsb-brass-hover);
+  color: var(--jsb-ink);
 }
 
 .jsb-auth-form .fieldError {
-  color: #f87171;
+  color: #dc2626;
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -2129,17 +2053,17 @@
 .jsb-auth-success .registrationFeedback {
   padding: 12px 14px;
   border-radius: 10px;
-  background-color: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-  color: #fecaca;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
   font-size: 13.5px;
   margin: 0;
 }
 
 .jsb-auth-success .registrationFeedback {
-  background-color: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #a7f3d0;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
 }
 
 .jsb-auth-submit,
@@ -2150,14 +2074,13 @@
   padding: 10px 20px;
   border: 0;
   border-radius: 999px;
-  background-color: var(--jsb-brass);
-  color: var(--jsb-obsidian);
+  background-color: var(--jsb-accent);
+  color: var(--jsb-accent-contrast);
   font-family: var(--jsb-font-sans);
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
-  box-shadow: 0 10px 28px -12px rgba(229, 184, 75, 0.65);
   transition:
     transform 150ms var(--jsb-ease-out),
     background-color 180ms var(--jsb-ease-out),
@@ -2175,7 +2098,7 @@
   cursor: not-allowed;
 }
 
-/* Medidor de força de senha no cadastro */
+/* Medidor de força de senha */
 .jsb-strength-meter {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
@@ -2187,20 +2110,20 @@
 .jsb-strength-meter span {
   height: 4px;
   border-radius: 999px;
-  background-color: var(--jsb-line-dark-strong);
+  background-color: var(--jsb-line);
   transition: background-color 200ms var(--jsb-ease-out);
 }
 
 .jsb-strength-meter span.is-on.level-1 {
-  background-color: #ef4444;
+  background-color: #dc2626;
 }
 
 .jsb-strength-meter span.is-on.level-2 {
-  background-color: var(--jsb-brass);
+  background-color: #52525b;
 }
 
 .jsb-strength-meter span.is-on.level-3 {
-  background-color: #22c55e;
+  background-color: #16a34a;
 }
 
 .jsb-strength-meter em {
@@ -2211,15 +2134,15 @@
 }
 
 .jsb-strength-meter em.level-1 {
-  color: #f87171;
+  color: #dc2626;
 }
 
 .jsb-strength-meter em.level-2 {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-strength-meter em.level-3 {
-  color: #4ade80;
+  color: #15803d;
 }
 
 .jsb-auth-form small {
@@ -2243,53 +2166,53 @@
   padding-top: 16px;
   border-top: 1px solid var(--jsb-line);
   text-align: center;
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
   font-size: 13.5px;
 }
 
 .jsb-auth-alternate a,
 .jsb-auth-success .registrationHelp a {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* EsqueciSenhaPage em Obsidian & Gold */
+/* EsqueciSenhaPage em branco minimalista */
 .jsb-recovery-page .clientArea {
   background: transparent;
 }
 
 .jsb-recovery-page .clientArea h1 {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 
 .jsb-recovery-page .clientLoginCard {
-  background-color: var(--jsb-obsidian-panel);
-  border: 1px solid var(--jsb-line-dark-strong);
-  border-radius: 18px;
-  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  background-color: var(--jsb-surface);
+  border: 1px solid var(--jsb-line);
+  border-radius: 20px;
+  box-shadow: var(--jsb-shadow-md);
 }
 
 .jsb-recovery-page .passwordRecoveryIntro,
 .jsb-recovery-page .passwordRecoverySuccessCopy p {
-  color: var(--jsb-on-dark-body);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-recovery-page .passwordRecoverySuccessCopy h2,
 .jsb-recovery-page .clientLoginForm label {
-  color: var(--jsb-on-dark);
+  color: var(--jsb-ink);
 }
 
 .jsb-recovery-page .authBackLink {
-  color: var(--jsb-brass);
+  color: var(--jsb-ink-body);
 }
 
 .jsb-recovery-page .authBackLink:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--jsb-brass-hover);
+  background-color: var(--jsb-bg-subtle);
+  color: var(--jsb-ink);
 }
 
 @keyframes jsbFadeLift {
@@ -2321,29 +2244,22 @@
   .jsb-nav a:hover,
   .jsb-nav-link:hover,
   .jsb-mobile-drawer-links a:hover,
-  .jsb-auth-home-link:hover {
-    color: var(--jsb-on-dark);
-  }
-
-  .jsb-header-login:hover {
-    color: var(--jsb-brass);
-    border-color: var(--jsb-brass-border);
-    background-color: var(--jsb-brass-soft);
-  }
-
-  .jsb-contact-v:hover,
+  .jsb-auth-home-link:hover,
   .jsb-footer-links a:hover,
-  .jsb-footer-contacts a:hover,
-  .jsb-contact-card-body a:hover {
-    color: var(--jsb-brass);
+  .jsb-footer-contacts a:hover {
+    color: var(--jsb-ink);
   }
 
+  .jsb-header-login:hover,
   .jsb-header-whatsapp:hover,
   .jsb-mobile-menu-btn:hover,
   .jsb-header .languagePreference:hover .languagePreferenceValue,
-  .jsb-header .themePreference:hover {
-    border-color: var(--jsb-brass);
-    color: var(--jsb-brass);
+  .jsb-header .themePreference:hover,
+  .jsb-btn-outline-dark:hover,
+  .jsb-btn-outline-light:hover,
+  .jsb-btn-sim:hover {
+    border-color: var(--jsb-ink);
+    background-color: var(--jsb-bg-subtle);
   }
 
   .jsb-btn-brass:hover,
@@ -2352,44 +2268,37 @@
   .jsb-auth-form button[type="submit"]:hover,
   .jsb-contact-form-panel .quoteForm button[type="submit"]:hover,
   .jsb-recovery-page .clientLoginForm button[type="submit"]:hover {
-    background-color: var(--jsb-brass-hover);
-    border-color: var(--jsb-brass-hover);
+    background-color: var(--jsb-accent-hover);
+    border-color: var(--jsb-accent-hover);
   }
 
-  .jsb-btn-outline-dark:hover,
-  .jsb-btn-outline-light:hover {
-    border-color: var(--jsb-brass-border);
-    background-color: rgba(255, 255, 255, 0.06);
-  }
-
-  .jsb-btn-sim:hover,
   .jsb-auth-switch-cta:hover {
-    background-color: var(--jsb-brass);
-    color: var(--jsb-obsidian);
+    background-color: #ffffff;
+    color: #111113;
+    border-color: #ffffff;
   }
 
-  .jsb-bento-card:hover,
-  .jsb-pillar-item:hover,
-  .jsb-contact-card:hover {
-    border-color: var(--jsb-brass-border);
+  .jsb-bento-card:hover {
+    border-color: var(--jsb-line-strong);
+    box-shadow: var(--jsb-shadow-md);
   }
 
   .jsb-stop-btn:hover:not([aria-selected="true"]) {
-    background-color: var(--jsb-obsidian-hover);
-    color: var(--jsb-on-dark);
+    background-color: var(--jsb-surface-hover);
+    color: var(--jsb-ink);
   }
 
   .jsb-u-tab:hover:not([aria-selected="true"]) {
     color: var(--jsb-ink);
   }
 
-  .jsb-flow-col:hover .jsb-flow-k {
-    color: var(--jsb-brass);
+  .jsb-flow-col:hover {
+    border-color: var(--jsb-line-strong);
   }
 }
 
 /* ==========================================================
-   RESPONSIVO — NAVEGAÇÃO (<= 980px), AUTH (<= 900px) E EDITORIAL (<= 820px)
+   RESPONSIVO
 ========================================================== */
 @media (max-width: 980px) {
   .jsb-header-inner {
@@ -2425,17 +2334,14 @@
     display: flex;
   }
 
-  .jsb-bento-grid {
+  .jsb-bento-grid,
+  .jsb-route-showcase-grid {
     grid-template-columns: 1fr;
   }
 
-  .jsb-contact-layout {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "intro"
-      "form"
-      "channels";
-    gap: 24px;
+  .jsb-video-frame-route {
+    min-height: 240px;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -2445,16 +2351,12 @@
   }
 
   .jsb-hero {
-    padding: 38px 0 44px;
-  }
-
-  .jsb-subpage-hero {
-    padding: 38px 0 38px;
+    padding: 40px 0 48px;
   }
 
   .jsb-hero-grid {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 32px;
   }
 
   .jsb-h1 {
@@ -2503,7 +2405,7 @@
 
   .jsb-stop-btn {
     border-right: 0;
-    border-bottom: 1px solid var(--jsb-line-dark);
+    border-bottom: 1px solid var(--jsb-line);
     padding: 12px 14px;
   }
 
@@ -2523,7 +2425,7 @@
     border-right: 0;
     margin-right: 0;
     padding: 14px 0;
-    border-bottom: 1px solid var(--jsb-line-soft);
+    border-bottom: 1px solid var(--jsb-line);
   }
 
   .jsb-ticker-item:last-child {
@@ -2532,7 +2434,7 @@
 
   .jsb-section-paper,
   .jsb-section-white {
-    padding: 52px 0;
+    padding: 56px 0;
   }
 
   .jsb-section-head,
@@ -2540,10 +2442,6 @@
     grid-template-columns: 1fr;
     gap: 10px;
     margin-bottom: 26px;
-  }
-
-  .jsb-pillar-grid {
-    grid-template-columns: 1fr;
   }
 
   .jsb-flow-rail-indicator {
@@ -2586,33 +2484,23 @@
     grid-template-columns: 1fr;
   }
 
-  .jsb-cta-banner {
-    padding: 24px 20px;
-  }
-
   .jsb-contact-form-panel {
-    padding: 22px 18px;
+    padding: 24px 18px;
   }
 
   .jsb-closing {
-    padding: 48px 0 32px;
+    padding: 56px 0 36px;
   }
 
   .jsb-closing-grid {
     grid-template-columns: 1fr;
-    gap: 30px;
-    padding-bottom: 34px;
+    gap: 32px;
   }
 
   .jsb-closing-brand-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-  }
-
-  .jsb-seal-large {
-    width: 82px;
-    height: 82px;
+    gap: 12px;
   }
 
   .jsb-footer-bottom {
@@ -2673,7 +2561,7 @@
 
   .jsb-auth-showcase,
   .jsb-auth-segmented-thumb,
-  .jsb-auth-artwork-layer,
+  .jsb-auth-video-layer,
   .jsb-stop-btn::before,
   .jsb-flow-rail-indicator,
   .jsb-underline-ink-bar,
@@ -2681,7 +2569,7 @@
     transition: opacity 160ms ease;
   }
 
-  .jsb-auth-artwork-layer.is-inactive,
+  .jsb-auth-video-layer.is-inactive,
   .jsb-route-status.is-swapping {
     transform: none;
   }

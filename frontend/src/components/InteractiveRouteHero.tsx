@@ -62,8 +62,8 @@ export function InteractiveRouteHero() {
       const reached = xPos >= STOP_XS[i] - 4;
 
       if (node) {
-        node.setAttribute('fill', reached ? '#d4a23f' : '#2a2823');
-        node.setAttribute('stroke', reached ? '#0b0b0a' : '#7c7566');
+        node.setAttribute('fill', reached ? '#111113' : '#ffffff');
+        node.setAttribute('stroke', reached ? '#111113' : '#a1a1aa');
       }
       if (label) {
         label.classList.toggle('is-active', i === selectedIndex);
@@ -329,24 +329,24 @@ export function InteractiveRouteHero() {
           >
             {message('site.v2.rota.parada0.curto')}
           </text>
-          <line x1="20" y1="28" x2="520" y2="28" stroke="#1d1c19" strokeWidth="1" />
+          <line x1="20" y1="28" x2="520" y2="28" stroke="#e4e4e7" strokeWidth="1" />
 
           {/* Pista e marcas de movimento */}
-          <line x1="20" y1="120" x2="520" y2="120" stroke="#24231f" strokeWidth="1" />
-          <g ref={roadDashesRef} clipPath={`url(#${roadClipId})`} opacity="0.55">
-            <line x1="30" y1="127" x2="62" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="110" y1="127" x2="142" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="190" y1="127" x2="222" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="270" y1="127" x2="302" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="350" y1="127" x2="382" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="430" y1="127" x2="462" y2="127" stroke="#38352d" strokeWidth="1.5" />
-            <line x1="510" y1="127" x2="542" y2="127" stroke="#38352d" strokeWidth="1.5" />
+          <line x1="20" y1="120" x2="520" y2="120" stroke="#e4e4e7" strokeWidth="1" />
+          <g ref={roadDashesRef} clipPath={`url(#${roadClipId})`} opacity="0.65">
+            <line x1="30" y1="127" x2="62" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="110" y1="127" x2="142" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="190" y1="127" x2="222" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="270" y1="127" x2="302" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="350" y1="127" x2="382" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="430" y1="127" x2="462" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
+            <line x1="510" y1="127" x2="542" y2="127" stroke="#d4d4d8" strokeWidth="1.5" />
           </g>
 
           {/* Trilha base da rota */}
-          <line x1="68" y1="120" x2="472" y2="120" stroke="#34312a" strokeWidth="2.5" strokeLinecap="square" />
+          <line x1="68" y1="120" x2="472" y2="120" stroke="#d4d4d8" strokeWidth="2.5" strokeLinecap="square" />
 
-          {/* Rastro latão acendendo atrás da moto */}
+          {/* Rastro escuro acendendo atrás da moto */}
           <line
             ref={progressLineRef}
             className="jsb-route-progress-line"
@@ -354,7 +354,7 @@ export function InteractiveRouteHero() {
             y1="120"
             x2="68"
             y2="120"
-            stroke="#d4a23f"
+            stroke="#111113"
             strokeWidth="3"
             strokeLinecap="square"
           />
@@ -384,8 +384,8 @@ export function InteractiveRouteHero() {
                   width="10"
                   height="10"
                   rx="2"
-                  fill={isInitialReached ? '#d4a23f' : '#2a2823'}
-                  stroke={isInitialReached ? '#0b0b0a' : '#7c7566'}
+                  fill={isInitialReached ? '#111113' : '#ffffff'}
+                  stroke={isInitialReached ? '#111113' : '#a1a1aa'}
                   strokeWidth={isInitialReached ? '2' : '1.5'}
                 />
                 <text
@@ -406,77 +406,77 @@ export function InteractiveRouteHero() {
             );
           })}
 
-          {/* Moto estilizada JS Boy (silhueta latão do selo oficial 2026) */}
+          {/* Moto estilizada JS Boy em grafite minimalista com detalhe carmesim */}
           <g ref={motoRigRef} transform={`translate(${STOP_XS[0]}, ${MOTO_Y}) scale(${MOTO_SCALE}, ${MOTO_SCALE})`}>
             {/* Linhas de velocidade dinâmicas */}
             <g ref={speedLinesRef} opacity="0">
-              <line x1="-66" y1="-28" x2="-40" y2="-28" stroke="#d4a23f" strokeWidth="2" strokeLinecap="round" />
+              <line x1="-66" y1="-28" x2="-40" y2="-28" stroke="#111113" strokeWidth="2" strokeLinecap="round" />
               <line
                 x1="-76"
                 y1="-19"
                 x2="-44"
                 y2="-19"
-                stroke="#d4a23f"
+                stroke="#52525b"
                 strokeWidth="1.6"
                 strokeLinecap="round"
-                opacity="0.8"
+                opacity="0.7"
               />
               <line
                 x1="-60"
                 y1="-10"
                 x2="-38"
                 y2="-10"
-                stroke="#d4a23f"
+                stroke="#a1a1aa"
                 strokeWidth="1.4"
                 strokeLinecap="round"
                 opacity="0.6"
               />
             </g>
 
-            {/* Sombra seca de contato no piso */}
-            <line x1="-34" y1="2" x2="34" y2="2" stroke="#000000" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
+            {/* Sombra suave de contato no piso claro */}
+            <line x1="-34" y1="2" x2="34" y2="2" stroke="#111113" strokeWidth="2.4" strokeLinecap="round" opacity="0.16" />
 
             {/* Roda traseira */}
             <g transform="translate(-24, -13)">
               <g ref={wheelRearRef}>
-                <circle cx="0" cy="0" r="13.5" fill="#0b0b0a" stroke="#d4a23f" strokeWidth="3" />
-                <circle cx="0" cy="0" r="5" fill="none" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="-11" y1="0" x2="11" y2="0" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="0" y1="-11" x2="0" y2="11" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="-7.8" y1="-7.8" x2="7.8" y2="7.8" stroke="#8a6926" strokeWidth="1.2" />
-                <line x1="-7.8" y1="7.8" x2="7.8" y2="-7.8" stroke="#8a6926" strokeWidth="1.2" />
-                <circle cx="0" cy="0" r="2.2" fill="#faf9f5" />
+                <circle cx="0" cy="0" r="13.5" fill="#ffffff" stroke="#111113" strokeWidth="3" />
+                <circle cx="0" cy="0" r="5" fill="none" stroke="#52525b" strokeWidth="1.4" />
+                <line x1="-11" y1="0" x2="11" y2="0" stroke="#71717a" strokeWidth="1.4" />
+                <line x1="0" y1="-11" x2="0" y2="11" stroke="#71717a" strokeWidth="1.4" />
+                <line x1="-7.8" y1="-7.8" x2="7.8" y2="7.8" stroke="#a1a1aa" strokeWidth="1.2" />
+                <line x1="-7.8" y1="7.8" x2="7.8" y2="-7.8" stroke="#a1a1aa" strokeWidth="1.2" />
+                <circle cx="0" cy="0" r="2.2" fill="#111113" />
               </g>
             </g>
 
             {/* Roda dianteira */}
             <g transform="translate(24, -13)">
               <g ref={wheelFrontRef}>
-                <circle cx="0" cy="0" r="13.5" fill="#0b0b0a" stroke="#d4a23f" strokeWidth="3" />
-                <circle cx="0" cy="0" r="5" fill="none" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="-11" y1="0" x2="11" y2="0" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="0" y1="-11" x2="0" y2="11" stroke="#d4a23f" strokeWidth="1.4" />
-                <line x1="-7.8" y1="-7.8" x2="7.8" y2="7.8" stroke="#8a6926" strokeWidth="1.2" />
-                <line x1="-7.8" y1="7.8" x2="7.8" y2="-7.8" stroke="#8a6926" strokeWidth="1.2" />
-                <circle cx="0" cy="0" r="2.2" fill="#faf9f5" />
+                <circle cx="0" cy="0" r="13.5" fill="#ffffff" stroke="#111113" strokeWidth="3" />
+                <circle cx="0" cy="0" r="5" fill="none" stroke="#52525b" strokeWidth="1.4" />
+                <line x1="-11" y1="0" x2="11" y2="0" stroke="#71717a" strokeWidth="1.4" />
+                <line x1="0" y1="-11" x2="0" y2="11" stroke="#71717a" strokeWidth="1.4" />
+                <line x1="-7.8" y1="-7.8" x2="7.8" y2="7.8" stroke="#a1a1aa" strokeWidth="1.2" />
+                <line x1="-7.8" y1="7.8" x2="7.8" y2="-7.8" stroke="#a1a1aa" strokeWidth="1.2" />
+                <circle cx="0" cy="0" r="2.2" fill="#111113" />
               </g>
             </g>
 
             {/* Chassi e piloto com amortecimento de suspensão */}
             <g ref={motoChassisRef}>
-              <path d="M-24 -13 L-6 -14 L2 -22 L-16 -24 Z" fill="#8f6c25" />
-              <path d="M-32 -23 L-11 -26 L4 -26 L12 -32 L26 -30 L18 -20 L-6 -13 L-20 -15 Z" fill="#d4a23f" />
-              <path d="M6 -31 C14 -37 24 -36 32 -29 C27 -24 21 -22 14 -21 Z" fill="#d4a23f" />
-              <path d="M26 -30 L31 -29 L28 -26 L24 -27 Z" fill="#faf9f5" />
-              <line x1="15" y1="-32" x2="24" y2="-13" stroke="#e4bc67" strokeWidth="2.6" strokeLinecap="round" />
-              <rect x="-33" y="-39" width="16" height="12" rx="2" fill="#181714" stroke="#d4a23f" strokeWidth="1.8" />
-              <line x1="-31" y1="-34" x2="-19" y2="-34" stroke="#d4a23f" strokeWidth="1.2" />
-              <path d="M-10 -27 L-2 -27 L3 -16 L-5 -15 L-9 -21 Z" fill="#e4bc67" />
-              <path d="M-12 -30 C-10 -39 -2 -44 7 -42 L13 -34 L7 -30 L1 -35 L-5 -28 Z" fill="#d4a23f" />
-              <path d="M5 -39 L17 -33" stroke="#faf9f5" strokeWidth="2.6" strokeLinecap="round" />
-              <circle cx="10" cy="-47" r="6.8" fill="#d4a23f" />
-              <path d="M12 -49 L16.5 -47.5 L15.5 -44.2 L11.5 -45.5 Z" fill="#0b0b0a" />
-              <line x1="12.5" y1="-48.2" x2="15.8" y2="-47" stroke="#faf9f5" strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M-24 -13 L-6 -14 L2 -22 L-16 -24 Z" fill="#3f3f46" />
+              <path d="M-32 -23 L-11 -26 L4 -26 L12 -32 L26 -30 L18 -20 L-6 -13 L-20 -15 Z" fill="#c81e1e" />
+              <path d="M6 -31 C14 -37 24 -36 32 -29 C27 -24 21 -22 14 -21 Z" fill="#dc2626" />
+              <path d="M26 -30 L31 -29 L28 -26 L24 -27 Z" fill="#ffffff" />
+              <line x1="15" y1="-32" x2="24" y2="-13" stroke="#52525b" strokeWidth="2.6" strokeLinecap="round" />
+              <rect x="-33" y="-39" width="16" height="12" rx="2" fill="#111113" stroke="#111113" strokeWidth="1.6" />
+              <line x1="-31" y1="-34" x2="-19" y2="-34" stroke="#ffffff" strokeWidth="1.2" opacity="0.65" />
+              <path d="M-10 -27 L-2 -27 L3 -16 L-5 -15 L-9 -21 Z" fill="#27272a" />
+              <path d="M-12 -30 C-10 -39 -2 -44 7 -42 L13 -34 L7 -30 L1 -35 L-5 -28 Z" fill="#18181b" />
+              <path d="M5 -39 L17 -33" stroke="#52525b" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="10" cy="-47" r="6.8" fill="#111113" />
+              <path d="M12 -49 L16.5 -47.5 L15.5 -44.2 L11.5 -45.5 Z" fill="#ffffff" opacity="0.85" />
+              <line x1="12.5" y1="-48.2" x2="15.8" y2="-47" stroke="#111113" strokeWidth="1.1" strokeLinecap="round" />
             </g>
           </g>
         </svg>

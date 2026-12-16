@@ -68,23 +68,66 @@ function directPhoneHref() {
   return businessConfig.whatsapp?.href || businessConfig.phone?.href;
 }
 
-export function BrandMotoMark({ size = 38 }: { size?: number }) {
+export function AmbientVideo({
+  src,
+  poster,
+  className,
+}: {
+  src: string;
+  poster?: string;
+  className?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (mq.matches) {
+        video.pause?.();
+      } else {
+        const playResult = video.play?.();
+        if (playResult && typeof playResult.catch === 'function') {
+          playResult.catch(() => undefined);
+        }
+      }
+    };
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      className={className}
+      src={src}
+      poster={poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+    />
+  );
+}
+
+export function BrandMotoMark({ size = 38, inverted = false }: { size?: number; inverted?: boolean }) {
+  const bg = inverted ? 'rgba(255, 255, 255, 0.14)' : '#111113';
+  const stroke = inverted ? 'rgba(255, 255, 255, 0.28)' : '#111113';
+  const fg = '#FFFFFF';
   return (
     <span className="jsb-brand-mark" aria-hidden="true" style={{ width: size, height: size }}>
       <svg viewBox="0 0 48 48" width={size} height={size} fill="none">
-        <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#121216" stroke="url(#jsbGoldStroke)" strokeWidth="1.5" />
-        <path d="M8 24H14M6 28.5H12.5M10 33H15" stroke="#E5B84B" strokeWidth="1.6" strokeLinecap="round" opacity="0.65" />
-        <circle cx="18.5" cy="31.5" r="4.5" stroke="#E5B84B" strokeWidth="2.1" />
-        <circle cx="35.5" cy="31.5" r="4.5" stroke="#E5B84B" strokeWidth="2.1" />
-        <path d="M18.5 31.5L23.5 24.5H30.5L35.5 31.5" stroke="#E5B84B" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M23.5 24.5L27 19.5H32.5L35.5 23.5" stroke="#F4D37A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="29.5" cy="15.2" r="2.6" fill="#E5B84B" />
-        <defs>
-          <linearGradient id="jsbGoldStroke" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#F4D37A" stopOpacity="0.7" />
-            <stop offset="1" stopColor="#8F6A1E" stopOpacity="0.35" />
-          </linearGradient>
-        </defs>
+        <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill={bg} stroke={stroke} strokeWidth="1.2" />
+        <path d="M8 24H14M6 28.5H12.5M10 33H15" stroke={fg} strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
+        <circle cx="18.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
+        <circle cx="35.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
+        <path d="M18.5 31.5L23.5 24.5H30.5L35.5 31.5" stroke={fg} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M23.5 24.5L27 19.5H32.5L35.5 23.5" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="29.5" cy="15.2" r="2.6" fill="#DC2626" />
       </svg>
     </span>
   );
@@ -94,7 +137,7 @@ export function Brand() {
   useLocale();
   return (
     <Link className="jsb-brand" to="/" aria-label={message('site.js.boy.inicio')}>
-      <BrandMotoMark size={38} />
+      <BrandMotoMark size={36} />
       <span className="jsb-brand-wordmark">
         <strong>JS BOY</strong>
         <small>{message('site.entregas')}</small>
@@ -538,7 +581,21 @@ export function LandingPage() {
             </div>
           </div>
 
-          <InteractiveRouteHero />
+          <div className="jsb-hero-media">
+            <div className="jsb-video-frame">
+              <AmbientVideo
+                src="/assets/media/andando.mp4"
+                poster="/assets/media/initial.jpg"
+                className="jsb-video-el"
+              />
+              <div className="jsb-video-caption">
+                <span className="jsb-video-live-dot" aria-hidden="true" />
+                <span>{message('site.v2.hero.cidade')}</span>
+                <span className="jsb-video-sep" aria-hidden="true">•</span>
+                <span>{message('site.v2.hero.fato1.valor')}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -625,6 +682,20 @@ export function LandingPage() {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="jsb-route-showcase-grid">
+            <div className="jsb-video-frame jsb-video-frame-route">
+              <AmbientVideo
+                src="/assets/media/localizacao.mp4"
+                className="jsb-video-el"
+              />
+              <div className="jsb-video-caption">
+                <span className="jsb-video-live-dot" aria-hidden="true" />
+                <span>{message('site.v2.fluxo.etapa3.titulo')}</span>
+              </div>
+            </div>
+            <InteractiveRouteHero />
           </div>
         </div>
       </section>
@@ -790,16 +861,9 @@ export function LandingPage() {
           <div className="jsb-closing-grid">
             <div>
               <div className="jsb-closing-brand-row">
-                <img
-                  className="jsb-seal-large"
-                  src="/assets/js-boy-logo-oficial-2026.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  width={96}
-                  height={96}
-                />
+                <BrandMotoMark size={56} />
                 <div>
-                  <p className="jsb-eyebrow jsb-eyebrow-dark" style={{ marginBottom: 6 }}>
+                  <p className="jsb-eyebrow" style={{ marginBottom: 6 }}>
                     {message('site.v2.fechamento.eyebrow')}
                   </p>
                   <h2 className="jsb-h2" id="fechamento-title">{message('site.v2.fechamento.titulo')}</h2>
