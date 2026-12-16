@@ -4,6 +4,7 @@ import { InteractiveRouteHero } from '../components/InteractiveRouteHero';
 import { InViewReveal, MagneticWrap, SwapArrow } from '../components/MotionPrimitives';
 import { DirectSettlementIcon, MotoDirectIcon, MotoMultiStopIcon } from '../components/MotoIcons';
 import {
+  ArrowUp,
   Clock3,
   Instagram,
   Mail,
@@ -11,7 +12,6 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  RotateCcw,
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -122,21 +122,19 @@ export function AmbientVideo({
 }
 
 export function BrandMotoMark({ size = 38, inverted = false }: { size?: number; inverted?: boolean }) {
-  const bg = inverted ? 'rgba(17, 17, 19, 0.78)' : '#111113';
-  const stroke = inverted ? 'rgba(242, 183, 5, 0.55)' : '#111113';
-  const accent = '#F2B705';
-  const fg = '#FFFFFF';
   return (
-    <span className="jsb-brand-mark" aria-hidden="true" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 48 48" width={size} height={size} fill="none">
-        <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill={bg} stroke={stroke} strokeWidth="1.3" />
-        <path d="M8 24H14M6 28.5H12.5M10 33H15" stroke={accent} strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
-        <circle cx="18.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
-        <circle cx="35.5" cy="31.5" r="4.5" stroke={fg} strokeWidth="2.1" />
-        <path d="M18.5 31.5L23.5 24.5H30.5L35.5 31.5" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M23.5 24.5L27 19.5H32.5L35.5 23.5" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="29.5" cy="15.2" r="2.6" fill={accent} />
-      </svg>
+    <span
+      className={inverted ? 'jsb-brand-mark jsb-brand-mark-logo is-inverted' : 'jsb-brand-mark jsb-brand-mark-logo'}
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+    >
+      <img
+        src="/assets/js-boy-logo-oficial-2026.jpg"
+        alt=""
+        width={size}
+        height={size}
+        className="jsb-brand-logo-img"
+      />
     </span>
   );
 }
@@ -145,7 +143,7 @@ export function Brand() {
   useLocale();
   return (
     <Link className="jsb-brand" to="/" aria-label={message('site.js.boy.inicio')}>
-      <BrandMotoMark size={36} />
+      <BrandMotoMark size={40} />
       <span className="jsb-brand-wordmark">
         <strong>JS BOY</strong>
         <small>{message('site.entregas')}</small>
@@ -343,48 +341,74 @@ export function SiteFooter({ topLink = false }: { topLink?: boolean }) {
   const contacts = configuredContacts();
 
   return (
-    <footer className={isHome ? 'jsb-closing jsb-footer-home jsb-footer-dark' : 'jsb-closing jsb-footer-compact jsb-footer-dark'}>
+    <footer className={isHome ? 'jsb-footer-dark jsb-footer-home' : 'jsb-footer-dark jsb-footer-compact'}>
       <div className="jsb-container">
-        {!isHome && (
-          <div className="jsb-footer-subrow">
+        <div className="jsb-footer-grid">
+          <div className="jsb-footer-brand-col">
             <Brand />
-            {contacts.length > 0 && (
-              <div className="jsb-footer-contacts">
-                {contacts.map((contact) => (
-                  <a
-                    key={contact.label}
-                    href={contact.href}
-                    target={contact.href?.startsWith('https://') ? '_blank' : undefined}
-                    rel="noreferrer"
-                    className={contact.label === 'Telefone' || contact.label === 'WhatsApp' ? 'jsb-tabular' : undefined}
-                  >
-                    {contactIcon(contact)}
-                    <span>{contact.value}</span>
-                  </a>
-                ))}
-              </div>
+            <p className="jsb-footer-tagline">{message('site.v2.rodape.nota')}</p>
+            {businessConfig.hours && (
+              <p className="jsb-footer-schedule">
+                <Clock3 size={13} aria-hidden="true" />
+                <span>{businessConfig.hours}</span>
+              </p>
             )}
           </div>
-        )}
+
+          <nav className="jsb-footer-col" aria-label={message('site.navegacao')}>
+            <span className="jsb-footer-col-title">{message('site.navegacao')}</span>
+            <div className="jsb-footer-col-links">
+              <Link to="/#servicos">{message('site.v2.nav.servicos')}</Link>
+              <Link to="/#fluxo">{message('site.v2.nav.fluxo')}</Link>
+              <Link to="/#portal">{message('site.v2.nav.portal')}</Link>
+              <Link to="/#contato">{message('site.v2.nav.contato')}</Link>
+            </div>
+          </nav>
+
+          <div className="jsb-footer-col">
+            <span className="jsb-footer-col-title">{message('site.v2.nav.portal')}</span>
+            <div className="jsb-footer-col-links">
+              <Link to="/cadastro">{message('site.v2.nav.criar.conta')}</Link>
+              <Link to="/login">{message('site.entrar.no.sistema')}</Link>
+              <Link to="/politica-de-privacidade">{message('site.politica.de.privacidade')}</Link>
+            </div>
+          </div>
+
+          {contacts.length > 0 && (
+            <div className="jsb-footer-col">
+              <span className="jsb-footer-col-title">{message('site.v2.nav.contato')}</span>
+              <div className="jsb-footer-contacts">
+                {contacts
+                  .filter((contact, idx, list) => list.findIndex((item) => item.value === contact.value) === idx)
+                  .map((contact) => (
+                    <a
+                      key={contact.label}
+                      href={contact.href}
+                      target={contact.href?.startsWith('https://') ? '_blank' : undefined}
+                      rel="noreferrer"
+                      className={contact.label === 'Telefone' || contact.label === 'WhatsApp' ? 'jsb-tabular' : undefined}
+                    >
+                      {contactIcon(contact)}
+                      <span>{contact.value}</span>
+                    </a>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="jsb-footer-bottom">
           <div className="jsb-footer-note">
-            <strong>JS Boy {message('site.entregas')}</strong> / {message('site.v2.rodape.nota')}
+            <strong>JS Boy {message('site.entregas')}</strong> · Fortaleza, CE
+            {businessConfig.hours ? ` · ${businessConfig.hours}` : ''}
           </div>
-          <nav className="jsb-footer-links" aria-label={message('site.navegacao')}>
-            <Link to="/#servicos">{message('site.v2.nav.servicos')}</Link>
-            <Link to="/#fluxo">{message('site.v2.nav.fluxo')}</Link>
-            <Link to="/#portal">{message('site.v2.nav.portal')}</Link>
-            <Link to="/#contato">{message('site.v2.nav.contato')}</Link>
-            <Link to="/cadastro">{message('site.v2.nav.criar.conta')}</Link>
-            <Link to="/login">{message('site.entrar.no.sistema')}</Link>
-            <Link to="/politica-de-privacidade">{message('site.politica.de.privacidade')}</Link>
-          </nav>
+          {topLink && (
+            <a className="jsb-footer-top" href="#top">
+              <span>{message('site.voltar.ao.topo')}</span>
+              <ArrowUp size={13} aria-hidden="true" />
+            </a>
+          )}
         </div>
-
-        {topLink && (
-          <a className="jsb-footer-top" href="#top">{message('site.voltar.ao.topo')}</a>
-        )}
       </div>
     </footer>
   );
@@ -528,19 +552,6 @@ export function LandingPage() {
   const [inkBar, setInkBar] = useState({ left: 0, width: 0 });
   const portalTabRef = useRef<HTMLButtonElement>(null);
   const avulsoTabRef = useRef<HTMLButtonElement>(null);
-  const sculptureVideoRef = useRef<HTMLVideoElement>(null);
-  const [sculptureEnded, setSculptureEnded] = useState(false);
-
-  function replaySculptureVideo() {
-    const video = sculptureVideoRef.current;
-    if (!video) return;
-    setSculptureEnded(false);
-    video.currentTime = 0;
-    const playResult = video.play?.();
-    if (playResult && typeof playResult.catch === 'function') {
-      playResult.catch(() => undefined);
-    }
-  }
 
   useLayoutEffect(() => {
     const syncBar = () => {
@@ -898,7 +909,7 @@ export function LandingPage() {
           <InViewReveal className="jsb-closing-grid">
             <div>
               <div className="jsb-closing-brand-row">
-                <BrandMotoMark size={56} />
+                <BrandMotoMark size={64} />
                 <div>
                   <p className="jsb-eyebrow" style={{ marginBottom: 6 }}>
                     {message('site.v2.fechamento.eyebrow')}
@@ -975,26 +986,6 @@ export function LandingPage() {
                     </span>
                     <span className="jsb-contact-v">{businessConfig.hours}</span>
                   </div>
-                )}
-              </div>
-
-              <div className="jsb-closing-sculpture">
-                <AmbientVideo
-                  src="/assets/media/escultura-jsboy.mp4"
-                  className="jsb-video-el"
-                  loop={false}
-                  videoRef={sculptureVideoRef}
-                  onEnded={() => setSculptureEnded(true)}
-                />
-                {sculptureEnded && (
-                  <button
-                    type="button"
-                    className="jsb-video-replay"
-                    onClick={replaySculptureVideo}
-                    aria-label="Rever animação JS Boy"
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                  </button>
                 )}
               </div>
             </div>

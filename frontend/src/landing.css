@@ -408,6 +408,27 @@
   flex-shrink: 0;
 }
 
+.jsb-brand-mark-logo {
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #0b0b0d;
+  box-shadow: 0 2px 10px -3px rgba(17, 17, 19, 0.22);
+  border: 1px solid rgba(17, 17, 19, 0.14);
+}
+
+.jsb-brand-mark-logo.is-inverted {
+  border-color: rgba(242, 183, 5, 0.42);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.55);
+}
+
+.jsb-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.06);
+}
+
 .jsb-brand-mark svg {
   display: block;
 }
@@ -1707,42 +1728,11 @@
    FECHAMENTO / CONTATO (#contato) E RODAPÉ BRANCO LIMPO
 ========================================================== */
 .jsb-closing {
-  background-color: var(--jsb-bg-subtle);
+  background-color: var(--jsb-stone);
   color: var(--jsb-ink);
-  padding: 84px 0 48px;
-  border-top: 1px solid var(--jsb-line);
+  padding: 84px 0 84px;
+  border-top: 1px solid var(--jsb-stone-line);
   font-family: var(--jsb-font-sans);
-}
-
-.jsb-footer-home,
-.jsb-footer-compact {
-  background-color: var(--jsb-bg);
-  padding: 36px 0 42px;
-}
-
-.jsb-footer-subrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--jsb-line);
-}
-
-.jsb-footer-contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 22px;
-}
-
-.jsb-footer-contacts a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  color: var(--jsb-ink-body);
-  transition: color 160ms var(--jsb-ease-out);
 }
 
 .jsb-closing-grid {
@@ -1919,28 +1909,35 @@
   transform: scale(0.98);
 }
 
-/* Assinatura visual da escultura JS Boy no fechamento */
-.jsb-closing-sculpture {
-  position: relative;
-  margin-top: 26px;
-  width: 100%;
-  max-width: 440px;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  overflow: hidden;
-  background-color: #ececec;
-  border: 1px solid var(--jsb-stone-line);
-  box-shadow: var(--jsb-shadow-sm);
-}
-
+/* ==========================================================
+   RODAPÉ EDITORIAL ESCURO ESTRUTURADO
+========================================================== */
 .jsb-footer-dark {
   background-color: #0d0d0f;
   color: var(--jsb-dark-ink);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--jsb-font-sans);
 }
 
-.jsb-footer-dark .jsb-footer-subrow {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
+.jsb-footer-home {
+  padding: 58px 0 36px;
+}
+
+.jsb-footer-compact {
+  padding: 44px 0 32px;
+}
+
+.jsb-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 0.85fr));
+  gap: 32px 40px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.jsb-footer-brand-col,
+.jsb-footer-col {
+  min-width: 0;
 }
 
 .jsb-footer-dark .jsb-brand,
@@ -1952,65 +1949,108 @@
   color: var(--jsb-yellow);
 }
 
-.jsb-footer-dark .jsb-footer-contacts a {
+.jsb-footer-dark .jsb-brand-mark-logo {
+  border-color: rgba(242, 183, 5, 0.36);
+}
+
+.jsb-footer-tagline {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--jsb-dark-body);
 }
 
-.jsb-footer-dark .jsb-footer-note {
-  color: var(--jsb-dark-muted);
+.jsb-footer-schedule {
+  margin: 14px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--jsb-dark-ink);
 }
 
-.jsb-footer-dark .jsb-footer-note strong {
-  color: #ffffff;
+.jsb-footer-schedule svg {
+  color: var(--jsb-yellow);
+  flex-shrink: 0;
 }
 
-.jsb-footer-dark .jsb-footer-links {
-  color: var(--jsb-dark-body);
-}
-
-.jsb-footer-dark .jsb-footer-top {
+.jsb-footer-col-title {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--jsb-yellow);
 }
 
+.jsb-footer-col-links,
+.jsb-footer-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jsb-footer-col-links a,
+.jsb-footer-contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--jsb-dark-body);
+  overflow-wrap: anywhere;
+  transition: color 160ms var(--jsb-ease-out);
+}
+
+.jsb-footer-contacts a svg {
+  color: var(--jsb-dark-muted);
+  flex-shrink: 0;
+  transition: color 160ms var(--jsb-ease-out);
+}
+
 .jsb-footer-bottom {
-  padding-top: 20px;
+  padding-top: 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
+  gap: 14px 28px;
 }
 
 .jsb-footer-note {
   font-size: 13px;
-  color: var(--jsb-ink-muted);
+  color: var(--jsb-dark-muted);
   line-height: 1.5;
   min-width: 0;
 }
 
 .jsb-footer-note strong {
-  color: var(--jsb-ink);
+  color: #ffffff;
   font-weight: 600;
-}
-
-.jsb-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  font-size: 13px;
-  color: var(--jsb-ink-body);
-}
-
-.jsb-footer-links a {
-  transition: color 160ms var(--jsb-ease-out);
 }
 
 .jsb-footer-top {
-  display: inline-block;
-  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.04);
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--jsb-ink);
+  color: var(--jsb-dark-ink);
+  transition:
+    border-color 160ms var(--jsb-ease-out),
+    color 160ms var(--jsb-ease-out),
+    background-color 160ms var(--jsb-ease-out);
 }
 
 /* Botões flutuantes minimalistas em branco/grafite */
@@ -2730,9 +2770,19 @@
     border-color: rgba(242, 183, 5, 0.55);
   }
 
-  .jsb-footer-dark .jsb-footer-links a:hover,
+  .jsb-footer-dark .jsb-footer-col-links a:hover,
   .jsb-footer-dark .jsb-footer-contacts a:hover {
     color: #ffffff;
+  }
+
+  .jsb-footer-dark .jsb-footer-contacts a:hover svg {
+    color: var(--jsb-yellow);
+  }
+
+  .jsb-footer-dark .jsb-footer-top:hover {
+    border-color: var(--jsb-yellow);
+    color: var(--jsb-yellow);
+    background-color: rgba(242, 183, 5, 0.08);
   }
 }
 
@@ -2781,6 +2831,15 @@
   .jsb-video-frame-route {
     min-height: 240px;
     aspect-ratio: 16 / 10;
+  }
+
+  .jsb-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+
+  .jsb-footer-brand-col {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2883,8 +2942,14 @@
     padding: 56px 0;
   }
 
-  .jsb-closing-sculpture {
-    max-width: 100%;
+  .jsb-footer-home,
+  .jsb-footer-compact {
+    padding: 44px 0 30px;
+  }
+
+  .jsb-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .jsb-section-head,

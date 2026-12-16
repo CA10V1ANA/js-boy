@@ -94,6 +94,7 @@ const defaultBusinessEnv: BusinessEnv = {
   VITE_BUSINESS_WHATSAPP: '+55 85 98807-1980',
   VITE_BUSINESS_EMAIL: 'empresajsboy@gmail.com',
   VITE_BUSINESS_INSTAGRAM: 'jsboy2021',
+  VITE_BUSINESS_HOURS: 'Segunda a sexta',
 };
 
 export const businessConfig = parseBusinessConfig({
@@ -107,4 +108,6 @@ export const businessConfig = parseBusinessConfig({
     import.meta.env.VITE_BUSINESS_EMAIL?.trim() || defaultBusinessEnv.VITE_BUSINESS_EMAIL,
   VITE_BUSINESS_INSTAGRAM:
     import.meta.env.VITE_BUSINESS_INSTAGRAM?.trim() || defaultBusinessEnv.VITE_BUSINESS_INSTAGRAM,
+  VITE_BUSINESS_HOURS:
+    import.meta.env.VITE_BUSINESS_HOURS?.trim() || defaultBusinessEnv.VITE_BUSINESS_HOURS,
 });
