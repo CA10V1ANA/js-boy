@@ -578,8 +578,21 @@ export function LandingPage() {
 
   return (
     <>
-      <section className="jsb-hero">
-        <div className="jsb-container jsb-hero-grid">
+      <section className="jsb-hero jsb-hero-stage">
+        <div className="jsb-hero-backdrop" aria-hidden="true">
+          <div className="jsb-hero-backdrop-stage">
+            <img
+              src="/assets/media/hero-jsboy.jpg"
+              alt=""
+              className="jsb-hero-backdrop-photo"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <div className="jsb-hero-backdrop-fade" />
+        </div>
+
+        <div className="jsb-container jsb-hero-inner">
           <div className="jsb-hero-copy">
             <p className="jsb-hero-badge jsb-hero-enter">
               <span className="jsb-hero-badge-dot" aria-hidden="true" />
@@ -615,22 +628,6 @@ export function LandingPage() {
               <div className="jsb-fact-item">
                 <span className="jsb-fact-label">{message('site.v2.hero.fato3.label')}</span>
                 <span className="jsb-fact-val">{message('site.v2.hero.fato3.valor')}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="jsb-hero-media jsb-hero-enter jsb-hero-enter-d2">
-            <div className="jsb-video-frame jsb-video-frame-hero">
-              <AmbientVideo
-                src="/assets/media/andando.mp4"
-                poster="/assets/media/initial.jpg"
-                className="jsb-video-el"
-              />
-              <div className="jsb-video-caption">
-                <span className="jsb-video-live-dot" aria-hidden="true" />
-                <span>{message('site.v2.hero.cidade')}</span>
-                <span className="jsb-video-sep" aria-hidden="true">•</span>
-                <span>{message('site.v2.hero.fato1.valor')}</span>
               </div>
             </div>
           </div>
