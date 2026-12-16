@@ -343,7 +343,7 @@ export function SiteFooter({ topLink = false }: { topLink?: boolean }) {
   const contacts = configuredContacts();
 
   return (
-    <footer className={isHome ? 'jsb-closing jsb-footer-home' : 'jsb-closing jsb-footer-compact'}>
+    <footer className={isHome ? 'jsb-closing jsb-footer-home jsb-footer-dark' : 'jsb-closing jsb-footer-compact jsb-footer-dark'}>
       <div className="jsb-container">
         {!isHome && (
           <div className="jsb-footer-subrow">
@@ -528,13 +528,13 @@ export function LandingPage() {
   const [inkBar, setInkBar] = useState({ left: 0, width: 0 });
   const portalTabRef = useRef<HTMLButtonElement>(null);
   const avulsoTabRef = useRef<HTMLButtonElement>(null);
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const [heroEnded, setHeroEnded] = useState(false);
+  const sculptureVideoRef = useRef<HTMLVideoElement>(null);
+  const [sculptureEnded, setSculptureEnded] = useState(false);
 
-  function replayHeroVideo() {
-    const video = heroVideoRef.current;
+  function replaySculptureVideo() {
+    const video = sculptureVideoRef.current;
     if (!video) return;
-    setHeroEnded(false);
+    setSculptureEnded(false);
     video.currentTime = 0;
     const playResult = video.play?.();
     if (playResult && typeof playResult.catch === 'function') {
@@ -567,21 +567,8 @@ export function LandingPage() {
 
   return (
     <>
-      <section className="jsb-hero jsb-hero-stage">
-        <div className="jsb-hero-backdrop" aria-hidden="true">
-          <div className="jsb-hero-backdrop-stage">
-            <AmbientVideo
-              src="/assets/media/escultura-jsboy.mp4"
-              className="jsb-hero-backdrop-video"
-              loop={false}
-              videoRef={heroVideoRef}
-              onEnded={() => setHeroEnded(true)}
-            />
-          </div>
-          <div className="jsb-hero-backdrop-fade" />
-        </div>
-
-        <div className="jsb-container jsb-hero-inner">
+      <section className="jsb-hero">
+        <div className="jsb-container jsb-hero-grid">
           <div className="jsb-hero-copy">
             <p className="jsb-hero-badge jsb-hero-enter">
               <span className="jsb-hero-badge-dot" aria-hidden="true" />
@@ -620,18 +607,23 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-        </div>
 
-        {heroEnded && (
-          <button
-            type="button"
-            className="jsb-video-replay jsb-hero-replay"
-            onClick={replayHeroVideo}
-            aria-label="Rever animação JS Boy"
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-          </button>
-        )}
+          <div className="jsb-hero-media jsb-hero-enter jsb-hero-enter-d2">
+            <div className="jsb-video-frame jsb-video-frame-hero">
+              <AmbientVideo
+                src="/assets/media/andando.mp4"
+                poster="/assets/media/initial.jpg"
+                className="jsb-video-el"
+              />
+              <div className="jsb-video-caption">
+                <span className="jsb-video-live-dot" aria-hidden="true" />
+                <span>{message('site.v2.hero.cidade')}</span>
+                <span className="jsb-video-sep" aria-hidden="true">•</span>
+                <span>{message('site.v2.hero.fato1.valor')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div className="jsb-ticker">
@@ -655,7 +647,7 @@ export function LandingPage() {
         </div>
       </div>
 
-      <section className="jsb-section-paper" id="servicos" aria-labelledby="servicos-title">
+      <section className="jsb-section-stone" id="servicos" aria-labelledby="servicos-title">
         <div className="jsb-container">
           <InViewReveal>
             <div className="jsb-section-head">
@@ -683,7 +675,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="jsb-section-white" id="fluxo" aria-labelledby="fluxo-title">
+      <section className="jsb-section-dark" id="fluxo" aria-labelledby="fluxo-title">
         <div className="jsb-container">
           <InViewReveal>
             <div className="jsb-flow-header">
@@ -901,7 +893,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="jsb-closing jsb-closing-home" id="contato" aria-labelledby="fechamento-title">
+      <section className="jsb-closing jsb-closing-home jsb-section-stone" id="contato" aria-labelledby="fechamento-title">
         <div className="jsb-container">
           <InViewReveal className="jsb-closing-grid">
             <div>
@@ -983,6 +975,26 @@ export function LandingPage() {
                     </span>
                     <span className="jsb-contact-v">{businessConfig.hours}</span>
                   </div>
+                )}
+              </div>
+
+              <div className="jsb-closing-sculpture">
+                <AmbientVideo
+                  src="/assets/media/escultura-jsboy.mp4"
+                  className="jsb-video-el"
+                  loop={false}
+                  videoRef={sculptureVideoRef}
+                  onEnded={() => setSculptureEnded(true)}
+                />
+                {sculptureEnded && (
+                  <button
+                    type="button"
+                    className="jsb-video-replay"
+                    onClick={replaySculptureVideo}
+                    aria-label="Rever animação JS Boy"
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                  </button>
                 )}
               </div>
             </div>
