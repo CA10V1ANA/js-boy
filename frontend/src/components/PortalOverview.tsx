@@ -1,16 +1,13 @@
 import { getLocale } from '../preferences';
 import { formatMoney as portalMoney, message, useLocale } from '../i18n';
 import {
-  ChevronRight,
   MapPin,
-  Package,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { EntregaCliente, StatusEntrega } from "../types";
+import type { StatusEntrega } from "../types";
 import type { Parada } from "../types/p2";
 import { useId, useMemo } from "react";
 import type { ReactNode } from "react";
-import { Counter, StatusTimeline } from './ClientControls';
 import { Link } from "react-router-dom";
 import { useApiResource } from "../hooks/useApiResource";
 import { apiErrorMessage } from "../services/apiError";
@@ -61,7 +58,6 @@ export function PortalStatus({ status }: { status: StatusEntrega }) {
   return <span className={`portalStatus ${tone}`}>{getStatusNames()[status]}</span>;
 }
 export function PortalMetric({
-  animate,
   icon: Icon,
   tone,
   label,
@@ -72,14 +68,13 @@ export function PortalMetric({
   tone: "yellow" | "green" | "blue" | "navy";
   label: string;
   value: string | number;
-  animate?: boolean;
   hint: string;
 }) {
   return (
     <article className="metricCard overviewMetric">
       <div className={`metricIcon tone-${tone}`}><Icon size={19} aria-hidden="true" /></div>
       <span>{label}</span>
-      <strong className={typeof value === 'string' ? 'smaller' : undefined}>{animate && typeof value === 'number' ? <Counter value={value} /> : value}</strong>
+      <strong className={typeof value === 'string' ? 'smaller' : undefined}>{value}</strong>
       <div className="metricDelta">{hint}</div>
     </article>
   );
@@ -178,74 +173,5 @@ export function PortalRoute({
         </li>
       ))}
     </ol>
-  );
-}
-export function AcompanhamentoResumo({
-  entrega,
-}: {
-  entrega: EntregaCliente;
-}) {
-  useLocale();
-  const { paradas, error } = useOverviewRoute(entrega.id);
-  return (
-    <section className="portalPanel trackingPanel">
-      <div className="portalPanelHeading">
-        <h2>{message("portal.resumo.acompanhe.sua.entrega")}</h2>
-        <Link className="portalTextLink" to={`/portal/entregas?entrega=${entrega.id}`}>
-          {message('portal.resumo.ver.detalhes')} <ChevronRight size={16} />
-        </Link>
-      </div>
-      <div className="trackingColumns">
-        <div>
-          <div className="trackingCode">
-            <h3>{entrega.codigo}</h3>
-            <PortalStatus status={entrega.status} />
-          </div>
-          <p className="portalMuted">
-            {message("portal.resumo.solicitada.em")} {portalDate(entrega.criadoEm)}
-          </p>
-          <StatusTimeline status={entrega.status} />
-          <svg className="clientRoute" viewBox="0 0 720 150" aria-hidden="true">
-            <path pathLength="1" d="M40 118 C180 40 300 132 430 74 S620 30 680 44" fill="none" stroke="var(--accent)" strokeWidth="5"/>
-            <circle cx="40" cy="118" r="11" fill="var(--surface)" stroke="var(--ink)" strokeWidth="5"/>
-            <rect x="668" y="32" width="24" height="24" rx="7" fill="var(--accent)"/>
-          </svg>
-          <div className="routeEnds"><span>{entrega.bairroOrigem}</span><span>{entrega.bairroDestino}</span></div>
-        </div>
-        <div className="trackingRoute">
-          {error ? (
-            <p role="alert" className="errorMessage">
-              {error}
-            </p>
-          ) : paradas === null ? (
-            <p role="status">{message("portal.resumo.carregando.rota")}</p>
-          ) : paradas.length ? (
-            <PortalRoute
-              compact
-              paradas={paradas}
-              bairros={{
-                origem: entrega.bairroOrigem,
-                destino: entrega.bairroDestino,
-              }}
-            />
-          ) : (
-            <p className="portalEmpty">{message("portal.resumo.rota.ainda.nao.cadastrada")}</p>
-          )}
-          <div className="trackingValue">
-            <span className="portalIcon amber">
-              <Package size={25} />
-            </span>
-            <div>
-              <span>{message("portal.resumo.valor.da.entrega")}</span>
-              <strong>
-                {entrega.status === "SOLICITADA" && !entrega.valorFinal
-                  ? message("portal.resumo.a.confirmar")
-                  : portalMoney(entrega.valorFinal)}
-              </strong>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }

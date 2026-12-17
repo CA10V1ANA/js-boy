@@ -1,7 +1,7 @@
 import { message, useLocale } from '../i18n';
 import { AppearancePreferences } from '../components/AppearancePreferences';
 import {
-  Bell,
+  Bell, MoreHorizontal,
   HelpCircle,
   MessageCircle,
   BarChart3,
@@ -258,11 +258,12 @@ export function AppLayout() {
   useEffect(() => {
     setMenuOpen(false);
     setProfileOpen(false);
+    if (usuario?.perfil === "CLIENTE") document.documentElement.scrollTo?.({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [location.key]);
 
   useEffect(() => {
     const drawer = sidebar.current;
-    const breakpoint = window.matchMedia?.('(max-width: 980px)');
+    const breakpoint = window.matchMedia?.(usuario?.perfil === 'CLIENTE' ? '(max-width: 820px)' : '(max-width: 980px)');
     function syncDrawer() {
       if (drawer) drawer.inert = Boolean(breakpoint?.matches && !menuOpen);
       if (breakpoint && !breakpoint.matches) setMenuOpen(false);
@@ -282,7 +283,8 @@ export function AppLayout() {
     if (!menuOpen) return;
     const content = contentArea.current;
     if (content) content.inert = true;
-    drawerClose.current?.focus();
+    if (usuario?.perfil === 'CLIENTE') sidebar.current?.querySelector('a')?.focus();
+    else drawerClose.current?.focus();
     function handleDrawerKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -379,7 +381,11 @@ export function AppLayout() {
     "/ajuda": "navegacao.ajuda.e.contato",
     "/operacional/ajuda": "navegacao.ajuda.e.contato",
   };
-  const currentLabel = visibleItems.find((item) => pathname === item.to)?.label
+  const query = new URLSearchParams(location.search);
+  const requesting = canRequest && query.get("solicitar") === "1";
+  const tracking = canRequest && query.has("acompanhar");
+  const currentLabel = requesting ? message("navegacao.solicitar.entrega") :
+    tracking ? message('portal.web.track') : visibleItems.find((item) => pathname === item.to)?.label
     || (routeLabels[pathname] ? message(routeLabels[pathname]) : "");
   useEffect(() => {
     document.title = currentLabel ? `${currentLabel} | JS Boy` : "JS Boy";
@@ -417,8 +423,78 @@ export function AppLayout() {
     );
   }
 
+  if (canRequest) {
+    const descriptions: Record<string, string> = {
+      '/ajuda': 'portal.web.helpSub', '/conversas': 'portal.web.chatSub',
+      '/notificacoes': 'portal.web.noticeSub', '/portal/conta': 'portal.web.accountSub',
+    };
+    const sub = requesting ? message('portal.web.requestSub') : tracking ? message('portal.web.trackSub')
+      : descriptions[pathname] ? message(descriptions[pathname]) : subtitle;
+    const brand = <Link to="/portal"><img className="official-logo" width="64" height="64"
+      src="/assets/js-boy-logo-oficial-2026.jpg" alt="JS BOY" /></Link>;
+    const help = <NavLink className="nav-item" to="/ajuda"><HelpCircle />{message('navegacao.ajuda.e.contato')}</NavLink>;
+    const nav = (item: typeof visibleItems[number]) => {
+      const count = item.to === '/conversas' ? counts.conversas : item.to === '/notificacoes' ? counts.notificacoes : 0;
+      return <NavLink end key={item.to} className={({ isActive }) =>
+        'nav-item' + (isActive && !requesting && !tracking ? ' active' : '')} to={item.to}>
+        <item.icon />{item.label}{count > 0 && <span key={count} className="nav-badge">{count}</span>}
+      </NavLink>;
+    };
+    return <div className="jb">
+      <div className="app">
+        <aside className="jb-sidebar">
+          <div className="jb-brand">{brand}</div>
+          <nav aria-label={message('navegacao.menu.principal')}>
+            {navGroups.map(([group, label]) => {
+              const items = visibleItems.filter(item => item.group === group);
+              return items.length > 0 && <div key={group} role="group" aria-label={message(label)}>
+                <div className="nav-label">{message(label)}</div>{items.map(nav)}
+              </div>;
+            })}
+          </nav>
+          <div className="jb-sidebar-foot">{help}
+            <div className="user-card">
+              <Link to={accountPath} className="avatar">{iniciais(usuario.nome)}</Link>
+              <div><b>{usuario.nome}</b><span>{message('navegacao.cliente')}</span></div>
+              <button className="logout-btn" aria-label={message('navegacao.sair')} onClick={handleLogout}><LogOut /></button>
+            </div>
+          </div>
+        </aside>
+        <div className="main" ref={contentArea}>
+          <header className="topbar">
+            <div className="mobile-brand">{brand}</div>
+            <div className="page-title"><h1>{title}</h1><p>{sub}</p></div>
+            <div className="top-actions">
+              <AppearancePreferences />
+              <Link className="btn btn-primary top-cta" to="/portal?solicitar=1"><Plus />{message('navegacao.solicitar.entrega')}</Link>
+              <Link className="icon-btn" to={noticesPath} aria-label={message('navegacao.notificacoes') + (counts.notificacoes ? ' ' + counts.notificacoes : '')}>
+                <Bell />{counts.notificacoes > 0 && <span key={counts.notificacoes} className="bell-count">{counts.notificacoes}</span>}
+              </Link>
+              <Link className="top-user" to={accountPath} aria-label={message('navegacao.minha.conta')}>
+                <span className="avatar">{iniciais(usuario.nome)}</span><ChevronDown />
+              </Link>
+            </div>
+          </header>
+          <div className="view active" key={pathname}><Outlet /></div>
+        </div>
+      </div>
+      <nav className="bottom-nav" aria-label={message('portal.web.portal')}>
+        <Link className={isClientOverview && !requesting && !tracking ? 'active' : ''} to="/portal"><Home />{message('site.inicio')}</Link>
+        <Link className="fab" to="/portal?solicitar=1"><Plus />{message('portal.web.new')}</Link>
+        <NavLink to="/portal/entregas"><Package />{message('portal.web.orders')}</NavLink>
+        <button ref={drawerTrigger} onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}><MoreHorizontal />{message('portal.web.more')}</button>
+      </nav>
+      {menuOpen && <button className="sheet-backdrop" aria-label={message('modal.fechar')} onClick={closeDrawer} />}
+      <aside className={'more-sheet' + (menuOpen ? ' on' : '')} ref={sidebar} role="dialog" aria-label={message('portal.web.more')}>
+        {visibleItems.filter(item => !['/portal','/portal/entregas'].includes(item.to)).map(nav)}
+        {help}
+        <button ref={drawerClose} className="nav-item" onClick={handleLogout}><LogOut />{message('navegacao.sair')}</button>
+      </aside>
+    </div>;
+  }
+
   return (
-    <div className={canRequest ? "appShell roleShell clientShell" : isRoleOverview ? "appShell roleOverviewShell" : useRoleChrome ? "appShell roleShell" : "appShell"}>
+    <div className={isRoleOverview ? "appShell roleOverviewShell" : useRoleChrome ? "appShell roleShell" : "appShell"}>
       <button
         className={menuOpen ? "sidebarBackdrop open" : "sidebarBackdrop"}
         type="button"
@@ -444,7 +520,7 @@ export function AppLayout() {
           </span>
           <span>
             <strong>JS BOY</strong>
-            <small>{message(canRequest ? "navegacao.cliente" : "navegacao.despacho")}</small>
+            <small>{message("navegacao.despacho")}</small>
           </span>
           <button
             ref={drawerClose}
@@ -534,14 +610,6 @@ export function AppLayout() {
           <div className="appHeaderPreferences"><AppearancePreferences /></div>
           {roleShell ? (
             <div className="roleHeaderActions">
-              {canRequest ? (
-                <Link
-                  className="portalPrimaryButton"
-                  to={(isClientOverview || pathname === "/portal/entregas" ? pathname : "/portal") + "?solicitar=1"}
-                >
-                  <Plus size={22} />
-                  {message("navegacao.solicitar.entrega")} </Link>
-              ) : null}
               <Link
                 className="headerNotification"
                 to={noticesPath}

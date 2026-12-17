@@ -53,6 +53,7 @@ const hora = (v: string) =>
 export function ConversasPage() {
   useLocale();
   const { usuario } = useAuth();
+  const client = usuario?.perfil === "CLIENTE";
   const operacional = useAreaOperacional();
   const base = operacional ? "/operacao-entregador/conversas" : "/conversas";
   const [params, setParams] = useSearchParams();
@@ -285,17 +286,17 @@ export function ConversasPage() {
   }
   return (
     <main
-      className={`page conversationsPage ${selecionada ? "hasSelection" : ""}`}
+      className={`${client ? "card chat-wrap" : "page conversationsPage"} ${selecionada ? "hasSelection" : ""}`}
     >
-      <aside className="panelCard conversationInbox">
-        <header className="conversationInboxHeader">
+      <aside className={client ? "chat-list" : "panelCard conversationInbox"}>
+        {!client && <header className="conversationInboxHeader">
           <span className="conversationInboxIcon" aria-hidden="true"><Inbox size={19} /></span>
           <div>
             <span className="conversationEyebrow">{message("conversas.atendimento")}</span>
             <h2>{message("conversas.caixa.de.entrada")}</h2>
             <p>{message("conversas.converse.sobre.suas.entregas")}</p>
           </div>
-        </header>
+        </header>}
         {usuario?.perfil === 'CLIENTE' ?
           <SearchInput label={message("conversas.buscar.conversa")} placeholder={message("conversas.buscar.por.cliente.ou.entrega")}
             value={busca} onChange={value => filtro("busca", value)} /> :
@@ -330,11 +331,11 @@ export function ConversasPage() {
         ) : null}
         {lista.map((c) => (
           <button
-            className={`conversationItem ${selecionada === c.id ? "selected" : ""} ${c.naoLida ? "hasUnread" : ""}`}
+            className={`${client ? "chat-item" : "conversationItem"} ${selecionada === c.id ? "selected on" : ""} ${c.naoLida ? "hasUnread" : ""}`}
             key={c.id}
             onClick={() => setParams(current => paramsDaConversa(current, c.id))}
           >
-            <span className="conversationAvatar" aria-hidden="true">{iniciais(c.clienteNome) || 'JS'}</span>
+            <span className={client ? "avatar" : "conversationAvatar"} aria-hidden="true">{iniciais(c.clienteNome) || 'JS'}</span>
             <span className="conversationItemBody">
               <span className="conversationItemTop">
                 <strong>{c.clienteNome}</strong>
@@ -364,7 +365,7 @@ export function ConversasPage() {
             {message("conversas.proxima")} </button>
         </div>
       </aside>
-      <section className="panelCard conversationThread">
+      <section className={client ? "chat-pane" : "panelCard conversationThread"}>
         <button
           className="secondaryButton mobileBack"
           onClick={() => setParams(current => paramsDaConversa(current))}
@@ -387,10 +388,11 @@ export function ConversasPage() {
         ) : null}
         {detalhe ? (
           <>
-            <header className="conversationHeader">
+            <header className={client ? 'chat-head' : 'conversationHeader'}>
+              {client && <div className="avatar">JB</div>}
               <div>
                 <h2>{detalhe.codigo}</h2>
-                <span className="statusBadge progress">
+                <span className={client ? "" : "statusBadge progress"}>
                   {domainLabel(detalhe.status)}
                 </span>
               </div>
@@ -410,7 +412,7 @@ export function ConversasPage() {
               {message("conversas.conversa.compartilhada")} {detalhe.participantes.join(" · ")}
             </p>
             <div
-              className="messageViewport"
+              className={client ? "chat-msgs" : "messageViewport"}
               ref={viewport}
               onScroll={() => {
                 const v = viewport.current;
@@ -448,7 +450,7 @@ export function ConversasPage() {
               {mensagens.map((m) => (
                 <article
                   key={m.id}
-                  className={`chatMessage ${m.tipo === "SISTEMA" ? "system" : m.autorId === usuario?.id ? "own" : ""}`}
+                  className={client ? (m.autorId === usuario?.id ? "msg me" : "msg them") : `chatMessage ${m.tipo === "SISTEMA" ? "system" : m.autorId === usuario?.id ? "own" : ""}`}
                 >
                   <small>
                     {m.tipo === "SISTEMA"
@@ -475,7 +477,7 @@ export function ConversasPage() {
                 {message("conversas.novas.mensagens")} </button>
             ) : null}
             {detalhe.podeEnviar ? (
-              <form className="messageComposer" onSubmit={enviar}>
+              <form className={client ? "chat-send" : "messageComposer"} onSubmit={enviar}>
                 <textarea
                   aria-label={message("conversas.mensagem")}
                   maxLength={2000}
@@ -486,7 +488,7 @@ export function ConversasPage() {
                   onChange={(e) => setDraft(e.target.value)}
                 />
                 <button
-                  className="primaryButton"
+                  className={client ? "btn btn-primary" : "primaryButton"}
                   disabled={busy || !draft.trim()}
                 >
                   <Send size={18} />

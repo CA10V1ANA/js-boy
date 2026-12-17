@@ -221,41 +221,35 @@ describe("Visões gerais por perfil", () => {
         </Routes>
       </MemoryRouter>,
     );
-    const completed = (await screen.findByText("Concluídas no mês")).closest(
-      "article",
-    )!;
+    const completed = (await screen.findByText("Concluídas no mês")).closest("article")!;
     expect(within(completed).getByText("1")).toBeInTheDocument();
-    const pending = screen
-      .getByText("Pagamentos pendentes")
-      .closest("article")!;
-    expect(within(pending).getByText(/R\$\s*41,00/)).toBeInTheDocument();
-    const tracking = screen.getByRole("heading", { name: "Acompanhe sua entrega" }).closest("section")!;
-    const clientMetrics = screen.getByLabelText("Resumo das suas entregas");
-    expect(tracking.compareDocumentPosition(clientMetrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(tracking).getByRole("link", { name: "Ver detalhes" })).toHaveAttribute("href", "/portal/entregas?entrega=delivery-1");
-    const shortcuts = within(screen.getByRole("region", { name: "Ações rápidas" }));
-    expect(shortcuts.getByRole("link", { name: "Pagamentos" })).toHaveAttribute("href", "/portal/pagamentos");
-    await userEvent
-      .setup()
-      .click(screen.getByRole("link", { name: "Solicitar entrega" }));
-    expect(
-      await screen.findByRole("dialog", { name: "Rota da entrega" }),
-    ).toBeInTheDocument();
-    expect(api.get).toHaveBeenCalledWith("/cliente/enderecos");
+    const tracking = screen.getByRole('heading', { name: 'Entrega em andamento' });
+    const metrics = screen.getByRole('heading', { name: 'Resumo do mês' });
+    expect(tracking.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('link', {name:'Acompanhar ao vivo'})).toHaveAttribute('href','/portal?acompanhar=delivery-1');
+    for (const link of screen.getAllByRole('link', {name:'Pagamentos'})) expect(link).toHaveAttribute('href','/portal/pagamentos');
     const user = userEvent.setup();
-    const dialog = within(screen.getByRole('dialog'));
-    for (const [label, value] of [
-      ['Endereço de origem', 'Rua A'], ['Bairro da origem', 'Centro'],
-      ['Endereço de destino', 'Rua B'], ['Bairro do destino', 'Aldeota'],
-    ]) await user.type(dialog.getByLabelText(label), value);
-    await user.click(dialog.getByRole('button', { name: 'Próximo' }));
-    await user.type(dialog.getByLabelText('Destinatário'), 'Lia');
-    await user.type(dialog.getByLabelText('Telefone autorizado'), '85999999999');
-    await user.type(dialog.getByLabelText('Mercadoria'), 'Livros');
-    await user.click(dialog.getByRole('button', { name: 'Próximo' }));
-    expect(dialog.getByText('Agendamento e revisão')).toBeVisible();
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name:'Solicitar entrega' }));
+    expect(await screen.findByRole('heading', {name:'De onde sai e para onde vai?'})).toBeVisible();
+    expect(api.get).toHaveBeenCalledWith("/cliente/enderecos");
+    for (const [label,value] of [
+      [/Endereço de coleta/,'Rua A'], [/Bairro de coleta/,'Centro'],
+      [/Endereço de entrega/,'Rua B'], [/Bairro de entrega/,'Aldeota'],
+    ] as const) await user.type(screen.getByLabelText(label),value);
+    const next = () => user.click(screen.getByRole('button', {name:'Continuar'}));
+    await next();
+    await user.type(screen.getByLabelText(/Nome do destinatário/),'Lia');
+    await user.type(screen.getByLabelText(/Telefone do destinatário/),'85999999999');
+    await user.type(screen.getByLabelText(/Tipo de mercadoria/),'Livros');
+    await next();
+    await user.click(screen.getByRole('radio',{name:/Pix/}));
+    await next();
+    expect(screen.getByText('Confira antes de enviar')).toBeVisible();
     expect(api.post).not.toHaveBeenCalled();
-    await user.click(dialog.getByRole('button', { name: 'Enviar solicitação' }));
+    vi.mocked(api.post).mockResolvedValueOnce({data:{codigo:'JB-123'}});
+    await user.click(screen.getByRole('button',{name:'Enviar solicitação'}));
+    expect(await screen.findByText('JB-123')).toBeVisible();
+    expect(api.post).toHaveBeenCalledWith('/cliente/entregas',expect.objectContaining({formaPagamento:'PIX'}));
     expect(api.post).toHaveBeenCalledTimes(1);
   });
 });

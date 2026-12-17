@@ -20,6 +20,9 @@ public record EntregaClienteResponse(
     java.time.LocalDate vencimento,
     OffsetDateTime concluidaEm,
     OffsetDateTime criadoEm,
+    String entregadorPrimeiroNome,
+    OffsetDateTime agendadaFim,
+    java.time.LocalDate vencimentoAjustado,
     List<HistoricoClienteResponse> historico
 ) {
 }

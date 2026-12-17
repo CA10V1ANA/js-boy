@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import { emitToast } from '../services/toastBus';
 import { message, useLocale } from '../i18n';
 import { FormEvent, useEffect, useState } from "react";
@@ -95,34 +95,36 @@ export function EnderecosPage() {
       setBusy(false);
     }
   }
-  const addButton = <button className="primaryButton" onClick={() => {
+  function addAddress() {
     setForm(empty);
     setEditing(null);
     setActionError('');
     setOpen(true);
-  }}>{message("enderecos.incluir.endereco")}</button>;
+  }
   return (
-    <main className="page addressPage">
-      <section className="panelCard notificationPanel">
-        {(items.length > 0 || error) && <div className="panelCardHeader">{addButton}</div>}
-        <p>
-          {message("enderecos.locais.frequentes.para.novas.solicitacoes.alteracoes.aqui.preservam.")} </p>
+    <main>
+      <div className="addr-head">
+        <p>{message("enderecos.locais.frequentes.para.novas.solicitacoes.alteracoes.aqui.preservam.")}</p>
+        <button className="btn btn-primary" onClick={addAddress}><Plus />{message("enderecos.incluir.endereco")}</button>
+      </div>
+      <section className="addr-grid stagger">
         {error ? <p role="alert">{error}</p> : null}
-        {loading ? <LoadingState /> : !items.length && !error ? <EmptyState title={message("enderecos.nenhum.endereco.salvo")} action={addButton} /> : null}
+        {loading ? <LoadingState /> : !items.length && !error ? <EmptyState title={message("enderecos.nenhum.endereco.salvo")} /> : null}
         {items.map((item) => (
-          <article key={item.id} className="notificationRow">
+          <article key={item.id} className="card addr">
             <div>
-              <h2><MapPin size={18} aria-hidden /> {item.apelido}</h2>
+              <span className="tag"><MapPin size={14} aria-hidden/> {item.bairro}</span>
+              <h3>{item.apelido}</h3>
               <p>
                 {item.endereco} · {item.bairro} · {item.cidade}/{item.estado}
               </p>
               <p>
-                {item.contatoNome} · {item.contatoTelefone}
+                {[item.contatoNome,item.contatoTelefone].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <div className="quickLinks">
+            <div className="acts">
               <button
-                className="secondaryButton"
+                className="btn btn-ghost btn-sm"
                 onClick={() => {
                   setForm({
                     apelido: item.apelido ?? '', endereco: item.endereco ?? '', bairro: item.bairro ?? '',
@@ -137,7 +139,7 @@ export function EnderecosPage() {
               >
                 {message("enderecos.editar")} </button>
               <button
-                className="smallButton"
+                className="btn btn-danger btn-sm"
                 disabled={busy}
                 onClick={() => { setActionError(''); setPending(item); }}
               >
@@ -145,6 +147,7 @@ export function EnderecosPage() {
             </div>
           </article>
         ))}
+        <button className="addr-add" onClick={addAddress}><span>＋ {message("enderecos.incluir.endereco")}</span></button>
       </section>
       <Modal
         open={open}

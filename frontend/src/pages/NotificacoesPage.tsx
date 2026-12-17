@@ -23,6 +23,7 @@ export function NotificacoesPage() {
   useLocale();
   const operacional = useAreaOperacional();
   const { usuario } = useAuth();
+  const client = usuario?.perfil === "CLIENTE";
   const base = operacional
     ? "/operacao-entregador/notificacoes"
     : "/notificacoes";
@@ -71,9 +72,10 @@ export function NotificacoesPage() {
     return () => clearInterval(t);
   }, [load]);
   return (
-    <main className="page notificationPage">
-      <section className="panelCard notificationPanel">
-        <header className="notificationHeader">
+    <main className={client ? "notices" : "page notificationPage"}>
+      <section className={client ? "" : "panelCard notificationPanel"}>
+        <header className={client ? "toolbar" : "notificationHeader"}>
+          {client ? <strong aria-live="polite">{totalNaoLidas} {message(totalNaoLidas === 1 ? 'notificacoes.aviso.nao.lido' : 'notificacoes.avisos.nao.lidos')}</strong> :
           <div className="notificationTitle">
             <span className="notificationTitleIcon"><Bell size={20} /></span>
             <div>
@@ -81,9 +83,9 @@ export function NotificacoesPage() {
               {usuario?.perfil !== 'CLIENTE' && <h2>{message("notificacoes.notificacoes")}</h2>}
               <p>{message("notificacoes.acompanhe.atualizacoes.importantes.das.suas.entregas.e.conversas")}</p>
             </div>
-          </div>
+          </div>}
           <button
-            className="notificationReadAll"
+            className={client ? "btn btn-ghost btn-sm" : "notificationReadAll"}
             disabled={marcandoTodas || totalNaoLidas === 0}
             onClick={() => void marcarTodasComoLidas()}
           >
@@ -91,10 +93,10 @@ export function NotificacoesPage() {
             {marcandoTodas ? message("comum.marcando") : message("notificacoes.marcar.todas.como.lidas")}
           </button>
         </header>
-        <div className="notificationSummary" aria-live="polite">
+        {!client && <div className="notificationSummary" aria-live="polite">
           <div><strong>{totalNaoLidas}</strong><span>{totalNaoLidas === 1 ? message("notificacoes.aviso.nao.lido") : message("notificacoes.avisos.nao.lidos")}</span></div>
           <span>{items.length ? message("notificacoes.value.value.nesta.pagina", { value1: items.length, value2: message(items.length === 1 ? 'comum.notice' : 'comum.notices') }) : message("notificacoes.sua.caixa.esta.em.dia")}</span>
-        </div>
+        </div>}
         {feedback ? <p className="notificationFeedback" role="status"><Check size={16} /> {feedback}</p> : null}
         <div className="notificationToolbar">
           <span className="notificationFilterLabel">{message("notificacoes.exibir")}</span>
@@ -131,9 +133,10 @@ export function NotificacoesPage() {
             <p>{naoLidas ? message("notificacoes.nao.ha.avisos.pendentes.para.conferir") : message("notificacoes.quando.houver.uma.atualizacao.ela.aparecera.aqui")}</p>
           </div>
         ) : null}
+        <div className={client ? "card stagger" : undefined} style={client ? undefined : {display:"contents"}}>
         {items.map((n) => (
-          <article className={`notificationRow ${n.lidaEm ? "isRead" : "isUnread"}`} key={n.id}>
-            <span className={`notificationEventIcon ${n.conversaId ? "conversation" : "delivery"}`} aria-hidden="true">
+          <article className={client ? (n.lidaEm ? "notif" : "notif unread") : `notificationRow ${n.lidaEm ? "isRead" : "isUnread"}`} key={n.id}>
+            <span className={client ? "ic" : `notificationEventIcon ${n.conversaId ? "conversation" : "delivery"}`} aria-hidden="true">
               {n.conversaId ? <MessageCircle size={18} /> : <PackageCheck size={18} />}
             </span>
             <div className="notificationContent">
@@ -149,7 +152,7 @@ export function NotificacoesPage() {
             <div className="notificationActions">
               {n.entregaId ? (
                 <Link
-                  className="notificationOpenButton"
+                  className={client ? "btn btn-ghost btn-sm" : "notificationOpenButton"}
                   to={
                     n.conversaId
                       ? `${operacional && usuario?.perfil === "PROPRIETARIO" ? "/operacional" : ""}/conversas?conversa=${n.conversaId}`
@@ -165,7 +168,7 @@ export function NotificacoesPage() {
               ) : null}
               {!n.lidaEm ? (
                 <button
-                  className="smallButton"
+                  className={client ? "btn btn-ghost btn-sm" : "smallButton"}
                   onClick={async () => {
                     try {
                       await api.patch(`${base}/${n.id}/leitura`);
@@ -187,6 +190,7 @@ export function NotificacoesPage() {
             </div>
           </article>
         ))}
+        </div>
         <div className="notificationPagination">
           <button
             className="secondaryButton"

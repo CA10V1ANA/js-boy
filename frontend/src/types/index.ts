@@ -51,6 +51,7 @@ export type EntregaOperacional = {
   versao: number;
 };
 export type EntregaCliente = {
+  entregadorPrimeiroNome?: string; agendadaFim?: string; vencimentoAjustado?: string;
   vencimento?: string | null;
   id: string; codigo: string; enderecoOrigem: string; bairroOrigem: string; enderecoDestino: string;
   bairroDestino: string; destinatarioNome: string; descricaoMercadoria: string; valorFinal: number;

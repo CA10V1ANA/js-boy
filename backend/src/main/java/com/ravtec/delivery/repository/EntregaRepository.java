@@ -31,6 +31,7 @@ public interface EntregaRepository extends JpaRepository<Entrega, UUID> {
         @Param("usuarioId") UUID usuarioId
     );
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"entregador", "historico"})
     List<Entrega> findByClienteUsuarioIdOrderByCriadoEmDesc(UUID usuarioId);
 
     Optional<Entrega> findByIdAndClienteUsuarioId(UUID id, UUID usuarioId);

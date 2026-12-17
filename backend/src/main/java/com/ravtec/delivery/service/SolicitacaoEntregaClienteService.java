@@ -81,6 +81,7 @@ public class SolicitacaoEntregaClienteService {
             entrega.getVencimento(),
             entrega.getConcluidaEm(),
             entrega.getCriadoEm(),
+            null, entrega.getAgendadaFim(), entrega.getVencimentoAjustado(),
             criada
                 .historico()
                 .stream()

@@ -46,7 +46,9 @@ public class EntregaMapper {
             entrega.getId(), entrega.getCodigo(), entrega.getEnderecoOrigem(), entrega.getBairroOrigem(),
             entrega.getEnderecoDestino(), entrega.getBairroDestino(), entrega.getDestinatarioNome(),
             entrega.getDescricaoMercadoria(), entrega.getValorFinal(), entrega.getStatus(), entrega.getVencimento(),
-            entrega.getConcluidaEm(), entrega.getCriadoEm(), historico
+            entrega.getConcluidaEm(), entrega.getCriadoEm(),
+            entrega.getEntregador() == null ? null : entrega.getEntregador().getNome().strip().split("\\s+", 2)[0],
+            entrega.getAgendadaFim(), entrega.getVencimentoAjustado(), historico
         );
     }
 

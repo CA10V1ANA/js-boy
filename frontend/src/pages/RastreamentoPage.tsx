@@ -1,3 +1,4 @@
+import { RouteIllustration, StatusTimeline, DeliveryBadge } from '../components/ClientControls';
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { AppearancePreferences } from '../components/AppearancePreferences';
@@ -47,10 +48,10 @@ export function RastreamentoPage() {
 
   const current = result?.token === token ? result : null;
   return (
-    <main className="trackingPage">
+    <div className="jb"><main className="track-wrap publicTrack">
       <header className="trackingHeader">
         <Link className="trackingBrand" to="/">
-          <img className="trackingBrandLogo" src="/assets/js-boy-logo-oficial-2026.jpg" alt="" /> JS BOY
+          <img className="trackingBrandLogo" src="/assets/js-boy-logo-oficial-2026.jpg" alt="JS BOY" />
         </Link>
         <AppearancePreferences />
       </header>
@@ -66,7 +67,7 @@ export function RastreamentoPage() {
       ) : (
         <ErrorState message={message('rastreamento.falha.ao.carregar')} onRetry={retry} />
       )}
-    </main>
+    </main></div>
   );
 }
 
@@ -75,25 +76,31 @@ function TrackingDetails({ data }: { data: RastreamentoPublico }) {
 
   return (
     <>
-      <section className="panelCard trackingCard">
+      <section className="card">
+        <div className="track-hero">
+        <DeliveryBadge status={data.status}/>
         <h1>{data.codigoPublico}</h1>
-        <p className="trackingStatus"><strong>{label(data.status)}</strong></p>
+
         {data.estimativa ? <p><Clock3 size={17} /> {message("rastreamento.previsao.informada")} {dateTime(data.estimativa)}</p> : null}
         {data.concluidaEm ? <p><CheckCircle2 size={17} /> {message("rastreamento.concluida.em")} {dateTime(data.concluidaEm)}</p> : null}
+        </div>
+        <div className="card-pad">
+        <StatusTimeline status={data.status}/>
+        <RouteIllustration moving={data.status==='EM_ROTA'}/>
         <ol className="trackingTimeline">
           {data.linhaDoTempo.map((item, index) => (
             <li key={`${item.status}-${item.data}-${index}`}><strong>{label(item.status)}</strong><time>{dateTime(item.data)}</time></li>
           ))}
-        </ol>
+        </ol></div>
       </section>
-      <section className="panelCard trackingContact">
+      <section className="card card-pad trackingContact">
         <h2>{data.empresa.nome}</h2>
         {data.empresa.telefone ? <a href={`tel:${data.empresa.telefone}`}>{formatPhone(data.empresa.telefone)}</a> : null}
         {whatsapp ? <a href={whatsapp}>{message("rastreamento.whatsapp")}</a> : null}
         {data.empresa.email ? <a href={`mailto:${data.empresa.email}`}>{data.empresa.email}</a> : null}
         {data.empresa.horario ? <p>{data.empresa.horario}</p> : null}
       </section>
-      <p className="trackingPrivacy">{message("rastreamento.este.link.mostra.apenas.o.andamento.necessario.nao.ha.localizacao.em")}</p>
+      <p className="trust">{message("rastreamento.este.link.mostra.apenas.o.andamento.necessario.nao.ha.localizacao.em")}</p>
     </>
   );
 }

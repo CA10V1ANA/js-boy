@@ -104,3 +104,9 @@
 - V27 adiciona uma data opcional por entrega. Sem ajuste do proprietário, o vencimento acompanha o início da janela no fuso do agendamento. Sem data, não há vencimento. Nenhum lançamento é criado por esse cálculo.
 - Frontend com Node 24 passou no build (aviso de tamanho de bundle) e em 147 testes. Edge com API simulada em desktop e celular cobriu solicitação, cancelamento, endereço, avisos, filtros, temas, estados vazios e redução de movimento.
 - Suíte Java iniciada antes do adiamento dos testes de backend. 148 passaram e 3 tiveram erro de infraestrutura Docker. Integração PostgreSQL/Flyway e homologação com a API real pendentes.
+
+## 2026-12-17 — Reprodução do HTML do portal
+
+- Portal com logo oficial isolada, navegação responsiva, telas e animações do modelo com movimento reduzido e sem repetição contínua. Solicitação em quatro etapas, ajuste de vencimento preservado e prioridade nas observações.
+- API do cliente retorna primeiro nome do entregador, fim da janela e ajuste do vencimento. V27 confirmada no Supabase após ativar Flyway em produção. Nenhuma migration adicional nesta revisão.
+- Build frontend com aviso de tamanho do pacote principal e 147 testes passando. Edge com API simulada cobriu desktop e celular, temas, estado vazio, envio, cancelamento, endereço e leitura de avisos. Java 21 compilado sem testes. Homologação autenticada com dados reais pendente.
