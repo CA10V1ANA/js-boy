@@ -1,3 +1,4 @@
+import { dueDate } from '../utils/clientBalances';
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { formatMoney as money, message, useLocale } from '../i18n';
@@ -190,6 +191,7 @@ export function EntregasPage() {
       tempoEsperaMinutos: String(entrega.tempoEsperaMinutos || 0),
       possuiRetorno: Boolean(entrega.possuiRetorno),
       valorNegociado: entrega.valorNegociado != null ? String(entrega.valorNegociado) : '',
+      vencimentoAjustado: entrega.vencimentoAjustado ?? '',
       formaPagamento: entrega.formaPagamento || '',
     });
     setWizardStep(1);
@@ -230,8 +232,10 @@ export function EntregasPage() {
       return;
     }
     setSaving(true);
+    const { vencimentoAjustado, ...dados } = form;
     const payload = {
-      ...form,
+      ...dados,
+      ajusteVencimento: { data: vencimentoAjustado || null },
       paradas: !editing && locais.length ? locais.map(payloadLocal) : undefined,
       entregadorId: form.entregadorId || null,
       formaPagamento: form.formaPagamento === 'PIX' || form.formaPagamento === 'DINHEIRO' ? form.formaPagamento : null,
@@ -606,6 +610,14 @@ export function EntregasPage() {
                 <option value="DINHEIRO">{message("entrega.dinheiro")}</option>
                 <option value="PIX">{message("entrega.pix.direto.do.entregador")}</option>
               </select>
+            </label>
+            <label>{message('portal.ui.due')}
+              <input type="date" value={form.vencimentoAjustado ?? ''}
+                onChange={event => setForm({ ...form, vencimentoAjustado: event.target.value })} />
+              <small>{message('portal.ui.auto')}
+                {editing?.vencimento && !editing.vencimentoAjustado && !form.vencimentoAjustado &&
+                  ' ' + dueDate(editing.vencimento)}
+              </small>
             </label>
             <div className="modalFormGrid deliveryPricingFields">
               {exigeValorNegociado || form.valorNegociado ? (

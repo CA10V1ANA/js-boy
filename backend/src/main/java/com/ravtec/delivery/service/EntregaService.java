@@ -145,10 +145,12 @@ public class EntregaService {
         }
         var anterior = resumo(entrega);
         var valorAnterior = entrega.getValorFinal();
+        var ajusteAnterior = entrega.getVencimentoAjustado();
         var formaAnterior = entrega.getFormaPagamento();
         preencher(entrega, request, paradaService.possuiMultiplosLocais(entrega.getId()));
         if (
             valorAnterior.compareTo(entrega.getValorFinal()) != 0 ||
+            !Objects.equals(ajusteAnterior, entrega.getVencimentoAjustado()) ||
             formaAnterior != entrega.getFormaPagamento()
         ) recebimentoService.exigirSemRecebimento(entrega);
         paradaService.atualizarProjecao(entrega);
@@ -282,6 +284,9 @@ public class EntregaService {
         if (valorFinal.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("O valor final não pode ser negativo");
         }
+        if (request.ajusteVencimento() != null) {
+            entrega.setVencimentoAjustado(request.ajusteVencimento().data());
+        }
         if (request.formaPagamento() != null) {
             if (
                 request.formaPagamento() != com.ravtec.delivery.entity.FormaPagamento.PIX &&
@@ -409,6 +414,7 @@ public class EntregaService {
             valor(entrega.getEntregador() == null ? null : entrega.getEntregador().getId()),
             "status",
             entrega.getStatus().name(),
+            "vencimentoAjustado", valor(entrega.getVencimentoAjustado()),
             "valorFinal",
             entrega.getValorFinal()
         );

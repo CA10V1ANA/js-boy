@@ -13,13 +13,14 @@ export function LoadingState({ label = message("estado.carregando") }: { label?:
   );
 }
 
-export function EmptyState({ title, description }: { title: string; description?: string }) {
+export function EmptyState({ title, description, action }: { title: string; action?: ReactNode; description?: string }) {
   useLocale();
   return (
     <div className="asyncState">
       <Inbox size={26} aria-hidden="true" />
       <strong>{title}</strong>
       {description ? <span>{description}</span> : null}
+      {action}
     </div>
   );
 }

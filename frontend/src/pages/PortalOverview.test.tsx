@@ -15,7 +15,7 @@ vi.mock("../contexts/AuthContext", () => ({
     logout: vi.fn(),
   }),
 }));
-vi.mock("../services/api", () => ({ api: { get: vi.fn() } }));
+vi.mock("../services/api", () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 const now = new Date().toISOString();
 const previousMonth = new Date();
 previousMonth.setDate(1);
@@ -242,5 +242,20 @@ describe("Visões gerais por perfil", () => {
       await screen.findByRole("dialog", { name: "Rota da entrega" }),
     ).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/cliente/enderecos");
+    const user = userEvent.setup();
+    const dialog = within(screen.getByRole('dialog'));
+    for (const [label, value] of [
+      ['Endereço de origem', 'Rua A'], ['Bairro da origem', 'Centro'],
+      ['Endereço de destino', 'Rua B'], ['Bairro do destino', 'Aldeota'],
+    ]) await user.type(dialog.getByLabelText(label), value);
+    await user.click(dialog.getByRole('button', { name: 'Próximo' }));
+    await user.type(dialog.getByLabelText('Destinatário'), 'Lia');
+    await user.type(dialog.getByLabelText('Telefone autorizado'), '85999999999');
+    await user.type(dialog.getByLabelText('Mercadoria'), 'Livros');
+    await user.click(dialog.getByRole('button', { name: 'Próximo' }));
+    expect(dialog.getByText('Agendamento e revisão')).toBeVisible();
+    expect(api.post).not.toHaveBeenCalled();
+    await user.click(dialog.getByRole('button', { name: 'Enviar solicitação' }));
+    expect(api.post).toHaveBeenCalledTimes(1);
   });
 });

@@ -15,6 +15,7 @@ import './account.css';
 import './responsive.css';
 import './landing.css';
 import './home.css';
+import './client.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AppLayout } from './layouts/AppLayout';
@@ -131,9 +132,9 @@ const router = createBrowserRouter([
         {
           element: <RoleRoute perfis={['CLIENTE']} />,
           children: [
-            { path: '/portal', element: <ClientePortalPage /> },
-            { path: '/portal/entregas', element: <ClientePortalPage /> },
-            { path: '/portal/conta', element: <ClientePortalPage /> },
+            { path: '/portal', element: <ClientePortalPage key="/portal" /> },
+            { path: '/portal/entregas', element: <ClientePortalPage key="/portal/entregas" /> },
+            { path: '/portal/conta', element: <ClientePortalPage key="/portal/conta" /> },
             { path: '/portal/enderecos', element: <EnderecosPage /> },
             { path: '/portal/pagamentos', element: <ClientePagamentosPage /> },
             { path: '/minha-conta', element: <Navigate to="/portal/conta" replace /> },

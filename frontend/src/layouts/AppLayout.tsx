@@ -347,11 +347,14 @@ export function AppLayout() {
       }
     }
     void refresh();
+    const syncNotices = () => void refresh();
+    window.addEventListener('jsboy:notices-read', syncNotices);
     const t = setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
     }, 30000);
     return () => {
       active = false;
+      window.removeEventListener('jsboy:notices-read', syncNotices);
       clearInterval(t);
     };
   }, [operacional, location.pathname, location.search]);
@@ -361,9 +364,7 @@ export function AppLayout() {
   const isClientOverview = location.pathname === "/portal";
   const isRoleOverview = roleShell && (isCourierPortal || isClientOverview);
   const useRoleChrome = roleShell && !isRoleOverview;
-  const canRequest =
-    usuario?.perfil === "CLIENTE" &&
-    ["/portal", "/portal/entregas"].includes(location.pathname);
+  const canRequest = usuario?.perfil === "CLIENTE";
   const accountPath = operacional
     ? "/meu-perfil"
     : usuario?.perfil === "CLIENTE"
@@ -386,9 +387,7 @@ export function AppLayout() {
   const title =
     isDashboard || isCourierPortal
       ? message("navegacao.value.value", { value1: saudacao(), value2: (usuario?.nome || "").split(" ")[0] })
-      : isClientOverview
-        ? message("navegacao.ola.value", { value1: (usuario?.nome || "").split(" ")[0] })
-        : currentLabel || "JS BOY";
+      : currentLabel || "JS BOY";
   const subtitle = isDashboard
     ? message("navegacao.visao.geral.da.operacao")
     : isCourierPortal
@@ -410,16 +409,16 @@ export function AppLayout() {
         <item.icon size={19} aria-hidden="true" />
         <span>{item.label}</span>
         {item.to.endsWith('/conversas') && counts.conversas > 0 ? (
-          <b className="navBadge">{counts.conversas}</b>
+          <b className="navBadge" key={counts.conversas}>{counts.conversas}</b>
         ) : item.to.endsWith('/notificacoes') && counts.notificacoes > 0 ? (
-          <b className="navBadge">{counts.notificacoes}</b>
+          <b className="navBadge" key={counts.notificacoes}>{counts.notificacoes}</b>
         ) : null}
       </NavLink>
     );
   }
 
   return (
-    <div className={isRoleOverview ? "appShell roleOverviewShell" : useRoleChrome ? "appShell roleShell" : "appShell"}>
+    <div className={canRequest ? "appShell roleShell clientShell" : isRoleOverview ? "appShell roleOverviewShell" : useRoleChrome ? "appShell roleShell" : "appShell"}>
       <button
         className={menuOpen ? "sidebarBackdrop open" : "sidebarBackdrop"}
         type="button"
@@ -445,7 +444,7 @@ export function AppLayout() {
           </span>
           <span>
             <strong>JS BOY</strong>
-            <small>{message("navegacao.despacho")}</small>
+            <small>{message(canRequest ? "navegacao.cliente" : "navegacao.despacho")}</small>
           </span>
           <button
             ref={drawerClose}
@@ -522,7 +521,7 @@ export function AppLayout() {
             <Menu size={22} />
           </button>
           <div className="appHeaderLeft">
-            {isDashboard || isCourierPortal || isClientOverview ? (
+            {isDashboard || isCourierPortal ? (
               <span className="appHeaderSun">
                 <Sun size={20} aria-hidden="true" />
               </span>
@@ -538,54 +537,50 @@ export function AppLayout() {
               {canRequest ? (
                 <Link
                   className="portalPrimaryButton"
-                  to={location.pathname + "?solicitar=1"}
+                  to={(isClientOverview || pathname === "/portal/entregas" ? pathname : "/portal") + "?solicitar=1"}
                 >
                   <Plus size={22} />
                   {message("navegacao.solicitar.entrega")} </Link>
               ) : null}
-              {!isClientOverview ? (
-                <>
-                  <Link
-                    className="headerNotification"
-                    to={noticesPath}
-                    aria-label={
-                      message("navegacao.notificacoes") +
-                      (counts.notificacoes
-                        ? ": " + counts.notificacoes + (" " + message("navegacao.nao.lidas"))
-                        : "")
-                    }
-                  >
-                    <Bell size={24} />
-                    {counts.notificacoes > 0 ? (
-                      <b>{counts.notificacoes}</b>
-                    ) : null}
+              <Link
+                className="headerNotification"
+                to={noticesPath}
+                aria-label={
+                  message("navegacao.notificacoes") +
+                  (counts.notificacoes
+                    ? ": " + counts.notificacoes + (" " + message("navegacao.nao.lidas"))
+                    : "")
+                }
+              >
+                <Bell size={24} />
+                {counts.notificacoes > 0 ? (
+                  <b>{counts.notificacoes}</b>
+                ) : null}
+              </Link>
+              <div className={profileOpen ? "roleProfileMenu open" : "roleProfileMenu"} ref={profileMenu}>
+                <button
+                  ref={profileTrigger}
+                  className="roleProfileTrigger"
+                  type="button"
+                  aria-label={message("navegacao.menu.da.conta")}
+                  aria-expanded={profileOpen}
+                  aria-controls="role-profile-panel"
+                  onClick={() => setProfileOpen(open => !open)}
+                >
+                  <span className="roleHeaderAvatar">
+                    {iniciais(usuario?.nome)}
+                  </span>
+                  <ChevronDown size={18} />
+                </button>
+                <div className="roleProfilePanel" id="role-profile-panel" aria-hidden={!profileOpen}>
+                  <Link to={accountPath} tabIndex={profileOpen ? undefined : -1}>
+                    {operacional ? message("navegacao.meu.perfil") : message("navegacao.minha.conta")}
                   </Link>
-                  <div className={profileOpen ? "roleProfileMenu open" : "roleProfileMenu"} ref={profileMenu}>
-                    <button
-                      ref={profileTrigger}
-                      className="roleProfileTrigger"
-                      type="button"
-                      aria-label={message("navegacao.menu.da.conta")}
-                      aria-expanded={profileOpen}
-                      aria-controls="role-profile-panel"
-                      onClick={() => setProfileOpen(open => !open)}
-                    >
-                      <span className="roleHeaderAvatar">
-                        {iniciais(usuario?.nome)}
-                      </span>
-                      <ChevronDown size={18} />
-                    </button>
-                    <div className="roleProfilePanel" id="role-profile-panel" aria-hidden={!profileOpen}>
-                      <Link to={accountPath} tabIndex={profileOpen ? undefined : -1}>
-                        {operacional ? message("navegacao.meu.perfil") : message("navegacao.minha.conta")}
-                      </Link>
-                      <button type="button" tabIndex={profileOpen ? undefined : -1} onClick={handleLogout}>
-                        <LogOut size={17} />
-                        {message("navegacao.sair")} </button>
-                    </div>
-                  </div>
-                </>
-              ) : null}
+                  <button type="button" tabIndex={profileOpen ? undefined : -1} onClick={handleLogout}>
+                    <LogOut size={17} />
+                    {message("navegacao.sair")} </button>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="headerAvatarPill">

@@ -1,9 +1,11 @@
+import { MapPin } from 'lucide-react';
+import { emitToast } from '../services/toastBus';
 import { message, useLocale } from '../i18n';
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
 import { Modal } from "../components/Modal";
-import { ConfirmDialog, FeedbackMessage, LoadingState } from '../components/AsyncState';
+import { EmptyState, ConfirmDialog, FeedbackMessage, LoadingState } from '../components/AsyncState';
 
 export type Endereco = {
   id: string;
@@ -67,6 +69,7 @@ export function EnderecosPage() {
           headers: { "If-Match": String(editing.versao) },
         });
       else await api.post("/cliente/enderecos", form);
+      emitToast(message('portal.ui.saved'), 'success');
       setOpen(false);
       await load();
     } catch (r) {
@@ -92,30 +95,24 @@ export function EnderecosPage() {
       setBusy(false);
     }
   }
+  const addButton = <button className="primaryButton" onClick={() => {
+    setForm(empty);
+    setEditing(null);
+    setActionError('');
+    setOpen(true);
+  }}>{message("enderecos.incluir.endereco")}</button>;
   return (
     <main className="page addressPage">
       <section className="panelCard notificationPanel">
-        <div className="panelCardHeader">
-          <h2>{message("enderecos.enderecos.e.contatos")}</h2>
-          <button
-            className="primaryButton"
-            onClick={() => {
-              setForm(empty);
-              setEditing(null);
-              setActionError('');
-              setOpen(true);
-            }}
-          >
-            {message("enderecos.incluir.endereco")} </button>
-        </div>
+        {(items.length > 0 || error) && <div className="panelCardHeader">{addButton}</div>}
         <p>
           {message("enderecos.locais.frequentes.para.novas.solicitacoes.alteracoes.aqui.preservam.")} </p>
         {error ? <p role="alert">{error}</p> : null}
-        {loading ? <LoadingState /> : !items.length && !error ? <p>{message("enderecos.nenhum.endereco.salvo")}</p> : null}
+        {loading ? <LoadingState /> : !items.length && !error ? <EmptyState title={message("enderecos.nenhum.endereco.salvo")} action={addButton} /> : null}
         {items.map((item) => (
           <article key={item.id} className="notificationRow">
             <div>
-              <h2>{item.apelido}</h2>
+              <h2><MapPin size={18} aria-hidden /> {item.apelido}</h2>
               <p>
                 {item.endereco} · {item.bairro} · {item.cidade}/{item.estado}
               </p>

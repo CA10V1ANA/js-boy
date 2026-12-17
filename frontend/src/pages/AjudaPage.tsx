@@ -1,3 +1,4 @@
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { message, useLocale } from '../i18n';
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
@@ -10,6 +11,7 @@ import { whatsappHref } from '../utils/whatsapp';
 export function AjudaPage() {
   useLocale();
   const { usuario } = useAuth();
+  const client = usuario?.perfil === 'CLIENTE';
   const operacional = useAreaOperacional();
   const [contato, setContato] = useState<ConfiguracaoEmpresa | null>(null);
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ export function AjudaPage() {
   return (
     <main className="page">
       <section className="panelCard notificationPanel">
-        <h2>{message("ajuda.ajuda.e.contato")}</h2>
+        {!client && <h2>{message("ajuda.ajuda.e.contato")}</h2>}
         <p>
           {message("ajuda.para.duvidas.sobre.uma.entrega.use.conversar.mensagens.nao.alteram.p")} </p>
         {error ? <p role="alert">{error}</p> : null}
@@ -41,10 +43,10 @@ export function AjudaPage() {
           <>
             <h2>{contato.nomeFantasia}</h2>
             <p>{contato.horarioAtendimento}</p>
-            <div className="quickLinks">
+            <div className={client ? "contactOptions" : "quickLinks"}>
               {contato.telefone ? (
                 <a className="secondaryButton" href={`tel:${contato.telefone}`}>
-                  {message("ajuda.ligar.para")} {contato.telefone}
+                  {client && <Phone />} {message("ajuda.ligar.para")} {contato.telefone}
                 </a>
               ) : null}
               {whatsapp ? (
@@ -54,11 +56,11 @@ export function AjudaPage() {
                   rel="noopener noreferrer"
                   href={whatsapp}
                 >
-                  {message("ajuda.whatsapp.de.atendimento")} </a>
+                  {client && <MessageCircle />} {message("ajuda.whatsapp.de.atendimento")} </a>
               ) : null}
               {contato.email ? (
                 <a className="secondaryButton" href={`mailto:${contato.email}`}>
-                  {contato.email}
+                  {client && <Mail />} {contato.email}
                 </a>
               ) : null}
             </div>
@@ -67,6 +69,16 @@ export function AjudaPage() {
             ) : null}
           </>
         ) : null}
+        {client && <section className="clientFaq">
+          <h2>{message('portal.ui.faq')}</h2>
+          {[
+            ['portal.ui.how', 'portal.cliente.a.solicitacao.entra.como.solicitada.a.js.boy.revisa.rota.disponibili'],
+            ['portal.ui.pay', 'cliente.pagamentos.recebimentos.confirmados.pela.js.boy.pix.e.destinado.ao.entregador.r'],
+            ['portal.ui.help', 'conversas.abra.conversar.no.detalhe.de.uma.entrega.para.comecar'],
+          ].map(([key, answer]) => <details key={key}>
+            <summary>{message(key)}</summary><p>{message(answer)}</p>
+          </details>)}
+        </section>}
       </section>
     </main>
   );

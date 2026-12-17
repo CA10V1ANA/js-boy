@@ -53,6 +53,7 @@ export function NotificacoesPage() {
     setFeedback("");
     try {
       await api.patch(`${base}/leitura`);
+      window.dispatchEvent(new Event('jsboy:notices-read'));
       setTotalNaoLidas(0);
       setFeedback(message("notificacoes.todas.as.notificacoes.foram.marcadas.como.lidas"));
       await load();
@@ -77,7 +78,7 @@ export function NotificacoesPage() {
             <span className="notificationTitleIcon"><Bell size={20} /></span>
             <div>
               <span className="notificationEyebrow">{message("notificacoes.central.de.avisos")}</span>
-              <h2>{message("notificacoes.notificacoes")}</h2>
+              {usuario?.perfil !== 'CLIENTE' && <h2>{message("notificacoes.notificacoes")}</h2>}
               <p>{message("notificacoes.acompanhe.atualizacoes.importantes.das.suas.entregas.e.conversas")}</p>
             </div>
           </div>
@@ -168,6 +169,7 @@ export function NotificacoesPage() {
                   onClick={async () => {
                     try {
                       await api.patch(`${base}/${n.id}/leitura`);
+                      window.dispatchEvent(new Event('jsboy:notices-read'));
                       setTotalNaoLidas((total) => Math.max(0, total - 1));
                       await load();
                     } catch (r) {

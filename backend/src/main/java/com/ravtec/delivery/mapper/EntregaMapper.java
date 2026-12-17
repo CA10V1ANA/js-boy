@@ -29,6 +29,7 @@ public class EntregaMapper {
             entrega.getAreaPrecoCodigo(), entrega.getAreaPrecoNome(), entrega.getTarifaBairro(),
             entrega.isPossuiRetorno(), entrega.getTaxaRetornoAplicada(), entrega.getTempoEsperaMinutos(),
             entrega.getTaxaEsperaAplicada(), entrega.getValorNegociado(), entrega.getStatus(),
+            entrega.getVencimento(), entrega.getVencimentoAjustado(),
             entrega.getConcluidaEm(), entrega.getCriadoEm(),
             historico, entrega.getVersion(), entrega.getFormaPagamento(),
             EntregaStatusPolicy.podeEditar(entrega.getStatus()),
@@ -44,8 +45,8 @@ public class EntregaMapper {
         return new EntregaClienteResponse(
             entrega.getId(), entrega.getCodigo(), entrega.getEnderecoOrigem(), entrega.getBairroOrigem(),
             entrega.getEnderecoDestino(), entrega.getBairroDestino(), entrega.getDestinatarioNome(),
-            entrega.getDescricaoMercadoria(), entrega.getValorFinal(), entrega.getStatus(), entrega.getConcluidaEm(),
-            entrega.getCriadoEm(), historico
+            entrega.getDescricaoMercadoria(), entrega.getValorFinal(), entrega.getStatus(), entrega.getVencimento(),
+            entrega.getConcluidaEm(), entrega.getCriadoEm(), historico
         );
     }
 

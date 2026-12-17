@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import { message, useLocale } from '../i18n';
 import { emitToast, subscribeToast, ToastType } from '../services/toastBus';
 
@@ -55,6 +55,7 @@ function ToastNotice({ toast, onDismiss }: { toast: Toast; onDismiss: (id: numbe
       setFocused(true);
     }}
     onBlur={() => setFocused(false)}>
+    {toast.type === 'success' && <CircleCheck size={20} aria-hidden /> }
     <span>{toast.message}</span>
     <button type="button" className="toastDismiss" disabled={closing} aria-label={message('estado.fechar.aviso')}
       onClick={event => {

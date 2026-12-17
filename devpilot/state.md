@@ -97,3 +97,10 @@
 - Na execução Java intermediária, 145 testes passaram e três dependentes de Docker falharam na preparação do ambiente. A verificação manual da troca de senha recebeu 400 para senha incorreta e 200 para troca, mas parou no refresh por HTTP do cliente de teste. A validação integrada dos demais fluxos, os ajustes finais de bloqueio LGPD e a exclusão de canceladas da distribuição por meio de pagamento ficaram sem nova execução por pedido do usuário. Nenhuma homologação ou publicação foi executada.
 - Integração posterior sobre `755b093`, com a logo oficial de 2026, o ponto de entrada atualizado, o novo fluxo de recuperação de acesso, os relatórios agregados e as migrations V23 a V26 vindas do remoto. O registro completo está em [docs/auditoria-web-api-2026-12-10.md](../docs/auditoria-web-api-2026-12-10.md). A integração seguiu sem nova rodada de testes.
 - A Vercel recebeu `628aa26`, mas o TypeScript reprovou o build por uma importação duplicada de `emitToast` em `api.test.ts`. A duplicata foi removida e `VITE_API_URL=/backend npm run build` passou localmente. A suíte de testes permaneceu sem nova execução.
+
+## 2026-12-17 — Portal do cliente e vencimento
+
+- Tema claro e escuro do cliente, acompanhamento, filtros, detalhes em painel lateral e solicitação em três etapas. Corrigido envio antecipado ao avançar para a revisão.
+- V27 adiciona uma data opcional por entrega. Sem ajuste do proprietário, o vencimento acompanha o início da janela no fuso do agendamento. Sem data, não há vencimento. Nenhum lançamento é criado por esse cálculo.
+- Frontend com Node 24 passou no build (aviso de tamanho de bundle) e em 147 testes. Edge com API simulada em desktop e celular cobriu solicitação, cancelamento, endereço, avisos, filtros, temas, estados vazios e redução de movimento.
+- Suíte Java iniciada antes do adiamento dos testes de backend. 148 passaram e 3 tiveram erro de infraestrutura Docker. Integração PostgreSQL/Flyway e homologação com a API real pendentes.

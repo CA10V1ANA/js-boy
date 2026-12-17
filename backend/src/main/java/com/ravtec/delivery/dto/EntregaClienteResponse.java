@@ -17,6 +17,7 @@ public record EntregaClienteResponse(
     String descricaoMercadoria,
     BigDecimal valorFinal,
     StatusEntrega status,
+    java.time.LocalDate vencimento,
     OffsetDateTime concluidaEm,
     OffsetDateTime criadoEm,
     List<HistoricoClienteResponse> historico

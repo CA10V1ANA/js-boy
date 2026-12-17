@@ -30,6 +30,7 @@ export type HistoricoEntrega = {
   statusAnterior?: StatusEntrega; novoStatus: StatusEntrega; usuarioResponsavelNome: string; alteradoEm: string;
 };
 export type Entrega = {
+  vencimento?: string | null; vencimentoAjustado?: string | null;
   id: string; codigo: string; clienteId: string; clienteNome: string; entregadorId?: string; entregadorNome?: string;
   enderecoOrigem: string; bairroOrigem: string; enderecoDestino: string; bairroDestino: string;
   destinatarioNome: string; destinatarioTelefone: string; descricaoMercadoria: string; observacoes?: string;
@@ -50,6 +51,7 @@ export type EntregaOperacional = {
   versao: number;
 };
 export type EntregaCliente = {
+  vencimento?: string | null;
   id: string; codigo: string; enderecoOrigem: string; bairroOrigem: string; enderecoDestino: string;
   bairroDestino: string; destinatarioNome: string; descricaoMercadoria: string; valorFinal: number;
   status: StatusEntrega; concluidaEm?: string; criadoEm: string;
@@ -61,6 +63,7 @@ export type ResumoEntregador = {
   valorRecebidoHoje?: number;
 };
 export type EntregaForm = {
+  vencimentoAjustado?: string;
   clienteId: string; entregadorId: string; enderecoOrigem: string; bairroOrigem: string;
   enderecoDestino: string; bairroDestino: string; destinatarioNome: string; destinatarioTelefone: string;
   descricaoMercadoria: string; observacoes: string; distanciaKm: string; valorFinal: string; observacaoValorManual: string;

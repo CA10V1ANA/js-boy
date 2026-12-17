@@ -40,6 +40,8 @@ public record EntregaResponse(
     BigDecimal taxaEsperaAplicada,
     BigDecimal valorNegociado,
     StatusEntrega status,
+    java.time.LocalDate vencimento,
+    java.time.LocalDate vencimentoAjustado,
     OffsetDateTime concluidaEm,
     OffsetDateTime criadoEm,
     List<HistoricoEntregaResponse> historico,

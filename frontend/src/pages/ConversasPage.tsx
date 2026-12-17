@@ -1,3 +1,4 @@
+import { SearchInput } from '../components/ClientControls';
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { message, useLocale } from '../i18n';
@@ -295,6 +296,9 @@ export function ConversasPage() {
             <p>{message("conversas.converse.sobre.suas.entregas")}</p>
           </div>
         </header>
+        {usuario?.perfil === 'CLIENTE' ?
+          <SearchInput label={message("conversas.buscar.conversa")} placeholder={message("conversas.buscar.por.cliente.ou.entrega")}
+            value={busca} onChange={value => filtro("busca", value)} /> :
         <label className="conversationSearch">
           <Search size={16} aria-hidden="true" />
           <input
@@ -303,7 +307,7 @@ export function ConversasPage() {
             value={busca}
             onChange={(e) => filtro("busca", e.target.value)}
           />
-        </label>
+        </label>}
         <div className="segmentedControl conversationFilters">
           <button
             aria-pressed={!naoLidas}

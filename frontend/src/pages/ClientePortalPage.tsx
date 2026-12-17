@@ -1,10 +1,12 @@
+import { clientBalances, dueDate, firstDue } from '../utils/clientBalances';
+import { FilterChips, SearchInput, StatusTimeline } from '../components/ClientControls';
+import { emitToast } from '../services/toastBus';
 import { domainLabel } from '../i18n/domain';
 import { getLocale } from '../preferences';
 import { formatMoney, message, useLocale } from '../i18n';
 import {
   AcompanhamentoResumo,
   PortalMetric,
-  PortalPriority,
   PortalQuickActions,
   PortalStatus,
   operationalDay,
@@ -97,15 +99,6 @@ const date = (value: string) =>
     timeStyle: "short",
   }).format(new Date(value));
 const statusLabel = domainLabel;
-function statusClass(status: StatusEntrega) {
-  if (status === "ENTREGUE") return "statusBadge active";
-  if (status === "CANCELADA" || status === "FALHA_OPERACIONAL")
-    return "statusBadge danger";
-  if (["COLETADA", "EM_ROTA", "EM_DEVOLUCAO"].includes(status))
-    return "statusBadge progress";
-  return "statusBadge pending";
-}
-
 function localDatetime(v?: string) {
   if (!v) return undefined;
   const d = new Date(v);
@@ -216,10 +209,7 @@ export function ClientePortalPage() {
       setRequest(emptyRequest);
       setRequestOpen(false);
       setRequestStep(1);
-      setFeedback({
-        tone: "success",
-        text: message("portal.cliente.solicitacao.recebida.a.js.boy.fara.a.analise.antes.de.confirmar.a.en"),
-      });
+      emitToast(message('portal.ui.review'), 'success');
       await load();
     } catch (reason) {
       showError(
@@ -349,24 +339,15 @@ export function ClientePortalPage() {
   }
   async function loadDetail(deliveryId: string) {
     if (detailLoading) return;
-    if (detail[deliveryId]) {
-      setDetail((current) => {
-        const copy = { ...current };
-        delete copy[deliveryId];
-        return copy;
-      });
-      return;
-    }
     setDetailLoading(deliveryId);
     try {
       const [proofs, occurrences] = await Promise.all([
         api.get<Comprovante[]>(`/cliente/entregas/${deliveryId}/comprovantes`),
         api.get<Ocorrencia[]>(`/cliente/entregas/${deliveryId}/ocorrencias`).then(({ data }) => data, () => null),
       ]);
-      setDetail((current) => ({
-        ...current,
+      setDetail({
         [deliveryId]: { ocorrencias: occurrences, comprovantes: proofs.data },
-      }));
+      });
     } catch (reason) {
       showError(
         apiErrorMessage(reason, message("portal.cliente.nao.foi.possivel.carregar.os.detalhes")),
@@ -378,6 +359,9 @@ export function ClientePortalPage() {
 
   useEffect(() => {
     const id = params.get("entrega");
+    if (id) {
+      setBusca(''); setStatusFiltro(''); setInicio(''); setFim('');
+    }
     if (data && id && data.entregas.some((e) => e.id === id) && !detail[id])
       void loadDetail(id);
   }, [data, params.get("entrega")]);
@@ -396,21 +380,9 @@ export function ClientePortalPage() {
     const deliveries = data?.entregas || [];
     const payments = data?.pagamentos || [];
     const month = operationalDay(new Date()).slice(0, 7);
-    const balances = deliveries
-      .filter((e) => e.status !== "CANCELADA")
-      .map((e) =>
-        Math.max(
-          0,
-          e.valorFinal -
-            payments
-              .filter((p) => p.entregaId === e.id)
-              .reduce(
-                (sum, p) => sum + (p.tipo === "ESTORNO" ? -p.valor : p.valor),
-                0,
-              ),
-        ),
-      );
+    const balances = clientBalances(deliveries, payments);
     return {
+      due: firstDue(balances),
       active: deliveries.filter(
         (e) => !finalStatuses.includes(e.status) && e.status !== "SOLICITADA",
       ).length,
@@ -426,8 +398,8 @@ export function ClientePortalPage() {
           operationalDay(finished).startsWith(month)
         );
       }).length,
-      pending: balances.reduce((sum, saldo) => sum + saldo, 0),
-      pendingCount: balances.filter((saldo) => saldo > 0).length,
+      pending: balances.reduce((sum, { saldo }) => sum + saldo, 0),
+      pendingCount: balances.filter(({ saldo }) => saldo > 0).length,
     };
   }, [data]);
 
@@ -462,10 +434,17 @@ export function ClientePortalPage() {
     ) ||
     data.entregas.find((e) => e.status === "SOLICITADA");
 
+  const filtered = Boolean(busca || statusFiltro || inicio || fim);
+  const requestButton = <button type="button" className="primaryButton" onClick={openRequest}>
+    {message('navegacao.solicitar.entrega')}
+  </button>;
   const deliveryList = (deliveries: EntregaCliente[]) =>
     deliveries.length === 0 ? (
       <EmptyState
-        title={message("portal.cliente.nenhuma.entrega.vinculada")}
+        action={filtered ? <button className="secondaryButton" onClick={() => {
+          setBusca(''); setStatusFiltro(''); setInicio(''); setFim('');
+        }}>{message('portal.ui.clear')}</button> : requestButton}
+        title={message(filtered ? 'portal.ui.empty' : 'portal.cliente.nenhuma.entrega.vinculada')}
         description={message("portal.cliente.suas.solicitacoes.e.entregas.aparecerao.aqui")}
       />
     ) : (
@@ -499,10 +478,9 @@ export function ClientePortalPage() {
                     : money(delivery.valorFinal)}
                 </strong>
               </div>
-              <span className={statusClass(delivery.status)}>
-                {statusLabel(delivery.status)}
-              </span>
+              <PortalStatus status={delivery.status} />
             </div>
+            <StatusTimeline status={delivery.status} />
 
             <div className="roleDeliveryActions">
               {delivery.status === "SOLICITADA" ? (
@@ -543,15 +521,22 @@ export function ClientePortalPage() {
                 onClick={() => void loadDetail(delivery.id)}
               >
                 <Route size={16} />{" "}
-                {detail[delivery.id]
-                  ? message("portal.cliente.ocultar.detalhes")
-                  : detailLoading === delivery.id
+                {detailLoading === delivery.id
                     ? message("portal.cliente.carregando")
                     : message("portal.cliente.acompanhar.entrega")}
               </button>
             </div>
             {detail[delivery.id] ? (
-              <>
+              <Modal drawer open title={delivery.codigo} onClose={() => {
+                setDetail({});
+                if (params.has('entrega')) navigate('/portal/entregas', { replace: true });
+              }}>
+                <div className="drawerIntro">
+                  <PortalStatus status={delivery.status} />
+                  <Link className="secondaryButton" to={`/conversas?entrega=${delivery.id}`}>{message('portal.cliente.conversar')}</Link>
+                </div>
+                <p>{delivery.enderecoOrigem} → {delivery.enderecoDestino}</p>
+                {delivery.status !== 'CANCELADA' && delivery.vencimento && <p>{message('portal.ui.due')} · {dueDate(delivery.vencimento)}</p>}
                 <OperacaoEntrega entregaId={delivery.id} />
                 <div className="clientDeliveryDetail">
                   <div className="deliveryTimeline">
@@ -597,7 +582,7 @@ export function ClientePortalPage() {
                       : null}
                   </div>
                 </div>
-              </>
+              </Modal>
             ) : null}
           </article>
         ))}
@@ -611,24 +596,35 @@ export function ClientePortalPage() {
       ) : null}
       {tab === "RESUMO" ? (
         <>
-          <PortalPriority
-            icon={Package}
-            tone={entregaAcompanhada ? 'active' : undefined}
-            title={message('portal.resumo.acompanhe.sua.entrega')}
-            description={entregaAcompanhada ? (
-              <>
-                <strong>{entregaAcompanhada.codigo}</strong>
-                <PortalStatus status={entregaAcompanhada.status} />
-              </>
-            ) : (
-              <p>{message('portal.resumo.nenhuma.entrega.em.andamento.suas.proximas.solicitacoes.aparecerao.a')}</p>
-            )}
-            actions={entregaAcompanhada && (
-              <Link className="portalOutlineButton" to={`/portal/entregas?entrega=${entregaAcompanhada.id}`}>
-                {message('portal.resumo.ver.detalhes')} <ChevronRight size={18} aria-hidden="true" />
+          <section className="clientHero">
+            <svg viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M-20 270 C180 190 260 300 430 205 S720 60 930 120" />
+              <path pathLength="1" d="M-20 90 C200 150 380 40 560 110 S800 230 930 180" />
+              <circle cx="430" cy="205" r="6" fill="#f5b301"/>
+            </svg>
+            <div>
+              <h2>{message('navegacao.ola.value', { value1: titleCase(data.cliente.nome.split(' ')[0]) })}</h2>
+              <p>{entregaAcompanhada ? <>
+                <strong>{entregaAcompanhada.codigo} · {entregaAcompanhada.status === 'SOLICITADA'
+                  ? message('portal.resumo.aguardando.orcamento') : domainLabel(entregaAcompanhada.status)}</strong>
+                <br />{entregaAcompanhada.bairroOrigem} → {entregaAcompanhada.bairroDestino}
+              </> : message('portal.cliente.suas.solicitacoes.e.entregas.aparecerao.aqui')}</p>
+              {requestButton}
+            </div>
+            <div className="heroTotals">
+              <h3>{new Intl.DateTimeFormat(getLocale(), { month: "long", year: "numeric" }).format(new Date())}</h3>
+              <div>{message('entregador.faturamento.entregas.concluidas')}<b>{summary.delivered}</b></div>
+              <div>{message('portal.cliente.em.andamento')}<b>{summary.active}</b></div>
+              <Link to="/portal/pagamentos">
+                {message(summary.due && summary.due.date < operationalDay(new Date()) ? 'portal.ui.late' : 'portal.ui.next')}
+                <b>{summary.due ? dueDate(summary.due.date) + ' · ' + money(summary.due.amount) : '—'}</b>
               </Link>
-            )}
-          />
+            </div>
+          </section>
+          {entregaAcompanhada ? <AcompanhamentoResumo entrega={entregaAcompanhada} /> :
+            <EmptyState title={message('portal.resumo.acompanhe.sua.entrega')}
+              description={message('portal.resumo.nenhuma.entrega.em.andamento.suas.proximas.solicitacoes.aparecerao.a')}
+              action={<Link className="portalTextLink" to="/portal/entregas">{message('navegacao.minhas.entregas')} →</Link>} />}
           <PortalQuickActions items={[
             { to: '/portal/entregas', icon: Package, tone: 'yellow', label: message('navegacao.minhas.entregas') },
             { to: '/portal/pagamentos', icon: DollarSign, tone: 'green', label: message('pagamento.aba.esquerda') },
@@ -638,28 +634,28 @@ export function ClientePortalPage() {
           <section aria-labelledby="client-overview-metrics">
             <h2 className="sectionTitle" id="client-overview-metrics">{message('portal.cliente.resumo.das.suas.entregas')}</h2>
             <div className="metricGrid">
-              <PortalMetric
+              <PortalMetric animate
                 icon={Package}
                 tone="yellow"
                 label={message("portal.cliente.em.andamento")}
                 value={summary.active}
                 hint={message("portal.cliente.em.rota.ou.em.coleta")}
               />
-              <PortalMetric
+              <PortalMetric animate
                 icon={FileText}
                 tone="navy"
                 label={message("portal.cliente.aguardando.orcamento")}
                 value={summary.route}
                 hint={message("portal.cliente.aguardando.confirmacao")}
               />
-              <PortalMetric
+              <PortalMetric animate
                 icon={CheckCircle2}
                 tone="green"
                 label={message("portal.cliente.concluidas.no.mes")}
                 value={summary.delivered}
                 hint={message("portal.cliente.entregas.finalizadas.neste.mes")}
               />
-              <PortalMetric
+              <PortalMetric animate
                 icon={DollarSign}
                 tone="blue"
                 label={message("portal.cliente.pagamentos.pendentes")}
@@ -674,7 +670,7 @@ export function ClientePortalPage() {
           </section>
           <div className="portalOverviewColumns">
             <div className="portalOverviewMain">
-              {entregaAcompanhada && <AcompanhamentoResumo entrega={entregaAcompanhada} />}
+
               <section className="portalPanel recentHistoryPanel">
                 <div className="portalPanelHeading">
                   <h2>{message("portal.cliente.historico.recente")}</h2>
@@ -737,34 +733,13 @@ export function ClientePortalPage() {
         </>
       ) : null}
       {tab === "ENTREGAS" ? (
-        <section className="panelCard">
-          <div className="panelCardHeader roleListHeader">
-            <div>
-              <h2>{message("portal.cliente.minhas.entregas")}</h2>
-              <p>{message("portal.cliente.historico.rota.e.recebimentos.da.operacao")}</p>
-            </div>
-            <label>
-              {message("portal.cliente.buscar.entrega")} <input
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder={message("portal.cliente.identificador.destino.ou.status")}
-              />
-            </label>
-          </div>
-          <div className="deliveryFilters">
-            <label>
-              {message("portal.cliente.status")} <select
-                value={statusFiltro}
-                onChange={(e) => setStatusFiltro(e.target.value)}
-              >
-                <option value="">{message("portal.cliente.todos")}</option>
-                {[...new Set(data.entregas.map((e) => e.status))].map((s) => (
-                  <option key={s} value={s}>
-                    {statusLabel(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <section className="clientOrders">
+          <div className="clientFilters">
+            <SearchInput label={message('portal.cliente.buscar.entrega')} value={busca} onChange={setBusca}
+              placeholder={message('portal.cliente.identificador.destino.ou.status')} />
+            <FilterChips label={message('portal.cliente.status')} value={statusFiltro} onChange={setStatusFiltro}
+              options={[[ '', message('portal.cliente.todos') ],
+                ...Array.from(new Set(data.entregas.map(e => e.status)), (status): [string, string] => [status, statusLabel(status)])]} />
             <label>
               {message("portal.cliente.de")} <input
                 type="date"
@@ -783,7 +758,7 @@ export function ClientePortalPage() {
           {deliveryList(
             data.entregas.filter(
               (e) =>
-                [e.codigo, e.destinatarioNome, e.enderecoDestino, e.status]
+                [e.codigo, e.destinatarioNome, e.enderecoDestino, e.status, statusLabel(e.status)]
                   .join(" ")
                   .toLowerCase()
                   .includes(busca.toLowerCase()) &&
@@ -871,6 +846,7 @@ export function ClientePortalPage() {
                 { motivo: motivoCancelamento },
                 { headers: { "If-Match": String(cancelamento.versao) } },
               );
+              emitToast(message('servidor.entrega.cancelada'), 'success');
               setCancelamento(null);
               await load();
             } catch (r) {
@@ -920,6 +896,7 @@ export function ClientePortalPage() {
               <span>{message("portal.cliente.etapa")} {requestStep} {message("portal.cliente.de.3")}</span>
               {requestStep < 3 ? (
                 <button
+                  key="next"
                   className="darkButton"
                   type="button"
                   onClick={advanceRequest}
@@ -929,6 +906,7 @@ export function ClientePortalPage() {
               ) : (
                 <button
                   className="primaryButton"
+                  key="send"
                   form="client-request-form"
                   type="submit"
                   disabled={sending}
@@ -952,6 +930,15 @@ export function ClientePortalPage() {
           <span
             className={`wizardStepBar ${requestStep === 3 ? "done" : ""}`}
           />
+        </div>
+        <div className="clientReview" aria-live="polite">
+          <span>{request.enderecoOrigem || message('portal.cliente.endereco.de.origem')} → {request.enderecoDestino || message('portal.cliente.endereco.de.destino')}</span>
+          {request.destinatarioNome && <strong>{request.destinatarioNome} · {request.descricaoMercadoria}</strong>}
+          {requestStep === 3 && <span>
+            {domainLabel(request.formaPagamento)} · {request.agendadaInicio
+              ? message('portal.ui.due') + ' · ' + dueDate(request.agendadaInicio.slice(0, 10))
+              : message('portal.ui.none')}
+          </span>}
         </div>
         {requestStep === 1 && <div className="quickLinks">
           <label>

@@ -10,6 +10,7 @@ type ModalProps = {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  drawer?: boolean;
   maxWidth?: number;
 };
 
@@ -115,6 +116,7 @@ export function Modal({
   title,
   children,
   footer,
+  drawer,
   maxWidth = 580,
 }: ModalProps) {
   useLocale();
@@ -123,7 +125,7 @@ export function Modal({
 
   return (
     <DialogSurface open={open} onClose={onClose} labelId={titleId} initialFocus={closeRef}
-      className="modalPanel" style={{ maxWidth }} backdropDismiss>
+      className={drawer ? "modalPanel clientDrawer" : "modalPanel"} style={{ maxWidth }} backdropDismiss>
         <div className="modalHeader">
           <div>
             {eyebrow ? <span className="modalEyebrow">{eyebrow}</span> : null}

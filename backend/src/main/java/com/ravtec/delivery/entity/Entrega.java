@@ -2,6 +2,8 @@ package com.ravtec.delivery.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +79,15 @@ public class Entrega extends BaseEntity {
     private FormaPagamento formaPagamento = FormaPagamento.PIX;
     private OffsetDateTime concluidaEm;
     private OffsetDateTime rotaAlteradaEm;
+    private LocalDate vencimentoAjustado;
     private OffsetDateTime agendadaInicio;
+
+    public LocalDate getVencimento() {
+        if (vencimentoAjustado != null || agendadaInicio == null) return vencimentoAjustado;
+        var zona = fusoHorario == null || fusoHorario.isBlank() ? "America/Fortaleza" : fusoHorario;
+        return agendadaInicio.atZoneSameInstant(ZoneId.of(zona)).toLocalDate();
+    }
+
     private OffsetDateTime agendadaFim;
     @Column(length = 60)
     private String fusoHorario;

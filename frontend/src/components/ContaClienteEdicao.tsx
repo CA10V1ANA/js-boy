@@ -1,3 +1,4 @@
+import { emitToast } from '../services/toastBus';
 import { message, useLocale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, MapPin, Save, UserRound } from 'lucide-react';
@@ -40,6 +41,7 @@ export function ContaClienteEdicao({ cliente, onChange }: { cliente: Cliente; on
           }, { headers: { 'If-Match': cliente.versao } });
           setForm(draft(data)); onChange(data); atualizarPerfil({ nome: data.nome, email: data.email || form.email });
           setFeedback(message('conta.edicao.salvo'));
+          emitToast(message('conta.edicao.salvo'), 'success');
         } catch (reason) { setError(apiErrorMessage(reason, message('conta.edicao.erro'))); }
         finally { setBusy(false); }
       }}>

@@ -1,7 +1,7 @@
 import { getLocale } from '../preferences';
 import { formatMoney as portalMoney, message, useLocale } from '../i18n';
 import {
-  CheckCircle2,
+  ChevronRight,
   MapPin,
   Package,
 } from "lucide-react";
@@ -10,6 +10,7 @@ import type { EntregaCliente, StatusEntrega } from "../types";
 import type { Parada } from "../types/p2";
 import { useId, useMemo } from "react";
 import type { ReactNode } from "react";
+import { Counter, StatusTimeline } from './ClientControls';
 import { Link } from "react-router-dom";
 import { useApiResource } from "../hooks/useApiResource";
 import { apiErrorMessage } from "../services/apiError";
@@ -60,6 +61,7 @@ export function PortalStatus({ status }: { status: StatusEntrega }) {
   return <span className={`portalStatus ${tone}`}>{getStatusNames()[status]}</span>;
 }
 export function PortalMetric({
+  animate,
   icon: Icon,
   tone,
   label,
@@ -70,13 +72,14 @@ export function PortalMetric({
   tone: "yellow" | "green" | "blue" | "navy";
   label: string;
   value: string | number;
+  animate?: boolean;
   hint: string;
 }) {
   return (
     <article className="metricCard overviewMetric">
       <div className={`metricIcon tone-${tone}`}><Icon size={19} aria-hidden="true" /></div>
       <span>{label}</span>
-      <strong className={typeof value === 'string' ? 'smaller' : undefined}>{value}</strong>
+      <strong className={typeof value === 'string' ? 'smaller' : undefined}>{animate && typeof value === 'number' ? <Counter value={value} /> : value}</strong>
       <div className="metricDelta">{hint}</div>
     </article>
   );
@@ -184,19 +187,13 @@ export function AcompanhamentoResumo({
 }) {
   useLocale();
   const { paradas, error } = useOverviewRoute(entrega.id);
-  const coleta = [...entrega.historico]
-    .reverse()
-    .find((h) => h.novoStatus === "COLETADA");
-  const coletada = entrega.status === 'COLETADA' ||
-    !!coleta ||
-    !!paradas?.some((p) => p.tipo === "COLETA" && p.status === "CONCLUIDA");
-  const emRota = ["EM_ROTA", "EM_DEVOLUCAO", "TENTATIVA_FALHOU"].includes(
-    entrega.status,
-  );
   return (
     <section className="portalPanel trackingPanel">
       <div className="portalPanelHeading">
-        <h2>{message("portal.resumo.rota.da.entrega")}</h2>
+        <h2>{message("portal.resumo.acompanhe.sua.entrega")}</h2>
+        <Link className="portalTextLink" to={`/portal/entregas?entrega=${entrega.id}`}>
+          {message('portal.resumo.ver.detalhes')} <ChevronRight size={16} />
+        </Link>
       </div>
       <div className="trackingColumns">
         <div>
@@ -207,43 +204,13 @@ export function AcompanhamentoResumo({
           <p className="portalMuted">
             {message("portal.resumo.solicitada.em")} {portalDate(entrega.criadoEm)}
           </p>
-          <ol className="portalTrackingTimeline">
-            <li className={coletada ? "done" : "current"}>
-              <span>{coletada ? <CheckCircle2 size={21} /> : null}</span>
-              <div>
-                <strong>{coletada ? message("portal.resumo.coleta.realizada") : message("portal.resumo.coleta")}</strong>
-                <p>
-                  {coleta
-                    ? portalDate(coleta.alteradoEm)
-                    : coletada
-                      ? message("portal.resumo.coleta.concluida")
-                      : message("portal.resumo.aguardando.coleta.2")}
-                </p>
-              </div>
-            </li>
-            <li className={emRota || entrega.status === 'COLETADA' ? "current" : "pending"}>
-              <span />
-              <div>
-                <strong>
-                  {emRota ? getStatusNames()[entrega.status] : message("portal.resumo.em.rota")}
-                </strong>
-                <p>
-                  {emRota
-                    ? entrega.status !== "EM_ROTA"
-                      ? message("portal.resumo.consulte.o.historico.para.acompanhar.a.retomada")
-                      : message("portal.resumo.sua.entrega.esta.em.transito")
-                    : message("portal.resumo.aguardando.inicio.da.rota")}
-                </p>
-              </div>
-            </li>
-            <li className="pending">
-              <span />
-              <div>
-                <strong>{message("portal.resumo.entregue")}</strong>
-                <p>{message("portal.resumo.aguardando.conclusao")}</p>
-              </div>
-            </li>
-          </ol>
+          <StatusTimeline status={entrega.status} />
+          <svg className="clientRoute" viewBox="0 0 720 150" aria-hidden="true">
+            <path pathLength="1" d="M40 118 C180 40 300 132 430 74 S620 30 680 44" fill="none" stroke="var(--accent)" strokeWidth="5"/>
+            <circle cx="40" cy="118" r="11" fill="var(--surface)" stroke="var(--ink)" strokeWidth="5"/>
+            <rect x="668" y="32" width="24" height="24" rx="7" fill="var(--accent)"/>
+          </svg>
+          <div className="routeEnds"><span>{entrega.bairroOrigem}</span><span>{entrega.bairroDestino}</span></div>
         </div>
         <div className="trackingRoute">
           {error ? (

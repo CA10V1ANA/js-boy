@@ -1,3 +1,6 @@
+import { FilterChips } from '../components/ClientControls';
+import { clientBalances, dueDate } from '../utils/clientBalances';
+import { Link } from 'react-router-dom';
 import { getLocale } from '../preferences';
 import { formatMoney, message, useLocale } from '../i18n';
 import { domainLabel } from '../i18n/domain';
@@ -7,7 +10,7 @@ import { OperacaoEntrega } from "../components/OperacaoEntrega";
 import { api } from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
 import { EntregaCliente, Pagamento } from "../types";
-import { LoadingState } from "../components/AsyncState";
+import { EmptyState, LoadingState } from "../components/AsyncState";
 
 export function ClientePagamentosPage() {
   useLocale();
@@ -42,22 +45,9 @@ export function ClientePagamentosPage() {
       active = false;
     };
   }, []);
-  const items = entregas
-    .filter((e) => e.status !== "CANCELADA" && e.status !== "SOLICITADA")
-    .map((e) => {
-      const registros = pagamentos.filter((p) => p.entregaId === e.id);
-      const recebido = registros.reduce(
-        (s, p) => s + (p.tipo === "ESTORNO" ? -p.valor : p.valor),
-        0,
-      );
-      return {
-        e,
-        registros,
-        recebido,
-        saldo: Math.max(0, e.valorFinal - recebido),
-      };
-    })
-    .filter(
+  const balances = clientBalances(entregas, pagamentos);
+  const today = operationalDay(new Date());
+  const items = balances.filter(
       ({ e, saldo }) =>
         !(
           (situacao === "PENDENTES" && saldo === 0) ||
@@ -69,20 +59,16 @@ export function ClientePagamentosPage() {
   return (
     <main className="page">
       <section className="panelCard notificationPanel">
-        <h2>{message("cliente.pagamentos.pagamentos")}</h2>
+
         <p>
           {message("cliente.pagamentos.recebimentos.confirmados.pela.js.boy.pix.e.destinado.ao.entregador.r")} </p>
-        <div className="deliveryFilters">
-          <label>
-            {message("cliente.pagamentos.situacao")} <select
-              value={situacao}
-              onChange={(e) => setSituacao(e.target.value)}
-            >
-              <option value="TODAS">{message("cliente.pagamentos.todas")}</option>
-              <option value="PENDENTES">{message("cliente.pagamentos.pendentes")}</option>
-              <option value="QUITADAS">{message("cliente.pagamentos.quitadas")}</option>
-            </select>
-          </label>
+        <div className="clientFilters">
+          <FilterChips label={message('cliente.pagamentos.situacao')} value={situacao} onChange={setSituacao}
+            options={[
+              ['TODAS', message('cliente.pagamentos.todas')],
+              ['PENDENTES', message('cliente.pagamentos.pendentes')],
+              ['QUITADAS', message('cliente.pagamentos.quitadas')],
+            ]} />
           <label>
             {message("cliente.pagamentos.solicitada.a.partir.de")} <input
               type="date"
@@ -103,7 +89,11 @@ export function ClientePagamentosPage() {
         ) : error ? (
           <p role="alert">{error}</p>
         ) : !items.length ? (
-          <p>{message("cliente.pagamentos.nenhuma.entrega.neste.filtro")}</p>
+          <EmptyState title={message("cliente.pagamentos.nenhuma.entrega.neste.filtro")}
+            action={balances.length ? <button className="secondaryButton" onClick={() => {
+              setSituacao('TODAS'); setInicio(''); setFim('');
+            }}>{message('portal.ui.clear')}</button> :
+              <Link className="portalTextLink" to="/portal/entregas">{message('navegacao.minhas.entregas')} →</Link>} />
         ) : (
           items.map(({ e, registros, recebido, saldo }) => (
             <article className="paymentDetails" key={e.id}>
@@ -113,7 +103,11 @@ export function ClientePagamentosPage() {
                 aria-expanded={aberta === e.id}
                 onClick={() => setAberta(aberta === e.id ? null : e.id)}
               >
-                <strong>{e.codigo}</strong>
+                <strong>{e.codigo}
+                  <small className={saldo > 0 && e.vencimento && e.vencimento < today ? 'overdue' : ''}>
+                    {e.vencimento ? message(saldo > 0 && e.vencimento < today ? 'portal.ui.late' : 'portal.ui.due') + ' · ' + dueDate(e.vencimento) : message('portal.ui.none')}
+                  </small>
+                </strong>
                 <span>{message("cliente.pagamentos.devido")} {formatMoney(e.valorFinal)}</span>
                 <span>{message("cliente.pagamentos.recebido")} {formatMoney(recebido)}</span>
                 <span>{message("cliente.pagamentos.saldo")} {formatMoney(saldo)}</span>

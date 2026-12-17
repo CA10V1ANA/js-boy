@@ -78,6 +78,7 @@ public class SolicitacaoEntregaClienteService {
             entrega.getDescricaoMercadoria(),
             entrega.getValorFinal(),
             entrega.getStatus(),
+            entrega.getVencimento(),
             entrega.getConcluidaEm(),
             entrega.getCriadoEm(),
             criada
