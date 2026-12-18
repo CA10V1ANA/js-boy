@@ -45,7 +45,7 @@ Use [ops/railway-supabase.env.example](../ops/railway-supabase.env.example) como
 | Notificações | `APP_NOTIFICATIONS_PROVIDER=disabled` mantém os avisos no portal |
 | Fluxo atual | `APP_PROOF_OTP_PROVIDER=disabled`; nenhuma credencial Twilio é obrigatória |
 
-O cadastro público libera o acesso com a senha escolhida. A opção **Esqueci minha senha** registra um pedido no painel do proprietário. Após confirmar a identidade da pessoa pelo contato que já conhece, o proprietário define uma senha temporária e repassa a nova senha fora do painel. Oriente a pessoa a trocá-la em **Minha conta** depois de entrar.
+O cadastro público libera o acesso com a senha escolhida. A opção **Esqueci minha senha** registra um pedido no painel do proprietário. Após confirmar a identidade do cliente, o proprietário autoriza a troca e envia um código de uso único pelo contato cadastrado. O cliente escolhe a própria senha em **Já tenho um código** dentro de 15 minutos. Se o código expirar ou for perdido, o cliente deve fazer outro pedido. A senha temporária permanece disponível para entregadores.
 
 Em um banco **novo e vazio**, ative `APP_BOOTSTRAP_OWNER_ENABLED=true` uma única vez, com `SEED_OWNER_EMAIL` e senha de pelo menos 12 caracteres e no máximo 72 bytes UTF-8. O bootstrap funciona em staging/prod com ativação explícita, recusa população conflitante e não substitui usuários existentes. Após validar o login inicial, desligue a flag e remova as variáveis de seed. Em banco já utilizado, preserve a conta e o procedimento de recuperação; não force reinicialização.
 
@@ -63,7 +63,7 @@ Use variáveis separadas para homologação e produção. Preview automático em
 
 Execute com dados fictícios e três contas vinculadas:
 
-1. Cadastro e login imediato, renovação depois de expirar o JWT, pedido de recuperação pelo painel do proprietário, revogação dos tokens de renovação anteriores e acesso com a senha temporária. Confira também a negação para conta desativada e UUID de outro cliente.
+1. Cadastro e login imediato, renovação depois de expirar o JWT, pedido de recuperação pelo site, autorização pelo proprietário, troca pelo cliente, revogação das sessões anteriores e acesso com a nova senha. Confira também a negação para conta desativada e UUID de outro cliente.
 2. Cliente solicita entrega, vê apenas seus serviços e não consegue confirmar recebimento ou finalizar por chamada direta.
 3. Proprietário aprova preço, inclusive orçamento pendente, cria rota com vários locais e designa entregador.
 4. Entregador conclui paradas na ordem, registra ocorrência válida e só opera suas entregas.

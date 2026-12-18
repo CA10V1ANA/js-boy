@@ -110,3 +110,7 @@
 - Portal com logo oficial isolada, navegação responsiva, telas e animações do modelo com movimento reduzido e sem repetição contínua. Solicitação em quatro etapas, ajuste de vencimento preservado e prioridade nas observações.
 - API do cliente retorna primeiro nome do entregador, fim da janela e ajuste do vencimento. V27 confirmada no Supabase após ativar Flyway em produção. Nenhuma migration adicional nesta revisão.
 - Build frontend com aviso de tamanho do pacote principal e 147 testes passando. Edge com API simulada cobriu desktop e celular, temas, estado vazio, envio, cancelamento, endereço e leitura de avisos. Java 21 compilado sem testes. Homologação autenticada com dados reais pendente.
+
+## 2026-12-18 — Recuperação de senha do cliente
+- Proprietário confirma identidade e autoriza código único por 15 minutos. Cliente escolhe a senha em /redefinir-senha. A troca revoga sessões. Entregadores mantêm senha temporária.
+- Passaram 14 testes do frontend, build com Node 24, 2 testes unitários Java e 1 integração HTTP com PostgreSQL 16 descartável (incluindo expiração, reuso e sessão antiga). Docker indisponível, teste executado em cópia temporária com conexão local. Sem homologação em produção.

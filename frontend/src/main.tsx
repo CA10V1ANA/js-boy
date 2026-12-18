@@ -45,7 +45,7 @@ import { RastreamentoPage } from './pages/RastreamentoPage';
 import { PrivacidadePage } from './pages/PrivacidadePage';
 import { RazaoFinanceiraPage } from './pages/RazaoFinanceiraPage';
 import { PoliticaPrivacidadePage } from './pages/PoliticaPrivacidadePage';
-import { EsqueciSenhaPage } from './pages/EsqueciSenhaPage';
+import { EsqueciSenhaPage, RedefinirSenhaPage } from './pages/EsqueciSenhaPage';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { RoleRoute } from './routes/RoleRoute';
 import { roleHomePath } from './routes/roleHome';
@@ -91,7 +91,7 @@ const router = createBrowserRouter([
   },
   { path: '/verificar-email', element: <Navigate to="/login" replace /> },
   { path: '/esqueci-senha', element: <EsqueciSenhaPage /> },
-  { path: '/redefinir-senha', element: <Navigate to="/esqueci-senha" replace /> },
+  { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
   { path: '/rastrear/:token', element: <RastreamentoPage /> },
   {
     element: <ProtectedRoute />,

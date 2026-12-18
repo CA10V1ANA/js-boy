@@ -349,7 +349,7 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void recuperacaoInternaNaoExpoeContaEProprietarioRedefineUmaUnicaVez() {
+    void recuperacaoExigeAutorizacaoEClienteRedefineUmaUnicaVez() {
         var email = "recuperacao-" + UUID.randomUUID() + "@example.invalid";
         var senhaOriginal = "SenhaOriginal123";
         var senhaNova = "SenhaProvisoria123";
@@ -358,7 +358,7 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
             "Rua teste", "Centro", "Fortaleza", null
         ), senhaOriginal), UUID.randomUUID().toString());
         var usuario = usuarios.findByEmail(email).orElseThrow();
-        var login = http.postForEntity("/auth/login", Map.of("email", email, "senha", senhaOriginal), String.class);
+        var login = http.postForEntity("/auth/login", Map.of("email", email, "senha", senhaOriginal), LoginResponse.class);
         assertThat(login.getStatusCode().value()).isEqualTo(200);
 
         var solicitacao = http.postForEntity("/auth/password/request", Map.of("email", email), String.class);
@@ -399,8 +399,35 @@ class PlanoImplementacaoIT extends AbstractIntegrationTest {
         assertThat(pendente.telefone()).isEqualTo("85999990001");
         var endpoint = "/solicitacoes-de-acesso/" + pendente.id() + "/redefinir-senha";
         var comando = new org.springframework.http.HttpEntity<>(Map.of("senha", senhaNova), headers);
-        assertThat(http.postForEntity(endpoint, comando, Void.class).getStatusCode().value()).isEqualTo(204);
         assertThat(http.postForEntity(endpoint, comando, String.class).getStatusCode().value()).isEqualTo(409);
+        var autorizar = "/solicitacoes-de-acesso/" + pendente.id() + "/autorizar";
+        var semConfirmacao = new org.springframework.http.HttpEntity<>(Map.of("identidadeConfirmada", false), headers);
+        assertThat(http.postForEntity(autorizar, semConfirmacao, String.class).getStatusCode().value()).isEqualTo(400);
+        var confirmado = new org.springframework.http.HttpEntity<>(Map.of("identidadeConfirmada", true), headers);
+        var resposta = http.postForEntity(autorizar, confirmado, RecuperacaoSenhaService.Autorizacao.class);
+        assertThat(resposta.getStatusCode().value()).isEqualTo(200);
+        assertThat(http.postForEntity(autorizar, confirmado, String.class).getStatusCode().value()).isEqualTo(409);
+
+        var anterior = new org.springframework.http.HttpHeaders();
+        anterior.setBearerAuth(login.getBody().token());
+        var sessao = new org.springframework.http.HttpEntity<>(anterior);
+        assertThat(http.exchange("/auth/me", org.springframework.http.HttpMethod.GET, sessao, String.class)
+            .getStatusCode().value()).isEqualTo(200);
+        var reset = "/auth/password/reset";
+        var dados = new RedefinirSenhaRequest(resposta.getBody().codigo(), senhaNova);
+        assertThat(resposta.getBody().expiraEm()).isBetween(
+            OffsetDateTime.now().plusMinutes(14), OffsetDateTime.now().plusMinutes(15)
+        );
+        var alterarValidade = "update password_reset_tokens set expira_em = ? where usuario_id = ?";
+        jdbc.update(alterarValidade, OffsetDateTime.now().minusMinutes(1), usuario.getId());
+        assertThat(http.postForEntity(reset, dados, String.class).getStatusCode().value()).isEqualTo(400);
+        jdbc.update(alterarValidade, resposta.getBody().expiraEm(), usuario.getId());
+        assertThat(http.postForEntity(reset, new RedefinirSenhaRequest("invalido", senhaNova), String.class)
+            .getStatusCode().value()).isEqualTo(400);
+        assertThat(http.postForEntity(reset, dados, String.class).getStatusCode().value()).isEqualTo(204);
+        assertThat(http.postForEntity(reset, dados, String.class).getStatusCode().value()).isEqualTo(400);
+        assertThat(http.exchange("/auth/me", org.springframework.http.HttpMethod.GET, sessao, String.class)
+            .getStatusCode().value()).isEqualTo(401);
 
         assertThat(jdbc.queryForObject(
             "select count(*) from refresh_tokens where usuario_id=? and revogado_em is null", Long.class, usuario.getId()

@@ -8,6 +8,7 @@ import { DashboardPage } from "./DashboardPage";
 let perfil: 'PROPRIETARIO' | 'ENTREGADOR';
 const solicitacao = {
   id: 'solicitacao-1',
+  cliente: true,
   nome: 'Cliente de teste',
   email: 'cliente@example.invalid',
   telefone: '85999998888',
@@ -105,9 +106,9 @@ describe("Prioridade diária do proprietário", () => {
     expect(tentativas).toBe(2);
   });
 
-  it('mostra o pedido e exige confirmar a identidade antes de definir a senha', async () => {
+  it('mostra o pedido e exige confirmar a identidade antes de autorizar o cliente', async () => {
     const user = userEvent.setup();
-    vi.mocked(api.post).mockResolvedValueOnce({ status: 204 });
+    vi.mocked(api.post).mockResolvedValueOnce({ data: { codigo: 'codigo-de-teste', expiraEm: solicitacao.solicitadaEm } });
     render(<MemoryRouter><DashboardPage /></MemoryRouter>);
 
     const tabela = await screen.findByRole('table', { name: 'Solicitações de acesso' });
@@ -117,15 +118,18 @@ describe("Prioridade diária do proprietário", () => {
 
     await user.click(within(tabela).getByRole('button', { name: 'Redefinir senha de Cliente de teste' }));
     const janela = screen.getByRole('dialog', { name: 'Redefinir senha' });
-    const definir = within(janela).getByRole('button', { name: 'Definir senha temporária' });
+    const definir = within(janela).getByRole('button', { name: 'Autorizar redefinição' });
     expect(definir).toBeDisabled();
     await user.click(within(janela).getByRole('checkbox', { name: 'Confirmei a identidade da pessoa' }));
-    await user.type(within(janela).getByLabelText('Senha temporária'), 'SenhaDeTeste123');
+    expect(within(janela).queryByLabelText('Senha temporária')).not.toBeInTheDocument();
     await user.click(definir);
 
-    expect(await screen.findByText(/^Senha redefinida/)).toBeInTheDocument();
+    expect(await screen.findByLabelText('Código de recuperação')).toHaveValue('codigo-de-teste');
+    await user.click(within(janela).getByRole('button', { name: 'Copiar código' }));
+    expect(await screen.findByText('Código copiado.')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe('codigo-de-teste');
     expect(screen.getByText('Nenhuma solicitação pendente.')).toBeInTheDocument();
-    expect(api.post).toHaveBeenCalledExactlyOnceWith('/solicitacoes-de-acesso/solicitacao-1/redefinir-senha', { senha: 'SenhaDeTeste123' });
+    expect(api.post).toHaveBeenCalledExactlyOnceWith('/solicitacoes-de-acesso/solicitacao-1/autorizar', { identidadeConfirmada: true });
   });
 
   it('consulta as solicitações somente com o perfil proprietário', async () => {

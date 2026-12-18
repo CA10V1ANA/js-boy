@@ -59,7 +59,7 @@ Login autentica a senha com BCrypt e emite JWT de curta duração. O access toke
 
 Recarregar a página consulta `/auth/me` e renova o acesso quando necessário. Logout revoga a renovação e limpa a sessão local e as tentativas financeiras. Trocar/desativar a identidade impede que um JWT antigo continue autorizando operações.
 
-A recuperação de senha usa token aleatório, expirável e de uso único, com limitação de solicitações. O provedor `local` não entrega e-mail; homologação real precisa do Resend configurado. Senhas novas exigem pelo menos 12 caracteres e respeitam o limite BCrypt de 72 bytes, incluindo acentos.
+A recuperação de senha usa token aleatório, expirável e de uso único, com limitação de solicitações. O proprietário verifica a identidade do cliente e entrega o código em particular pelo contato cadastrado. O cliente tem 15 minutos para escolher a nova senha. A troca encerra as sessões anteriores. Senhas novas exigem pelo menos 12 caracteres e respeitam o limite BCrypt de 72 bytes, incluindo acentos.
 
 O frontend esconde ações conforme o perfil, mas a API verifica papel, vínculo e propriedade novamente. CORS, CSP, headers e TLS complementam essa autorização. CORS não substitui autenticação.
 

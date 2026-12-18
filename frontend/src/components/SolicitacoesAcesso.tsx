@@ -11,6 +11,7 @@ const endpoint = '/solicitacoes-de-acesso';
 
 type Solicitacao = {
   id: string;
+  cliente: boolean;
   nome: string;
   email: string;
   telefone: string | null;
@@ -24,6 +25,8 @@ export function SolicitacoesAcesso() {
   const [falhaBusca, setFalhaBusca] = useState(false);
   const [revisao, setRevisao] = useState(0);
   const [selecionada, setSelecionada] = useState<Solicitacao | null>(null);
+  const [copia, setCopia] = useState<'copiado' | 'manual' | null>(null);
+  const [autorizacao, setAutorizacao] = useState<{ codigo: string; expiraEm: string } | null>(null);
   const [senha, setSenha] = useState('');
   const [identidadeConfirmada, setIdentidadeConfirmada] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -56,7 +59,18 @@ export function SolicitacoesAcesso() {
   function fechar() {
     if (salvando) return;
     setSelecionada(null);
+    setAutorizacao(null);
+    setCopia(null);
     setSenha('');
+  }
+
+  async function copiarCodigo(codigo: string) {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      setCopia('copiado');
+    } catch {
+      setCopia('manual');
+    }
   }
 
   async function redefinir(event: FormEvent<HTMLFormElement>) {
@@ -70,6 +84,12 @@ export function SolicitacoesAcesso() {
     setSalvando(true);
     setErroSenha('');
     try {
+      if (selecionada.cliente) {
+        const { data } = await api.post(`${endpoint}/${selecionada.id}/autorizar`, { identidadeConfirmada });
+        setAutorizacao(data);
+        setSolicitacoes(atual => atual.filter(item => item.id !== selecionada.id));
+        return;
+      }
       await api.post(`${endpoint}/${selecionada.id}/redefinir-senha`, { senha });
       setSolicitacoes(atual => atual.filter(item => item.id !== selecionada.id));
       setSelecionada(null);
@@ -163,7 +183,24 @@ export function SolicitacoesAcesso() {
         </div>
       )}
       <Modal open={selecionada !== null} onClose={fechar} title={message('solicitacoes.acesso.redefinir')} maxWidth={480}>
-        {selecionada && (
+        {autorizacao && (
+          <div className="settingsForm compactForm">
+            <p role="status">{message('recuperacao.entrega', {
+              value1: selecionada?.nome ?? '',
+              value2: formatDateTime(autorizacao.expiraEm, { dateStyle: 'short', timeStyle: 'short' }),
+            })}</p>
+            <label>
+              {message('recuperacao.codigo')}
+              <input readOnly autoComplete="off" value={autorizacao.codigo} onFocus={e => e.target.select()} />
+            </label>
+            <button type="button" className="smallButton" onClick={() => copiarCodigo(autorizacao.codigo)}>
+              {message('recuperacao.copiar')}
+            </button>
+            {copia && <p role="status">{message(copia === 'copiado' ? 'recuperacao.copiado' : 'recuperacao.manual')}</p>}
+            <button type="button" className="primaryButton" onClick={fechar}>{message('modal.fechar')}</button>
+          </div>
+        )}
+        {selecionada && !autorizacao && (
           <form className="settingsForm compactForm" onSubmit={redefinir}>
             <p className="formHelp">{message('solicitacoes.acesso.confirmar.ajuda', { value1: selecionada.nome })}</p>
             <label className="checkboxLine wizardCheckbox">
@@ -176,25 +213,31 @@ export function SolicitacoesAcesso() {
               />
               <span>{message('solicitacoes.acesso.identidade.confirmada')}</span>
             </label>
-            <label>
-              {message('clientes.senha.temporaria')}
-              <input
-                type="password"
-                minLength={12}
-                maxLength={72}
-                pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{12,72}"
-                autoComplete="new-password"
-                aria-describedby="solicitacoes-acesso-requisitos"
-                value={senha}
-                disabled={salvando}
-                required
-                onChange={event => { setSenha(event.target.value); setErroSenha(''); }}
-              />
-            </label>
-            <p className="formHelp" id="solicitacoes-acesso-requisitos">{message('cliente.cadastro.requisitos.senha')}</p>
+            {selecionada.cliente ? (
+              <p className="formHelp">{message('recuperacao.autorizar.ajuda')}</p>
+            ) : (
+              <>
+                <label>
+                  {message('clientes.senha.temporaria')}
+                  <input
+                    type="password"
+                    minLength={12}
+                    maxLength={72}
+                    pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{12,72}"
+                    autoComplete="new-password"
+                    aria-describedby="solicitacoes-acesso-requisitos"
+                    value={senha}
+                    disabled={salvando}
+                    required
+                    onChange={event => { setSenha(event.target.value); setErroSenha(''); }}
+                  />
+                </label>
+                <p className="formHelp" id="solicitacoes-acesso-requisitos">{message('cliente.cadastro.requisitos.senha')}</p>
+              </>
+            )}
             {erroSenha && <FeedbackMessage tone="error">{erroSenha}</FeedbackMessage>}
             <button className="primaryButton" type="submit" disabled={!identidadeConfirmada || salvando}>
-              {message(salvando ? 'comum.salvando' : 'solicitacoes.acesso.definir.senha')}
+              {message(salvando ? 'comum.salvando' : selecionada.cliente ? 'recuperacao.autorizar' : 'solicitacoes.acesso.definir.senha')}
             </button>
           </form>
         )}

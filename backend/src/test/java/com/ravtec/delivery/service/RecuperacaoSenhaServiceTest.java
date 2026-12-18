@@ -26,7 +26,8 @@ class RecuperacaoSenhaServiceTest {
     private final AuditoriaService auditoria = mock(AuditoriaService.class);
     private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
     private final RecuperacaoSenhaService service = new RecuperacaoSenhaService(
-        usuarios, refreshTokens, encoder, limitador, cadastro, auditoria, jdbc
+        usuarios, refreshTokens, encoder, limitador, cadastro, auditoria, jdbc,
+        mock(com.ravtec.delivery.repository.PasswordResetTokenRepository.class), new TokenSeguroService()
     );
 
     @Test

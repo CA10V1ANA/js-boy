@@ -18,6 +18,7 @@ public class ContaController {
 
     private final IdentidadeAtual identidade;
     private final UsuarioRepository usuarios;
+    private final PasswordResetTokenRepository codigos;
     private final PasswordEncoder encoder;
     private final CadastroClienteService cadastro;
     private final RefreshTokenService refresh;
@@ -40,6 +41,7 @@ public class ContaController {
         }
         cadastro.validarSenha(request.novaSenha());
         u.setSenhaHash(encoder.encode(request.novaSenha()));
+        codigos.invalidar(u.getId(), java.time.OffsetDateTime.now());
         refresh.revogarOutrasSessoes(u.getId(), principal.getFamiliaSessao());
         auditoria.registrar("SENHA_ALTERADA", "USUARIO", u.getId(), null, null, null);
     }

@@ -24,6 +24,13 @@ public class SolicitacaoAcessoController {
         return recuperacao.listarPendentes();
     }
 
+    public record Confirmacao(@jakarta.validation.constraints.AssertTrue boolean identidadeConfirmada) {}
+
+    @PostMapping("/{id}/autorizar")
+    public RecuperacaoSenhaService.Autorizacao autorizar(@PathVariable UUID id, @Valid @RequestBody Confirmacao request) {
+        return recuperacao.autorizar(id);
+    }
+
     @PostMapping("/{id}/redefinir-senha")
     public ResponseEntity<Void> redefinir(@PathVariable UUID id, @Valid @RequestBody NovaSenha request) {
         recuperacao.redefinir(id, request.senha());

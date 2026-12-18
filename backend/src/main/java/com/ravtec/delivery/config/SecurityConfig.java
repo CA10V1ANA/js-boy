@@ -70,6 +70,7 @@ public class SecurityConfig {
                         "/auth/refresh",
                         "/auth/logout",
                         "/auth/password/request",
+                        "/auth/password/reset",
                         "/api/health",
                         "/public/**"
                     )

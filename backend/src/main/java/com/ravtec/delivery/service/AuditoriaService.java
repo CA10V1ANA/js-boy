@@ -29,7 +29,17 @@ public class AuditoriaService {
         Object valoresPosteriores,
         String motivo
     ) {
-        var usuario = identidadeAtual.usuario();
+        registrarComo(identidadeAtual.usuario(), acao, entidade, entidadeId, valoresAnteriores, valoresPosteriores, motivo);
+    }
+
+    void registrarRecuperacao(com.ravtec.delivery.entity.Usuario usuario) {
+        registrarComo(usuario, "SENHA_REDEFINIDA_PELO_CLIENTE", "USUARIO", usuario.getId(), null, null, null);
+    }
+
+    private void registrarComo(
+        com.ravtec.delivery.entity.Usuario usuario, String acao, String entidade, UUID entidadeId,
+        Object valoresAnteriores, Object valoresPosteriores, String motivo
+    ) {
         var auditoria = new Auditoria();
         auditoria.setUsuario(usuario);
         auditoria.setUsuarioNome(usuario.getNome());

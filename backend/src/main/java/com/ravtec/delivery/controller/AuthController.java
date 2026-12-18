@@ -116,6 +116,14 @@ public class AuthController {
         );
     }
 
+    @PostMapping("/password/reset")
+    public ResponseEntity<Void> redefinirSenha(
+        @Valid @RequestBody RedefinirSenhaRequest request, HttpServletRequest httpRequest
+    ) {
+        recuperacaoSenhaService.concluir(request.token(), request.novaSenha(), httpRequest.getRemoteAddr());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/cadastro-cliente")
     public ResponseEntity<Map<String, String>> cadastrar(
         @Valid @RequestBody CadastroClienteRequest request,
